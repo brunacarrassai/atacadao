@@ -54,6 +54,8 @@ export class TextureFactory {
     this.fruitStand();
     this.guitarStandEmpty();
     this.frogPlush();
+    this.mugShelf();
+    this.mugIcon();
     this.kiwiIcon();
     this.cafeIcon();
     this.heartIcons();
@@ -881,6 +883,41 @@ export class TextureFactory {
       p.hline(5, 8, 4, '#3a7a2a');
       p.px(4, 9, '#e88aa8');
       p.px(10, 9, '#e88aa8');
+    });
+  }
+
+  /** Prateleira de canecas (utilidades). */
+  private mugShelf(): void {
+    makeTexture(this.scene, 'mugShelf', 48, 36, (p) => {
+      const o = PAL.outline;
+      p.ellipse(24, 34, 23, 2, 'rgba(0,0,0,0.25)');
+      p.box(0, 4, 48, 30, PAL.wood, o);
+      p.rect(2, 6, 44, 26, PAL.woodDark);
+      for (const y of [18, 31]) p.rect(1, y, 46, 2, PAL.woodLight);
+      const mug = (x: number, y: number, c: string) => {
+        p.box(x, y - 8, 7, 8, c, o);
+        p.rect(x + 7, y - 6, 2, 4, o);
+        p.px(x + 7, y - 5, c);
+        p.hline(x + 1, y - 7, 5, 'rgba(255,255,255,0.5)');
+      };
+      const colors = ['#f4f4f4', '#c8372d', '#f4f4f4', '#2f6fb5', '#f4f4f4'];
+      colors.forEach((c, i) => mug(3 + i * 9, 18, c));
+      colors.reverse().forEach((c, i) => mug(3 + i * 9, 31, c));
+      p.box(0, 0, 32, 7, PAL.brandYellow, o);
+      p.text('CANECA', 3, 1, PAL.brandRedDark);
+    });
+  }
+
+  private mugIcon(): void {
+    makeTexture(this.scene, 'icon_caneca', 16, 16, (p) => {
+      const o = PAL.outline;
+      p.box(2, 3, 10, 12, '#f4f4f4', o);
+      p.rect(12, 5, 3, 7, o);
+      p.rect(12, 7, 2, 3, '#f4f4f4');
+      p.rect(3, 4, 8, 1, '#ffffff');
+      p.rect(3, 11, 8, 2, '#c8372d');
+      p.px(6, 7, o);
+      p.px(8, 7, o);
     });
   }
 

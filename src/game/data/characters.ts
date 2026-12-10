@@ -1,4 +1,4 @@
-export type CharacterId = 'vivi' | 'anna' | 'dorval' | 'ana' | 'bruna' | 'keila' | 'gio' | 'matheus' | 'tito' | 'calebe' | 'alana' | 'ruiva';
+export type CharacterId = 'vivi' | 'anna' | 'dorval' | 'ana' | 'bruna' | 'keila' | 'gio' | 'matheus' | 'tito' | 'calebe' | 'alana' | 'ruiva' | 'babi';
 export type Direction = 'down' | 'left' | 'right' | 'up';
 export type Expression = 'neutral' | 'happy' | 'surprised' | 'love';
 
@@ -137,6 +137,15 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     fullArt: { key: 'ruiva_full', url: 'assets/sprites/ruiva_full.png' },
     nameColor: '#9a3a1a',
     bio: 'Cartazista gerente: comanda e desenha à mão os cartazes de oferta da loja. Anda sempre com um sketchbook.',
+  },
+  babi: {
+    id: 'babi',
+    name: 'Babi',
+    walkSheet: { key: 'babi', url: 'assets/sprites/babi_walk.png', frameWidth: 24, frameHeight: 48 },
+    portraits: { key: 'babi_portraits', url: 'assets/sprites/babi_portraits.png', frameWidth: 39, frameHeight: 42 },
+    fullArt: { key: 'babi_full', url: 'assets/sprites/babi_full.png' },
+    nameColor: '#8a1e2a',
+    bio: 'Operadora do caixa 2. Rápida, tranquila e apaixonada pelo Snoopy.',
   },
 };
 

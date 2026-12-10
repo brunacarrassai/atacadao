@@ -4,7 +4,7 @@ import type { ItemId } from './items';
 
 /** Colegas com quem a Vivi pode fazer amizade. */
 export type FriendId = Exclude<CharacterId, 'vivi'>;
-export const FRIENDS: FriendId[] = ['anna', 'dorval', 'ana', 'bruna', 'keila', 'gio', 'matheus', 'tito', 'calebe', 'alana', 'ruiva'];
+export const FRIENDS: FriendId[] = ['anna', 'dorval', 'ana', 'bruna', 'keila', 'gio', 'matheus', 'tito', 'calebe', 'alana', 'ruiva', 'babi'];
 
 export const POINTS_PER_HEART = 20;
 export const MAX_HEARTS = 5;
@@ -103,7 +103,7 @@ export const FRIEND_DEFS: Record<FriendId, FriendDef> = {
       ],
     },
     gift: [
-      L('dorval', 'Café de presente... Vou guardar o copo de lembrança.', 'surprised'),
+      L('dorval', 'Café de presente... Não é o da Bruna, mas vale. Vou guardar o copo de lembrança.', 'surprised'),
       L('dorval', 'Brincadeira. Ou não. O estoque tem espaço pra tudo.', 'happy'),
     ],
     giftRepeat: [L('dorval', 'Já tô com cafeína suficiente pra organizar o estoque em ordem alfabética. De novo.')],
@@ -119,6 +119,7 @@ export const FRIEND_DEFS: Record<FriendId, FriendDef> = {
           L('dorval', 'Um dia, quando a gente for amigo de verdade, eu te chamo pra abrir.'),
           L('vivi', 'Isso é uma promessa?', 'surprised'),
           L('dorval', 'É uma promessa de estoquista. Vale mais que nota fiscal.', 'love'),
+          L('dorval', 'E não conta pra Bruna que eu tenho uma caixa com nome de avó. Ela pode achar que eu sou... sentimental.', 'surprised'),
         ],
       },
       {
@@ -140,6 +141,7 @@ export const FRIEND_DEFS: Record<FriendId, FriendDef> = {
           L('vivi', 'A gente fecha a caixa e finge que não viu?'),
           L('dorval', 'Tarde demais. O Papai Noel já começou a cantar.', 'happy'),
           L('dorval', 'Sabe, eu tinha medo de abrir sozinho. Foi bom abrir com uma amiga.', 'love'),
+          L('dorval', '...Você acha que a Bruna gosta de pisca-pisca? Pergunto por nada.', 'love'),
         ],
       },
     ],
@@ -506,6 +508,46 @@ export const FRIEND_DEFS: Record<FriendId, FriendDef> = {
           L('vivi', 'Ruiva... eu tô aqui.', 'surprised'),
           L('ruiva', 'Você tá aqui desde o primeiro dia. Só que agora faz parte do livro.', 'love'),
           { speaker: 'narrador', text: 'Ruiva arranca a página com cuidado e entrega para a Vivi.' },
+        ],
+      },
+    ],
+  },
+  babi: {
+    role: 'Operadora do caixa 2',
+    favorite: {
+      item: 'caneca_snoopy',
+      lines: [
+        L('babi', 'NÃO. Uma caneca do Snoopy?!', 'surprised'),
+        L('babi', 'Essa eu não tinha! Vivi, você acabou de entrar pra minha lista de pessoas favoritas. Fica logo abaixo do Snoopy.', 'love'),
+        L('babi', 'Vou tomar o café da Bruna nela. A Bruna vai ficar com ciúmes.', 'happy'),
+      ],
+    },
+    gift: [L('babi', 'Café! Agora eu passo 60 itens por minuto. A Ana que lute.', 'happy')],
+    giftRepeat: [L('babi', 'Já tomei o seu hoje! Mais um e eu passo as compras antes do cliente chegar.', 'happy')],
+    events: [
+      {
+        id: 'babi_rivalidade',
+        hearts: 2,
+        title: 'A rivalidade dos caixas',
+        lines: [
+          L('babi', 'Posso te contar um segredo sobre a "rivalidade" com a Ana?'),
+          L('babi', 'Lembra do recorde dos 47 itens dela, no dia que o sistema caiu? Ninguém acredita.'),
+          L('babi', 'Eu acredito. Eu tava do lado, anotando os preços que ela falava de cabeça. Fui eu que conferi tudo depois.', 'love'),
+          L('vivi', 'Então vocês são parceiras, não rivais!', 'surprised'),
+          L('babi', 'As duas coisas. Mas na frente dela é rivalidade, tá? Tenho uma reputação.', 'happy'),
+        ],
+      },
+      {
+        id: 'babi_colecao',
+        hearts: 4,
+        title: 'A coleção da Babi',
+        lines: [
+          L('babi', 'Vivi, eu tenho 112 coisas do Snoopy em casa. Sabe qual foi a primeira?'),
+          L('babi', 'Um chaveiro que minha avó me deu quando eu tinha seis anos. Ela dizia que ele era tranquilo igual a mim.', 'love'),
+          L('babi', 'Eu ando com ele até hoje. Tá aqui na bolsa.'),
+          { speaker: 'narrador', text: 'Babi mostra o chaveiro, gasto de tanto uso, preso na alça da bolsa.' },
+          L('vivi', 'Babi... isso é muito especial.', 'love'),
+          L('babi', 'Por isso eu coleciono. Cada coisa lembra alguém. A caneca que você me deu agora lembra você.', 'love'),
         ],
       },
     ],

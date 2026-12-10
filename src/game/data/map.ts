@@ -74,6 +74,7 @@ export type MapObjectType =
   | 'stationeryRack'
   | 'guitarStand'
   | 'fruitStand'
+  | 'mugShelf'
   | 'wetSign'
   | 'canPyramid'
   | 'promo'
@@ -177,6 +178,7 @@ export const MAP_OBJECTS: MapObject[] = [
   { id: 'banner_2', type: 'banner', tx: 28, ty: 9, w: 3, text: 'OFERTAS', noCollision: true },
   { id: 'mic_stand', type: 'micStand', tx: 33, ty: 11 },
   { id: 'card_booth', type: 'cardBooth', tx: 25, ty: 23, w: 2 },
+  { id: 'mug_shelf', type: 'mugShelf', tx: 32, ty: 22, w: 2 },
   { id: 'toy_bin', type: 'toyBin', tx: 11, ty: 24 },
   { id: 'stationery', type: 'stationeryRack', tx: 2, ty: 23, w: 2 },
   { id: 'guitar_stand', type: 'guitarStand', tx: 5, ty: 23 },
@@ -228,6 +230,7 @@ export const SPAWNS = {
   calebe: { tx: 11, ty: 20 },
   alana: { tx: 24, ty: 23 },
   ruiva: { tx: 24, ty: 10 },
+  babi: { tx: 11, ty: 21 },
 };
 
 /** Faixa de linhas (tiles) que conta como "corredores" da loja. */

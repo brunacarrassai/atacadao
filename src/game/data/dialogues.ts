@@ -20,6 +20,7 @@ const tito = (text: string, expression: Expression = 'neutral'): DialogueLine =>
 const calebe = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'calebe', text, expression });
 const alana = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'alana', text, expression });
 const ruiva = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'ruiva', text, expression });
+const babi = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'babi', text, expression });
 const narr = (text: string): DialogueLine => ({ speaker: 'narrador', text });
 
 export const DIALOGUES = {
@@ -103,6 +104,16 @@ export const DIALOGUES = {
     [dorval('Já pensou que toda caixa um dia foi uma árvore? E agora guarda papel higiênico. A vida dá voltas.')],
     [dorval('Se o seu Arlindo perguntar de mim, fala que eu tô fazendo inventário. Eu sempre tô fazendo inventário.', 'happy')],
     [dorval('A Cláudia mandou um abraço.', 'love')],
+    [dorval('Você já reparou como a Bruna segura o copinho da degustação? Com uma elegância...', 'love'), dorval('...Esquece que eu falei isso.', 'surprised')],
+    [
+      dorval('Fui pegar café na degustação três vezes hoje. Eu nem gosto de café extraforte.'),
+      dorval('A Bruna disse "de novo?". Ela lembrou de mim. Isso é um sinal, né?', 'love'),
+    ],
+    [
+      dorval('Tô pensando em dar um nome de caixa pra Bruna. A caixa mais bonita do estoque.', 'love'),
+      vivi('Dorval, isso é estranhamente romântico.', 'surprised'),
+      dorval('Estoquista ama do jeito que sabe.', 'happy'),
+    ],
   ] as DialogueLine[][],
 
   anaIntro: [
@@ -168,6 +179,7 @@ export const DIALOGUES = {
     [bruna('Às vezes um cliente pergunta "é de graça mesmo?". Eu digo "por enquanto". Eles bebem mais rápido.', 'happy')],
     [bruna('Essa pirâmide de milho me observa. Eu observo de volta. É uma relação de respeito.', 'surprised')],
     [bruna('Se a Anna perguntar, eu não sei quem colocou a placa de piso molhado ali. Ninguém sabe.')],
+    [bruna('O Dorval vem pegar café três vezes por dia e faz careta toda vez. Deve ser muito fã da promoção.', 'surprised')],
   ] as DialogueLine[][],
 
   keilaIntro: [
@@ -371,6 +383,30 @@ export const DIALOGUES = {
       'love',
     ),
   ],
+  babiIntro: [
+    babi('Oi, oi! Caixa 2 tá fechado, mas eu já tô aqui aquecendo os dedos.', 'happy'),
+    vivi('Oi! Sou a Vivi, novata.', 'happy'),
+    babi('Babi, do caixa 2. A Ana é do caixa 1. A gente tem uma rivalidade saudável. Eu ganho.', 'happy'),
+    babi('Ah, e se você vir um adesivo do Snoopy no meu caixa: fui eu. Se vir dois: também fui eu.', 'love'),
+    vivi('Você gosta do Snoopy, né?', 'surprised'),
+    babi('"Gostar" é pouco. É um estilo de vida.', 'love'),
+  ],
+  babiHint: [
+    babi('As prateleiras vazias tão nos corredores 1, 2 e 3. Corre lá que o caixa abre às nove e aí a loja vira uma maratona.'),
+  ],
+  babiCongrats: [
+    babi('Prateleira cheia, cliente feliz, fila andando. Hoje meu caixa vai voar. Valeu, Vivi!', 'love'),
+  ],
+  babiIdle: [
+    [babi('Hoje passei 51 itens num minuto. Não conta pra Ana. Ela vai querer revanche.', 'happy')],
+    [babi('Um cliente me perguntou se o adesivo do Snoopy dava desconto. Eu disse que dá felicidade, que é melhor.', 'love')],
+    [babi('Uso o óculos na cabeça pra parecer que eu tô sempre de saída. Ajuda a fila andar.', 'happy')],
+    [babi('O seu Arlindo me pediu pra tirar os adesivos do caixa. Tirei um. Coloquei três.', 'surprised')],
+    [babi('Se a Alana oferecer cartão pra minha fila mais uma vez, eu vou oferecer adesivo pra fila dela.')],
+  ] as DialogueLine[][],
+  mugBuy: [narr('Vivi pegou a caneca do Snoopy da prateleira.'), vivi('A Babi vai gritar. No bom sentido.', 'happy')],
+  mugHas: [vivi('Já tô com uma caneca. Uma por vez, senão a Babi monta uma coleção nova.')],
+  mugNoMoney: [vivi('Sem dinheiro pra caneca. O Snoopy vai entender.', 'surprised')],
   kiwiBuy: [narr('Vivi pegou um kiwi bem bonito na banca de frutas. Com adesivinho e tudo.'), vivi('O adesivo tá reto. A Keila vai aprovar.', 'happy')],
   kiwiHas: [vivi('Já tô com um kiwi. Um por dia, Keila.')],
   kiwiNoMoney: [vivi('Sem dinheiro nem pro kiwi. A fase tá difícil.', 'surprised')],

@@ -21,6 +21,7 @@ const TOY_PRICE = 300;
 const SKETCH_PRICE = 400;
 const GUITAR_PRICE = 4000;
 const KIWI_PRICE = 200;
+const MUG_PRICE = 600;
 
 interface FlavorDef {
   label: string;
@@ -144,6 +145,17 @@ export function registerWorldInteractions(d: WorldInteractionDeps): void {
           }
           void buyGift(d, 'guitarra', GUITAR_PRICE, DIALOGUES.guitarBuy, DIALOGUES.guitarHas, DIALOGUES.guitarNoMoney);
         },
+      });
+      continue;
+    }
+
+    if (def.type === 'mugShelf') {
+      d.interactions.register({
+        id: def.id,
+        area: obj.area,
+        label: () => `Pegar caneca do Snoopy (${formatMoney(MUG_PRICE)})`,
+        anchor,
+        onInteract: () => void buyGift(d, 'caneca_snoopy', MUG_PRICE, DIALOGUES.mugBuy, DIALOGUES.mugHas, DIALOGUES.mugNoMoney),
       });
       continue;
     }

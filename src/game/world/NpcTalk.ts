@@ -234,3 +234,21 @@ export function ruivaLines(ctx: GameContext): DialogueLine[] {
   }
   return cycle(ctx, 'ruivaIdle', DIALOGUES.ruivaIdle);
 }
+
+/** Babi, operadora do caixa 2. */
+export function babiLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.babiMet) {
+    flags.babiMet = true;
+    return DIALOGUES.babiIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.babiCongrats) {
+    flags.babiCongrats = true;
+    return DIALOGUES.babiCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.babiHint;
+  }
+  return cycle(ctx, 'babiIdle', DIALOGUES.babiIdle);
+}

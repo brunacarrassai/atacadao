@@ -83,7 +83,7 @@ export const PRODUCTS: Record<ProductId, ProductDef> = {
   },
 };
 
-export type ItemId = 'lista' | 'caixa_arroz' | 'caixa_feijao' | 'caixa_oleo' | 'cafe_viagem' | 'ossinho' | 'cigarro' | 'sapo_pelucia' | 'maconha' | 'sketchbook' | 'guitarra' | 'kiwi';
+export type ItemId = 'lista' | 'caixa_arroz' | 'caixa_feijao' | 'caixa_oleo' | 'cafe_viagem' | 'ossinho' | 'cigarro' | 'sapo_pelucia' | 'maconha' | 'sketchbook' | 'guitarra' | 'kiwi' | 'caneca_snoopy';
 
 export interface ItemDef {
   id: ItemId;
@@ -181,6 +181,13 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     name: 'Kiwi',
     description: 'Da banca de frutas perto do açougue. O presente favorito da Keila.',
     icon: 'icon_kiwi',
+    kind: 'gift',
+  },
+  caneca_snoopy: {
+    id: 'caneca_snoopy',
+    name: 'Caneca do Snoopy',
+    description: 'Da prateleira de canecas perto dos carrinhos. O presente favorito da Babi.',
+    icon: 'icon_caneca',
     kind: 'gift',
   },
 };

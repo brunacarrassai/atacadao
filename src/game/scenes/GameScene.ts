@@ -20,7 +20,7 @@ import { WorldFx } from '../world/WorldFx';
 import { talkerTop } from '../world/SocialTalk';
 import { AmbientChatter } from '../world/AmbientChatter';
 import { GiftEffects } from '../world/GiftEffects';
-import { anaLines, brunaLines, dorvalLines, gioLines, keilaLines, matheusLines, registerTalkingNpc, titoLines, calebeLines, alanaLines, ruivaLines } from '../world/NpcTalk';
+import { anaLines, brunaLines, dorvalLines, gioLines, keilaLines, matheusLines, registerTalkingNpc, titoLines, calebeLines, alanaLines, ruivaLines, babiLines } from '../world/NpcTalk';
 
 interface Keys {
   up: Phaser.Input.Keyboard.Key[];
@@ -59,6 +59,7 @@ export class GameScene extends Phaser.Scene {
   private calebe!: Wanderer;
   private alana!: NPC;
   private ruiva!: NPC;
+  private babi!: NPC;
   private interactions!: InteractionSystem;
   private quest!: FirstDayController;
   private keys!: Keys;
@@ -112,6 +113,8 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.alana.collider);
     this.ruiva = new NPC(this, SPAWNS.ruiva.tx * TILE + TILE / 2, (SPAWNS.ruiva.ty + 1) * TILE - 2, 'ruiva');
     this.physics.add.collider(this.player, this.ruiva.collider);
+    this.babi = new NPC(this, SPAWNS.babi.tx * TILE + TILE / 2, (SPAWNS.babi.ty + 1) * TILE - 2, 'babi');
+    this.physics.add.collider(this.player, this.babi.collider);
 
     // Calebe perambula pela loja (não bloqueia a Vivi, mas desvia de tudo o resto)
     this.calebe = new Wanderer(this, SPAWNS.calebe.tx * TILE + TILE / 2, (SPAWNS.calebe.ty + 1) * TILE - 2, 'calebe', {
@@ -120,7 +123,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.physics.add.collider(this.calebe, this.world.layer);
     this.physics.add.collider(this.calebe, this.world.solids);
-    for (const n of [this.anna, this.dorval, this.ana, this.bruna, this.keila, this.gio, this.matheus, this.tito, this.alana, this.ruiva]) {
+    for (const n of [this.anna, this.dorval, this.ana, this.bruna, this.keila, this.gio, this.matheus, this.tito, this.alana, this.ruiva, this.babi]) {
       this.physics.add.collider(this.calebe, n.collider);
     }
 
@@ -148,6 +151,7 @@ export class GameScene extends Phaser.Scene {
       ['calebe', this.calebe],
       ['alana', this.alana],
       ['ruiva', this.ruiva],
+      ['babi', this.babi],
     ]);
     this.quest = new FirstDayController({
       scene: this,
@@ -170,6 +174,7 @@ export class GameScene extends Phaser.Scene {
     registerTalkingNpc({ ...npcBase, npc: this.calebe, pickLines: calebeLines });
     registerTalkingNpc({ ...npcBase, npc: this.alana, pickLines: alanaLines });
     registerTalkingNpc({ ...npcBase, npc: this.ruiva, pickLines: ruivaLines });
+    registerTalkingNpc({ ...npcBase, npc: this.babi, pickLines: babiLines });
     this.gifts = new GiftEffects(this, this.ctx, this.world, this.interactions, (event, fn) => {
       EventBus.on(event, fn, this);
       this.unsubscribers.push(() => EventBus.off(event, fn, this));

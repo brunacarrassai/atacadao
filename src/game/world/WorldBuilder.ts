@@ -40,6 +40,7 @@ const COLLISION: Partial<Record<MapObjectType, { h: number; inset: number }>> = 
   stationeryRack: { h: 16, inset: 1 },
   guitarStand: { h: 8, inset: 6 },
   fruitStand: { h: 16, inset: 1 },
+  mugShelf: { h: 16, inset: 1 },
   lostFound: { h: 14, inset: 1 },
   wetSign: { h: 8, inset: 6 },
   canPyramid: { h: 16, inset: 2 },

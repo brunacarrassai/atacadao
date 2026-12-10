@@ -123,6 +123,14 @@ CHARACTERS = {
         "portraits": PORTRAIT_CELLS,
         "full": (30, 30, 480, 1260),
     },
+    "babi": {
+        "file": "babi_ref.png",
+        "walk": [(537, 862, 697, 1180), (706, 862, 884, 1180), (888, 862, 1061, 1180), (1078, 862, 1228, 1180)],
+        "walk_scale": 6.55,
+        "portraits": [(584, 108, 882, 402), (910, 108, 1210, 402), (584, 434, 882, 738), (910, 434, 1210, 738)],
+        "portrait_scale": 7.1,
+        "full": (60, 30, 500, 1230),
+    },
     "calebe": {
         # cachorro: tira inferior = 4 poses de lado + 1 de costas
         "file": "calebe_ref.png",
