@@ -1,0 +1,236 @@
+import { CHARACTERS, type CharacterId } from '../data/characters';
+import { CATCHPHRASE_TALK_CHANCE, randomCatchphrase } from '../data/catchphrases';
+import { DIALOGUES, type DialogueLine } from '../data/dialogues';
+import { MAX_BOXES_CARRIED } from '../data/items';
+import type { Player } from '../entities/Player';
+import type { GameContext } from '../GameContext';
+import type { InteractionSystem } from '../systems/InteractionSystem';
+import { socialTalk, talkerTop, type Talker } from './SocialTalk';
+
+const QUEST = 'primeiro_dia' as const;
+
+export interface NpcTalkDeps {
+  ctx: GameContext;
+  npc: Talker;
+  player: Player;
+  interactions: InteractionSystem;
+  /** Escolhe as falas conforme o estado do jogo. */
+  pickLines: (ctx: GameContext) => DialogueLine[];
+}
+
+/** Registra a conversa de um NPC secundário (Dorval, Ana, Bruna...). */
+export function registerTalkingNpc(d: NpcTalkDeps): void {
+  const name = CHARACTERS[d.npc.characterId].name;
+  const verb = d.npc.characterId === 'calebe' ? 'Fazer carinho no' : 'Conversar com';
+  d.interactions.register({
+    id: d.npc.characterId,
+    area: d.npc.area,
+    label: () => `${verb} ${name}`,
+    anchor: () => ({ x: d.npc.x, y: talkerTop(d.npc) - 1 }),
+    onInteract: () => void talk(d),
+  });
+}
+
+async function talk(d: NpcTalkDeps): Promise<void> {
+  await socialTalk(d, async () => {
+    await d.ctx.dialogue.play(withCatchphrase(d.npc.characterId, d.pickLines(d.ctx)));
+  });
+}
+
+/** Às vezes o personagem fecha a conversa com o bordão dele. */
+function withCatchphrase(id: CharacterId, lines: DialogueLine[]): DialogueLine[] {
+  const cp = randomCatchphrase(id);
+  if (!cp || Math.random() >= CATCHPHRASE_TALK_CHANCE) return lines;
+  if (lines.some((l) => l.text === cp.text)) return lines;
+  return [...lines, { speaker: id, text: cp.text, expression: cp.expression ?? 'happy' }];
+}
+
+/** Próxima fala de uma lista que se repete em ciclo. */
+function cycle(ctx: GameContext, flag: string, list: DialogueLine[][]): DialogueLine[] {
+  const i = Number(ctx.world.flags[flag] ?? 0);
+  ctx.world.flags[flag] = (i + 1) % list.length;
+  return list[i % list.length];
+}
+
+/** Dorval, responsável pelo estoque. */
+export function dorvalLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  if (!flags.dorvalMet) {
+    flags.dorvalMet = true;
+    const extra = ctx.quests.isDone(QUEST, 'receber_lista') ? DIALOGUES.dorvalHintBoxes : DIALOGUES.dorvalBeforeList;
+    return [...DIALOGUES.dorvalIntro, ...extra];
+  }
+  const q = ctx.quests;
+  if (q.status(QUEST) === 'active') {
+    if (!q.isDone(QUEST, 'receber_lista')) return DIALOGUES.dorvalBeforeList;
+    const carried = ctx.inventory.count((i) => i.kind === 'box');
+    if (carried >= MAX_BOXES_CARRIED) return DIALOGUES.dorvalHandsFull;
+    const picked = q.progressOf(QUEST, 'pegar_caixas');
+    if (picked === 0) return DIALOGUES.dorvalHintBoxes;
+    if (!q.isDone(QUEST, 'pegar_caixas')) return DIALOGUES.dorvalHintAlmost;
+  }
+  return cycle(ctx, 'dorvalIdle', DIALOGUES.dorvalIdle);
+}
+
+/** Ana, operadora de caixa. */
+export function anaLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  if (!flags.anaMet) {
+    flags.anaMet = true;
+    return DIALOGUES.anaIntro;
+  }
+  const q = ctx.quests;
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista')) {
+    if (ctx.inventory.count((i) => i.kind === 'box') > 0) return DIALOGUES.anaHintCarrying;
+    if (!q.isDone(QUEST, 'abastecer')) return DIALOGUES.anaHintWorking;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.anaCongrats) {
+    flags.anaCongrats = true;
+    return DIALOGUES.anaCongrats;
+  }
+  return cycle(ctx, 'anaIdle', DIALOGUES.anaIdle);
+}
+
+const SAMPLE_ENERGY = 10;
+
+/** Bruna, promotora da degustação de café (dá um copinho uma vez). */
+export function brunaLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.brunaMet) {
+    flags.brunaMet = true;
+    flags.brunaSample = true;
+    ctx.stats.changeEnergy(SAMPLE_ENERGY);
+    return [...DIALOGUES.brunaIntro, ...DIALOGUES.brunaSample];
+  }
+  if (q.status(QUEST) === 'completed' && !flags.brunaCongrats) {
+    flags.brunaCongrats = true;
+    return DIALOGUES.brunaCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.brunaHint;
+  }
+  return cycle(ctx, 'brunaIdle', DIALOGUES.brunaIdle);
+}
+
+/** Keila, etiquetadora oficial. */
+export function keilaLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.keilaMet) {
+    flags.keilaMet = true;
+    return DIALOGUES.keilaIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.keilaCongrats) {
+    flags.keilaCongrats = true;
+    return DIALOGUES.keilaCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return ctx.inventory.count((i) => i.kind === 'box') > 0 ? DIALOGUES.keilaHintCarrying : DIALOGUES.keilaHintWorking;
+  }
+  return cycle(ctx, 'keilaIdle', DIALOGUES.keilaIdle);
+}
+
+/** Gio, locutor do alto-falante. */
+export function gioLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.gioMet) {
+    flags.gioMet = true;
+    return DIALOGUES.gioIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.gioCongrats) {
+    flags.gioCongrats = true;
+    return DIALOGUES.gioCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.gioHint;
+  }
+  return cycle(ctx, 'gioIdle', DIALOGUES.gioIdle);
+}
+
+/** Matheus, fiscal de prevenção de perdas. */
+export function matheusLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.matheusMet) {
+    flags.matheusMet = true;
+    return DIALOGUES.matheusIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.matheusCongrats) {
+    flags.matheusCongrats = true;
+    return DIALOGUES.matheusCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.matheusHint;
+  }
+  return cycle(ctx, 'matheusIdle', DIALOGUES.matheusIdle);
+}
+
+/** Tito, conferente de mercadoria (estoque). */
+export function titoLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.titoMet) {
+    flags.titoMet = true;
+    return DIALOGUES.titoIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.titoCongrats) {
+    flags.titoCongrats = true;
+    return DIALOGUES.titoCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return ctx.inventory.count((i) => i.kind === 'box') > 0 ? DIALOGUES.titoCarrying : DIALOGUES.titoHint;
+  }
+  return cycle(ctx, 'titoIdle', DIALOGUES.titoIdle);
+}
+
+/** Calebe, o cachorro mascote que perambula pela loja. */
+export function calebeLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.calebeMet) {
+    flags.calebeMet = true;
+    return DIALOGUES.calebeIntro;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'pegar_caixas') && Math.random() < 0.5) {
+    return DIALOGUES.calebeHint;
+  }
+  return cycle(ctx, 'calebeIdle', DIALOGUES.calebeIdle);
+}
+
+/** Alana, promotora do cartão da loja (oferece cartão no microfone). */
+export function alanaLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.alanaMet) {
+    flags.alanaMet = true;
+    return DIALOGUES.alanaIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.alanaCongrats) {
+    flags.alanaCongrats = true;
+    return DIALOGUES.alanaCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.alanaHint;
+  }
+  return cycle(ctx, 'alanaIdle', DIALOGUES.alanaIdle);
+}
+
+/** Ruiva, cartazista gerente (comanda e desenha os cartazes de oferta). */
+export function ruivaLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.ruivaMet) {
+    flags.ruivaMet = true;
+    return DIALOGUES.ruivaIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.ruivaCongrats) {
+    flags.ruivaCongrats = true;
+    return DIALOGUES.ruivaCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.ruivaHint;
+  }
+  return cycle(ctx, 'ruivaIdle', DIALOGUES.ruivaIdle);
+}

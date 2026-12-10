@@ -1,0 +1,56 @@
+:root {
+  color-scheme: dark;
+  --bg: #1d1410;
+  --ink: #f4dfb0;
+  --muted: #a88a66;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: radial-gradient(circle at 50% 30%, #2c1d16 0%, var(--bg) 70%);
+  color: var(--ink);
+  font-family: 'Pixelify Sans', monospace;
+  overflow: hidden;
+}
+
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+}
+
+#game-container {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-container canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 4px solid #3b2416;
+  box-shadow:
+    0 0 0 2px #a0612f,
+    0 12px 40px rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}

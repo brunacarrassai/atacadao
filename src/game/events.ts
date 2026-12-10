@@ -1,0 +1,48 @@
+import Phaser from 'phaser';
+import type { DialogueLine } from './data/dialogues';
+
+/**
+ * Barramento de eventos global: a cena do mundo (GameScene) e a cena da
+ * interface (UIScene) conversam só por aqui, sem se conhecerem diretamente.
+ */
+export const EventBus = new Phaser.Events.EventEmitter();
+
+export const GameEvents = {
+  TimeChanged: 'time:changed',
+  WorkdayOver: 'time:workday-over',
+  StatsChanged: 'stats:changed',
+  InventoryChanged: 'inventory:changed',
+  QuestUpdated: 'quest:updated',
+  QuestCompleted: 'quest:completed',
+  ObjectiveCompleted: 'quest:objective-completed',
+  InteractionFocus: 'interaction:focus',
+  DialogOpen: 'dialog:open',
+  DialogClosed: 'dialog:closed',
+  Toast: 'ui:toast',
+  PauseToggle: 'ui:pause-toggle',
+  EndOfDay: 'ui:end-of-day',
+  BackToMenu: 'ui:back-to-menu',
+  NextDay: 'ui:next-day',
+  FriendshipChanged: 'friendship:changed',
+  ToggleFriends: 'ui:toggle-friends',
+  GiftGiven: 'friendship:gift-given',
+} as const;
+
+export interface DialogOpenPayload {
+  lines: DialogueLine[];
+}
+
+export interface InteractionFocusPayload {
+  label: string | null;
+}
+
+export interface ToastPayload {
+  text: string;
+  icon?: string;
+}
+
+/** Mostra um aviso rápido no topo da tela. */
+export function toast(text: string, icon?: string): void {
+  const payload: ToastPayload = { text, icon };
+  EventBus.emit(GameEvents.Toast, payload);
+}

@@ -1,0 +1,452 @@
+import type { CharacterId, Expression } from './characters';
+
+export type Speaker = CharacterId | 'narrador';
+
+export interface DialogueLine {
+  speaker: Speaker;
+  text: string;
+  expression?: Expression;
+}
+
+const anna = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'anna', text, expression });
+const vivi = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'vivi', text, expression });
+const dorval = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'dorval', text, expression });
+const ana = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'ana', text, expression });
+const bruna = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'bruna', text, expression });
+const keila = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'keila', text, expression });
+const gio = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'gio', text, expression });
+const matheus = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'matheus', text, expression });
+const tito = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'tito', text, expression });
+const calebe = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'calebe', text, expression });
+const alana = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'alana', text, expression });
+const ruiva = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'ruiva', text, expression });
+const narr = (text: string): DialogueLine => ({ speaker: 'narrador', text });
+
+export const DIALOGUES = {
+  annaIntro: [
+    anna('Ei! Você é a novata? Vivi, né? O seu Arlindo falou que você chegava hoje.', 'surprised'),
+    vivi('Sou eu! Primeiro dia. Tô tentando parecer que sei o que tô fazendo.', 'happy'),
+    anna('Relaxa. Ninguém aqui sabe. A gente só finge com mais experiência.', 'happy'),
+    anna('Eu sou a Anna. Tô aqui há três anos, sobrevivi a quatro Black Fridays e uma promoção de leite condensado.'),
+    vivi('Uma promoção de leite condensado?', 'surprised'),
+    anna('Não queira saber. Teve gente acampando no corredor 2.'),
+    anna('Enfim: o gerente pediu pra abastecer umas prateleiras que ficaram vazias depois da abertura.'),
+    anna('Toma, a lista. Arroz no corredor 1, feijão no 2 e óleo no 3.', 'happy'),
+    narr('Vivi recebeu a Lista de produtos.'),
+    anna('As caixas ficam no estoque, pela porta lá em cima, entre os corredores.'),
+    anna('Lá você vai achar o Dorval. Ele cuida do estoque. Se ele estiver filosofando, só concorda.', 'happy'),
+    anna('Dica de veterana: não tenta carregar tudo de uma vez. Coluna a gente só tem uma.'),
+    vivi('Entendido. Estoque, caixas, prateleiras. Eu consigo.', 'happy'),
+    anna('É assim que se fala. Quando terminar, volta aqui que eu te conto quem é quem nesse circo.', 'love'),
+  ],
+
+  annaHintNoBoxes: [
+    anna('O estoque é pela porta grande lá em cima, entre os corredores. Tem uma placa escrito ESTOQUE.'),
+    anna('As caixas de reposição ficam no meio do estoque. Procura as que têm etiqueta colorida.'),
+  ],
+
+  annaHintCarrying: [
+    anna('Isso aí! Agora é só levar até as prateleiras vazias. São aquelas sem nada, com cara de abandono.', 'happy'),
+  ],
+
+  annaHintAlmost: [
+    anna('Tá quase! Só falta repor o resto. Eu tô aqui cuidando da entrada... e da minha sanidade.'),
+  ],
+
+  annaComplete: [
+    anna('Deixa eu ver... arroz, feijão, óleo. Tudo no lugar!', 'surprised'),
+    anna('Vivi, você abasteceu as prateleiras sem derrubar nenhuma pirâmide de lata. Isso é recorde.', 'happy'),
+    vivi('Sério? Era pra eu ter derrubado alguma coisa?', 'surprised'),
+    anna('Tradicionalmente, sim. O último novato derrubou a pirâmide de milho. Duas vezes.'),
+    anna('O seu Arlindo mandou isso aqui pra você. Não gasta tudo em café. Ou gasta, sei lá, a vida é sua.', 'happy'),
+    narr('Vivi recebeu R$ 50,00.'),
+    anna('Bem-vinda ao Atacadão, colega. Sobreviveu ao primeiro expediente.', 'love'),
+    vivi('Primeiro de muitos. Acho.', 'happy'),
+  ],
+
+  annaIdle: [
+    [anna('Sabia que o carrinho 7 tem uma roda torta desde 2019? Ninguém conserta. Virou patrimônio.')],
+    [anna('Se um cliente perguntar se tem "aquele biscoito da propaganda", diz que acabou. Sempre acabou.')],
+    [anna('O sistema do caixa 2 cai toda vez que alguém paga com moedas. Teoria minha: ele odeia moedas.')],
+    [anna('Às vezes eu fico aqui só olhando a porta automática abrir pro nada. É terapêutico.', 'happy')],
+    [anna('Já te falei da promoção de leite condensado? Não? Melhor assim.', 'love')],
+  ] as DialogueLine[][],
+
+  dorvalIntro: [
+    dorval('Opa. Você é a Vivi? A Anna falou que vinha gente nova.', 'surprised'),
+    vivi('Eu mesma! Primeiro dia. Você é o Dorval?', 'happy'),
+    dorval('Dorval, guardião do estoque. Conheço cada caixa daqui pelo nome.'),
+    dorval('Aquela ali é a Cláudia. Tá aqui desde 2021. Ninguém sabe o que tem dentro e ninguém tem coragem de abrir.'),
+    vivi('...Vou deixar a Cláudia em paz.', 'surprised'),
+    dorval('Escolha sábia.', 'happy'),
+  ],
+
+  dorvalBeforeList: [
+    dorval('Fala com a Anna primeiro. Oficialmente quem manda é o seu Arlindo, mas na prática é ela.'),
+  ],
+
+  dorvalHintBoxes: [
+    dorval('As caixas da reposição são as de etiqueta colorida. Arroz e feijão pro lado esquerdo, óleo pro direito.'),
+    dorval('E levanta com as pernas, não com as costas. Isso aqui é conselho de quem já aprendeu do jeito difícil.'),
+  ],
+
+  dorvalHandsFull: [
+    dorval('Duas caixas de uma vez no primeiro dia? Respeito.', 'surprised'),
+  ],
+
+  dorvalHintAlmost: [
+    dorval('Ainda tem caixa sua por aqui. Elas não vão andar sozinhas. Se andarem, me chama que é caso de estudo.'),
+  ],
+
+  dorvalIdle: [
+    [dorval('O estoque é um lugar de paz. Até chegar caminhão de refrigerante às três da tarde.')],
+    [dorval('Já pensou que toda caixa um dia foi uma árvore? E agora guarda papel higiênico. A vida dá voltas.')],
+    [dorval('Se o seu Arlindo perguntar de mim, fala que eu tô fazendo inventário. Eu sempre tô fazendo inventário.', 'happy')],
+    [dorval('A Cláudia mandou um abraço.', 'love')],
+  ] as DialogueLine[][],
+
+  anaIntro: [
+    ana('Oi! Você é a novata? Prazer, eu sou a Ana. Do caixa 1.', 'happy'),
+    vivi('Prazer! Eu sou a Vivi.', 'happy'),
+    ana('Já conheceu a Anna lá da entrada? Ela é Anna com dois N. Eu sou Ana com um só.'),
+    vivi('E qual é a diferença?', 'surprised'),
+    ana('Um N de pura ostentação.', 'happy'),
+    ana('Quando chamarem "Ana" no alto-falante, ninguém sabe se é comigo ou com ela. Então a gente finge que não ouviu.'),
+    vivi('Estratégia sólida. Pode contar comigo.', 'love'),
+    ana('Ah, e aquela que etiqueta tudo no corredor 3 é a Keila. Minha namorada. Se ela endireitar sua etiqueta, é carinho.', 'love'),
+  ],
+
+  anaHintWorking: [
+    ana('O caixa ainda não abriu, então eu tô aqui ensaiando o "CPF na nota?". Tem que sair natural.'),
+    ana('Se tá procurando as caixas de reposição, é no estoque. Pela porta lá em cima, entre os corredores.'),
+  ],
+
+  anaHintCarrying: [
+    ana('Opa, reposição! Se cair, fala que foi o carrinho 7. Ele leva a culpa de tudo aqui.', 'happy'),
+  ],
+
+  anaCongrats: [
+    ana('Fiquei sabendo que você abasteceu tudo! Primeiro dia e já é lenda.', 'surprised'),
+    ana('Agora o Atacadão tem duas Anas e uma Vivi competentes. A gerência não vai aguentar.', 'love'),
+  ],
+
+  anaIdle: [
+    [ana('Hoje um senhor tentou pagar com cupom de 2018. Eu admirei a coragem.')],
+    [ana('Meu recorde é passar 47 itens em um minuto. Ninguém viu, mas aconteceu.', 'happy')],
+    [ana('A Anna diz que a porta automática abre sozinha pro nada. Eu já vi. Prefiro não comentar.', 'surprised')],
+    [ana('Se alguém perguntar o preço de algo sem etiqueta, a resposta oficial é "vou verificar". E a gente nunca volta.')],
+    [ana('A Keila endireitou todas as etiquetas do meu caixa antes do turno. Namorar etiquetadora é isso: amor alinhado.', 'love')],
+  ] as DialogueLine[][],
+
+  brunaIntro: [
+    bruna('Bom dia. Degustação de café extraforte. Aceita?'),
+    vivi('Ah, oi! Sou a Vivi, novata. Você é da promoção?', 'happy'),
+    bruna('Bruna. Promotora. Eu e esta placa de OFERTA somos uma equipe.'),
+    bruna('Ela não diz oferta de quê. Eu também não. É estratégia de marketing.', 'happy'),
+    vivi('Funciona?', 'surprised'),
+    bruna('Ninguém nunca perguntou. Então tecnicamente sim.'),
+  ],
+
+  brunaSample: [
+    bruna('Toma. Copinho de degustação. Um por funcionário, as regras são claras.'),
+    narr('Vivi tomou o cafezinho da degustação. +10 de energia.'),
+    vivi('Isso é bom demais pra ser grátis.', 'love'),
+    bruna('É grátis porque é pequeno. Tudo na vida tem um porém.'),
+  ],
+
+  brunaHint: [
+    bruna('Prateleira vazia é ruim pra degustação. O cliente vem pelo café e sai sem arroz. Vai lá, novata.'),
+  ],
+
+  brunaCongrats: [
+    bruna('Vi que os corredores ficaram cheios. Bom trabalho.', 'happy'),
+    bruna('Vou contar pra placa. Ela vai ficar orgulhosa.', 'love'),
+  ],
+
+  brunaIdle: [
+    [bruna('Hoje já ofereci café pra 14 pessoas. 3 aceitaram. 1 era o seu Arlindo, que pegou 4 copinhos.')],
+    [bruna('Às vezes um cliente pergunta "é de graça mesmo?". Eu digo "por enquanto". Eles bebem mais rápido.', 'happy')],
+    [bruna('Essa pirâmide de milho me observa. Eu observo de volta. É uma relação de respeito.', 'surprised')],
+    [bruna('Se a Anna perguntar, eu não sei quem colocou a placa de piso molhado ali. Ninguém sabe.')],
+  ] as DialogueLine[][],
+
+  keilaIntro: [
+    keila('Opa, opa, cuidado, essa etiqueta tá torta! ...Ah, oi! Você é a novata?', 'surprised'),
+    vivi('Sou a Vivi! Primeiro dia.', 'happy'),
+    keila('Keila. Etiquetadora oficial do Atacadão. Se tem um preço nesse mercado, fui eu que colei.', 'happy'),
+    keila('Regra número um: etiqueta reta. Regra número dois: etiqueta reta. Regra três é surpresa, eu ainda tô decidindo.'),
+    vivi('Anotado. Etiqueta reta.'),
+    keila('Gostei de você. Tem cara de quem respeita uma gôndola alinhada.', 'love'),
+    keila('Já conheceu a Ana do caixa 1? É minha namorada. Se ela disser que eu falo rápido, é calúnia.', 'happy'),
+  ],
+
+  keilaHintWorking: [
+    keila('Arroz corredor 1, feijão corredor 2, óleo corredor 3. E eu sei o preço de todos de cabeça, caso alguém pergunte.'),
+    keila('As vazias têm uma etiqueta vermelha de FALTA. Fui eu que coloquei. Com amor.', 'happy'),
+  ],
+
+  keilaHintCarrying: [
+    keila('Quando abastecer, rótulo virado pra frente, tá? Se ficar de lado eu vou sentir de longe.', 'surprised'),
+  ],
+
+  keilaCongrats: [
+    keila('Passei pelos corredores e... tá tudo alinhado. Rótulo pra frente. Vivi, eu tô emocionada.', 'love'),
+  ],
+
+  keilaIdle: [
+    [keila('Hoje eu etiquetei 312 produtos. Minha etiquetadora pediu férias.')],
+    [keila('Sabe o que é pior que etiqueta torta? Duas etiquetas com preço diferente no mesmo produto. Eu tenho pesadelos.', 'surprised')],
+    [keila('A Ana diz que eu falo rápido. Eu não falo rápido, o resto do mundo que escuta devagar. Mas ela é minha namorada, então eu deixo ela achar que tem razão.', 'happy')],
+    [keila('Etiquetei a marmita da Ana hoje: "ALMOÇO DA ANA - VALOR: INESTIMÁVEL". Ela fingiu que ficou brava.', 'love')],
+    [keila('Se o seu Arlindo mudar o preço do óleo de novo hoje, eu vou etiquetar a testa dele.')],
+  ] as DialogueLine[][],
+
+  gioIntro: [
+    gio('ATENÇÃO, SENHORES CLIENTES: uma nova funcionária acaba de chegar no Atacadão!', 'surprised'),
+    gio('...Ah, desliguei o microfone. Oi! Eu sou o Gio, a voz oficial do alto-falante.', 'happy'),
+    vivi('Vivi! Então é você que chama a Ana pelo alto-falante?', 'happy'),
+    gio('Eu chamo "Ana" e olham a Ana, a Anna e a Keila. A Keila olha porque é namorada da Ana e acha que é emergência.'),
+    gio('Agora com você aqui, vou ter que inventar um jingle novo. "Vivi, Vivi, abastece pra mim..." Tá, ainda tô trabalhando nisso.', 'love'),
+  ],
+
+  gioHint: [
+    gio('Se precisar, eu anuncio: "Atenção, prateleiras vazias, a Vivi está a caminho!". Dá um clima de filme de ação.', 'happy'),
+  ],
+
+  gioCongrats: [
+    gio('Vou anunciar: "ATENÇÃO: corredores abastecidos com sucesso pela novata Vivi!". Brincadeira. Já anunciei. Duas vezes.', 'love'),
+  ],
+
+  gioIdle: [
+    [gio('Hoje eu anunciei "promoção relâmpago no corredor 2". Não tinha promoção. Mas teve relâmpago? Também não. Fui advertido.')],
+    [gio('Meu sonho é narrar a pirâmide de milho caindo. Ao vivo. Com efeito sonoro.', 'surprised')],
+    [gio('A Ana e a Keila brigaram hoje: uma queria a etiqueta reta, a outra queria fila andando. No fim, as duas venceram. Casal eficiente.', 'happy')],
+    [gio('Quando o seu Arlindo pede pra eu chamar ele, eu falo "gerente, comparecer à gerência". Ele vai. Funciona sempre.')],
+  ] as DialogueLine[][],
+
+  micFlavor: [vivi('O microfone do Gio. Tem um adesivo escrito "NÃO TOCAR. NEM VOCÊ, KEILA."', 'surprised')],
+
+  matheusIntro: [
+    matheus('...'),
+    matheus('Relaxa, não vou te revistar. Matheus, prevenção de perdas. Eu cuido da porta e das câmeras.'),
+    vivi('Vivi! Novata. Você parece meio sério.', 'surprised'),
+    matheus('É a cara. Por dentro eu tô ouvindo música alta o tempo todo.', 'happy'),
+    matheus('Dica: se o alarme da porta apitar, não corre. Noventa por cento das vezes é a Keila com a etiquetadora no bolso.'),
+  ],
+
+  matheusHint: [
+    matheus('Pelas câmeras eu vi três prateleiras vazias. Corredor 1, 2 e 3. Eu ia avisar, mas tô de olho na pirâmide de milho.'),
+  ],
+
+  matheusCongrats: [
+    matheus('Vi tudo pelas câmeras. Abasteceu rápido e não derrubou nada. Respeito.', 'happy'),
+  ],
+
+  matheusIdle: [
+    [matheus('Hoje o alarme apitou 4 vezes. 3 foram a Keila. 1 foi o seu Arlindo com um pacote de bolacha que ele "ia pagar depois".')],
+    [matheus('Pedi pro Gio tocar rock no alto-falante. Ele tocou uma versão em flauta doce. Estamos em guerra fria.', 'surprised')],
+    [matheus('Câmera 3 é a minha preferida. Pega a porta automática abrindo pro nada. A Anna fica olhando junto, de lá. É quase poético.')],
+    [matheus('Tenho uma playlist pra cada situação. Fila no caixa: metal. Pirâmide balançando: suspense. Café da Bruna: acústico.', 'happy')],
+  ] as DialogueLine[][],
+
+  titoIntro: [
+    tito('...'),
+    vivi('Oi! Sou a Vivi, novata. Você trabalha no estoque também?', 'happy'),
+    tito('Tito. Conferente. Eu confiro o que chega.'),
+    tito('...'),
+    tito('Bem-vinda.', 'happy'),
+    vivi('Você fala pouco, né?', 'surprised'),
+    tito('O Dorval fala por nós dois.', 'happy'),
+  ],
+
+  titoHint: [
+    tito('Caixa de arroz. Caixa de feijão. Caixa de óleo. Conferi as três hoje cedo.'),
+    tito('Etiqueta colorida. Não tem erro.', 'happy'),
+  ],
+
+  titoCarrying: [tito('Levanta com as pernas.'), tito('...O Dorval já falou isso, né. Mas é verdade.', 'happy')],
+
+  titoCongrats: [tito('Prateleiras cheias.'), tito('Bom trabalho, Vivi.', 'love')],
+
+  titoIdle: [
+    [tito('Chegou caminhão às seis. Cento e doze caixas. Conferi todas.'), tito('A Cláudia não estava na nota. Nunca está.', 'surprised')],
+    [tito('O Gio anunciou meu aniversário ano passado. Em março. Meu aniversário é em agosto.'), tito('Agradeci mesmo assim.', 'happy')],
+    [tito('Palete bem montado é tipo quebra-cabeça. Cada caixa tem seu lugar.')],
+    [tito('A Bruna me dá café todo dia às dez. A gente não conversa. É bom assim.', 'love')],
+  ] as DialogueLine[][],
+
+  calebeIntro: [
+    narr('Um cachorro vem trotando pelo corredor, senta na frente da Vivi e abana o rabo com o corpo inteiro.'),
+    calebe('Au!', 'happy'),
+    vivi('Oi, amigão! Quem é você? ...A plaquinha da coleira diz "Calebe".', 'surprised'),
+    calebe('Au! Au!', 'happy'),
+    narr('Calebe deita de barriga para cima. É claramente um pedido oficial de carinho.'),
+    vivi('Primeiro dia e já fiz um amigo. Esse mercado tem futuro.', 'love'),
+  ],
+
+  calebeHint: [
+    narr('Calebe fareja o ar e olha para a porta do estoque, como quem diz: "as caixas estão lá".'),
+    calebe('Au!'),
+  ],
+
+  calebeIdle: [
+    [narr('Vivi faz carinho atrás da orelha do Calebe. A perna de trás dele começa a bater sozinha.'), calebe('...', 'love')],
+    [calebe('Au!', 'happy'), narr('Calebe dá uma volta completa em torno da Vivi e senta, orgulhoso de si mesmo.')],
+    [narr('Calebe encosta a cabeça na perna da Vivi e fecha os olhos.'), calebe('...', 'love')],
+    [narr('Calebe late para a pirâmide de milho. Uma vez. Por precaução.'), calebe('Au!', 'surprised')],
+    [narr('Calebe traz uma etiqueta de preço na boca e entrega para a Vivi. R$ 4,99. De quê? Ninguém sabe.'), calebe('Au.', 'happy')],
+  ] as DialogueLine[][],
+
+  alanaIntro: [
+    alana('ATENÇÃO, SENHORES CLIENTES! Já conhecem o cartão da loja? Sem anuidade, com desconto na quinta e...', 'happy'),
+    alana('...Ah, você é funcionária. Crachá novo. Oi!', 'surprised'),
+    vivi('Oi! Vivi. Primeiro dia.', 'happy'),
+    alana('Alana, promotora do cartão. Eu fico aqui oferecendo cartão no microfone o dia inteiro.'),
+    alana('Funcionário não pode pedir cartão. Mas eu vou te oferecer mesmo assim, todo dia. É mais forte que eu.', 'love'),
+    alana('Então: já pensou em ter o cartão da loja?', 'happy'),
+    vivi('...Não posso, né?', 'surprised'),
+    alana('Não. Mas o "não" conta pra minha meta de abordagens. Obrigada!', 'happy'),
+  ],
+
+  alanaHint: [
+    alana('Novata! As prateleiras vazias são no corredor 1, 2 e 3. Eu vejo tudo daqui. E enquanto isso: já pensou no cartão?', 'happy'),
+  ],
+
+  alanaCongrats: [
+    alana('Prateleiras cheias, cliente feliz, cliente feliz pede cartão. Você trabalhou pra mim hoje, Vivi. Obrigada!', 'love'),
+  ],
+
+  alanaIdle: [
+    [alana('Já pensou em ter o cartão da loja?', 'happy'), vivi('Alana, eu trabalho aqui.'), alana('Isso é um talvez?', 'surprised')],
+    [alana('Hoje já ouvi 112 "nãos" e 2 "vou pensar". O "vou pensar" é o "não" mais educado que existe.')],
+    [alana('O Gio e eu temos um acordo: quando ele anuncia no alto-falante, eu pauso. Quando eu ofereço cartão, ele pausa.'), alana('Às vezes a loja fica três segundos em silêncio. É lindo.', 'love')],
+    [alana('O Calebe passou aqui e eu ofereci cartão pra ele por reflexo. Ele latiu. Vou contar como "vou pensar".', 'happy')],
+    [alana('Um senhor me perguntou se o cartão "dá desconto na vida". Eu disse que só na quinta.')],
+  ] as DialogueLine[][],
+
+  cardBoothFlavor: [
+    narr('Banner do estande: "CARTÃO DA LOJA - SEM ANUIDADE*".'),
+    vivi('O asterisco é do tamanho de um grão de arroz. Do arroz que eu abasteci, inclusive.', 'surprised'),
+  ],
+
+  giveCoffee: [narr('Vivi entregou o café para viagem.')],
+  ruivaIntro: [
+    ruiva('Peraí, não se mexe. ...Pronto. Desenhei você.', 'happy'),
+    vivi('Oi?! Eu nem te conheço!', 'surprised'),
+    ruiva('Agora conhece. Todo mundo me chama de Ruiva. Sou a cartazista gerente: os cartazes de oferta da loja passam todos por mim, e eu desenho à mão.'),
+    ruiva('Você tem um traço bom. Ombro de quem carrega caixa. Rende um ótimo esboço.', 'love'),
+    vivi('Vou entender isso como elogio.', 'happy'),
+  ],
+
+  ruivaHint: [
+    ruiva('As três prateleiras vazias tão com etiqueta vermelha da Keila. Eu teria desenhado um cartaz dramático, mas ela foi mais rápida.'),
+  ],
+
+  ruivaCongrats: [
+    ruiva('Vou fazer um cartaz: "PRATELEIRAS CHEIAS - CORTESIA DA NOVATA". Com moldura e tudo.', 'love'),
+  ],
+
+  ruivaIdle: [
+    [ruiva('Hoje desenhei o cartaz do óleo. Mudaram o preço três vezes. O cartaz agora tem mais corretivo que papel.')],
+    [ruiva('O Calebe posou pra mim por dez minutos. Depois comeu a borracha.', 'surprised')],
+    [ruiva('A Bruna me pediu um cartaz que só diz "OFERTA". Sem produto. Foi o cartaz mais difícil da minha vida.')],
+    [ruiva('Tô fazendo um retrato de cada um da loja. Falta você posar direito. Para de piscar.', 'happy')],
+  ] as DialogueLine[][],
+
+  sketchBuy: [narr('Vivi pegou um sketchbook de capa preta na papelaria.'), vivi('Folha grossa, boa pra lápis. A Ruiva vai gostar.', 'happy')],
+  sketchHas: [vivi('Já tô com um sketchbook. Um por vez.')],
+  sketchNoMoney: [vivi('Sem dinheiro pro sketchbook. Vou desenhar um no ar.', 'surprised')],
+  guitarBuy: [narr('Vivi comprou a guitarra preta do expositor. Pesa mais do que parece.'), vivi('A Ana vai surtar.', 'love')],
+  guitarHas: [vivi('Já tô com uma guitarra nas costas. Duas e eu viro banda.')],
+  guitarNoMoney: [vivi('R$ 40,00... Vou ter que trabalhar mais uns dias pra essa.', 'surprised')],
+
+  guitarSoldOut: (days: number): DialogueLine[] => [
+    narr('O expositor está vazio. Tem um papelzinho colado: "VENDIDA. A Ana já tá ensaiando no intervalo."'),
+    vivi(days === 1 ? 'Chega guitarra nova amanhã.' : `Chega guitarra nova em ${days} dias.`),
+  ],
+  frogOferta: (days: number): DialogueLine[] => [
+    narr('O sapinho Oferta está sentado ao lado da placa, vigiando a promoção que ninguém sabe qual é.'),
+    vivi(
+      days <= 1 ? 'Hoje é o último dia dele aqui. Amanhã a Bruna leva ele pra casa.' : 'A Bruna disse que ele fica aqui mais uns dias. Ele leva o cargo a sério.',
+      'love',
+    ),
+  ],
+  kiwiBuy: [narr('Vivi pegou um kiwi bem bonito na banca de frutas. Com adesivinho e tudo.'), vivi('O adesivo tá reto. A Keila vai aprovar.', 'happy')],
+  kiwiHas: [vivi('Já tô com um kiwi. Um por dia, Keila.')],
+  kiwiNoMoney: [vivi('Sem dinheiro nem pro kiwi. A fase tá difícil.', 'surprised')],
+
+  giveItem: (name: string): DialogueLine[] => [narr(`Vivi entregou: ${name}.`)],
+
+  cigarBuy: [narr('Vivi comprou um maço de cigarro no caixa 1.'), vivi('Não é pra mim. É estratégia de amizade.', 'happy')],
+  cigarHas: [vivi('Já tô com um maço. Um presente por vez.')],
+  cigarNoMoney: [vivi('Sem dinheiro pro maço. A Anna vai ter que esperar o salário.', 'surprised')],
+  toyFlavorBuy: [narr('Vivi pegou um sapinho de pelúcia do cesto. Ele tem olhos enormes e um sorriso torto.'), vivi('Esse sapo tem cara de Bruna.', 'love')],
+  toyHas: [vivi('Já tô com um sapinho. A Bruna não precisa de um exército. Ainda.')],
+  toyNoMoney: [vivi('Sem dinheiro nem pro sapinho. Que fase.', 'surprised')],
+  lostFoundFind: [
+    narr('Vivi abre a caixa de achados e perdidos. Entre um guarda-chuva quebrado e um pé de meia, tem um saquinho suspeito.'),
+    vivi('Isso aqui definitivamente não é do Atacadão... Já sei quem vai gostar.', 'surprised'),
+  ],
+  lostFoundEmpty: [narr('Achados e perdidos: um guarda-chuva quebrado, um pé de meia e uma figurinha da Copa de 2014.'), vivi('Nada de novo hoje.')],
+  lostFoundHas: [vivi('Já tô com o saquinho. Melhor entregar logo pro Dorval antes que o Matheus veja nas câmeras.', 'surprised')],
+
+  breadFlavor: [vivi('Pão francês saindo do forno. Esse cheiro devia ser proibido durante o expediente.', 'love')],
+  breadNoMoney: [vivi('Sem dinheiro nem pro pão de queijo. Vou só sentir o cheiro. De graça.', 'surprised')],
+  breadFull: [vivi('Tô cheia de energia. Se eu comer mais um pão de queijo, eu viro um.', 'happy')],
+  breadEat: [narr('Vivi comprou um pão de queijo quentinho.'), vivi('Crocante por fora, macio por dentro. Isso é felicidade em formato redondo.', 'love')],
+  cakeFlavor: [vivi('Bolo de cenoura com cobertura, bolo de coco e bolo de chocolate. Eu escolheria os três. Em fatias honestas.', 'love')],
+  fridgeFlavor: [vivi('Geladeira do açougue. Lá dentro faz dois graus. A Keila jura que guarda as etiquetas aqui no verão.', 'surprised')],
+  meatFlavor: [vivi('Picanha, alcatra e linguiça toscana. A linguiça me olha com uma confiança que eu não tenho.')],
+  boneHasOne: [vivi('Já tô com um ossinho. O Calebe merece, mas um por vez.')],
+  boneNoMoney: [vivi('Sem dinheiro pro ossinho. Desculpa, Calebe.', 'surprised')],
+  boneTake: [narr('Vivi pediu um ossinho no açougue. Agora é só achar o Calebe.')],
+  ticket: (n: number, current: number): DialogueLine[] => [
+    narr(`Vivi tirou a senha ${n}. Painel: "Atendendo senha ${current}".`),
+    vivi(n - current > 20 ? 'Volto no próximo expediente.' : 'Tá perto! ...Eu nem ia comprar nada.', 'surprised'),
+  ],
+  thermosHasCup: [vivi('Já tô com um café na mão. Primeiro entrego esse, depois pego outro.')],
+  thermosNoMoney: [vivi('Sem dinheiro nem pro café dos outros. A amizade vai ter que esperar o pagamento.', 'surprised')],
+  thermosTake: [narr('Vivi encheu um copo de café para viagem. Dá pra entregar pra um colega.')],
+
+  boxBeforeList: [vivi('Muitas caixas. Melhor falar com a Anna antes de sair carregando coisa aleatória.')],
+  boxHandsFull: [vivi('Já tô com as mãos cheias. Só tenho dois braços... e uma coluna.', 'surprised')],
+  shelfBeforeList: [vivi('Uma prateleira vazia. Alguém deveria abastecer isso... ah. Provavelmente eu.')],
+  shelfDone: [vivi('Abastecida e alinhada. Rótulo pra frente, como manda o figurino.', 'happy')],
+  rackFlavor: [vivi('Prateleira do estoque. Caixas até o teto. Algumas aqui têm idade pra votar.')],
+  palletFlavor: [vivi('Um palete embalado em filme plástico. Desembalar isso é uma arte marcial.')],
+  cartFlavor: [
+    [vivi('Um carrinho com uma roda torta. Clássico.')],
+    [vivi('Esse carrinho tem um chiclete grudado na alça. Não vou investigar.')],
+    [vivi('Carrinho número 7. A Anna falou dele. Ele treme de leve, como se tivesse medo.')],
+  ] as DialogueLine[][],
+  checkoutFlavor: [vivi('O caixa ainda tá fechado. A fila imaginária já tá enorme.')],
+  wetSignFlavor: [vivi('"Cuidado: piso molhado". O piso está seco. A placa mora aqui há meses.')],
+  pyramidFlavor: [vivi('Pirâmide de milho em lata. Não encosta, não respira perto, não olha diretamente.', 'surprised')],
+  promoFlavor: [vivi('"OFERTA!" Oferta de quê? A placa não diz. A placa nunca diz.')],
+  managerDoor: [
+    vivi('Porta da gerência. Tem um bilhete: "Volto em 5 minutos".'),
+    vivi('O bilhete está amarelado.', 'surprised'),
+  ],
+  noticeBoard: [
+    narr('Mural de avisos:'),
+    narr('"Proibido esconder o último pacote de café no estoque." - Gerência'),
+    narr('"Quem pegou meu iogurte da geladeira: eu sei quem você é." - Anônimo'),
+    vivi('Esse ambiente de trabalho é... intenso.', 'surprised'),
+  ],
+  timeClock: [vivi('Relógio de ponto. Já bati o meu. Ele fez um bip que parecia julgamento.')],
+  wallClock: [vivi('O relógio da parede está 10 minutos adiantado. Ou o dia está 10 minutos atrasado.')],
+  entranceEarly: [vivi('Ir embora agora? O expediente mal começou. Respira, Vivi.')],
+  entranceDone: [vivi('Expediente cumprido. Hora de ir pra casa e tirar esse tênis.', 'happy')],
+  coffeeNoMoney: [vivi('Sem dinheiro nem pro café. Isso sim é um pesadelo.', 'surprised')],
+  coffeeFull: [vivi('Já tô ligada no 220. Mais um café e eu começo a ouvir cores.', 'surprised')],
+  coffeeDrink: [vivi('Café da copa. Amargo, quente e exatamente o que eu precisava.', 'love')],
+  wrongProduct: (have: string, need: string): DialogueLine[] => [
+    vivi(`Isso aqui é ${have}. A prateleira é de ${need}. Os clientes iam fazer um escândalo.`, 'surprised'),
+  ],
+  needProduct: (need: string): DialogueLine[] => [
+    vivi(`Prateleira de ${need} vazia. As caixas de ${need} ficam no estoque.`),
+  ],
+  pickBox: (name: string): DialogueLine[] => [narr(`Vivi pegou: ${name}.`)],
+  stocked: (name: string): DialogueLine[] => [vivi(`Prateleira de ${name} abastecida! Ficou bonita até.`, 'happy')],
+  tired: [vivi('Minhas pernas estão pedindo demissão... Preciso de um café.', 'surprised')],
+};

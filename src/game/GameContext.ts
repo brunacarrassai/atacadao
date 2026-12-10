@@ -1,0 +1,40 @@
+import { DialogueSystem } from './systems/DialogueSystem';
+import { FriendshipSystem } from './systems/FriendshipSystem';
+import { InventorySystem } from './systems/InventorySystem';
+import { QuestSystem } from './systems/QuestSystem';
+import type { SaveData } from './systems/SaveSystem';
+import { StatsSystem } from './systems/StatsSystem';
+import { TimeSystem } from './systems/TimeSystem';
+
+export const CONTEXT_KEY = 'ctx';
+
+/**
+ * Estado compartilhado de uma partida. Criado pela GameScene e lido pela
+ * UIScene via registry, para que interface e lógica fiquem separadas.
+ */
+export class GameContext {
+  readonly time: TimeSystem;
+  readonly stats: StatsSystem;
+  readonly inventory: InventorySystem;
+  readonly quests: QuestSystem;
+  readonly friendship: FriendshipSystem;
+  readonly dialogue = new DialogueSystem();
+  readonly world: SaveData['world'];
+  /** Menu de pausa aberto. */
+  paused = false;
+  /** Painel de colegas aberto. */
+  friendsOpen = false;
+  /** Dia encerrado (tela de resumo). */
+  ended = false;
+
+  constructor(save: SaveData | null) {
+    this.time = new TimeSystem(save?.minutes, save?.day);
+    this.stats = new StatsSystem(save?.energy, save?.moneyCents);
+    this.inventory = new InventorySystem(save?.inventory);
+    this.quests = new QuestSystem(save?.quests);
+    this.friendship = new FriendshipSystem(save?.friendship);
+    this.world = save?.world
+      ? structuredClone(save.world)
+      : { takenBoxes: [], stockedShelves: [], flags: {} };
+  }
+}

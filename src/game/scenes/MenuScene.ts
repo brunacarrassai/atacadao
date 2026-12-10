@@ -1,0 +1,123 @@
+import Phaser from 'phaser';
+import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../constants';
+import { SaveSystem } from '../systems/SaveSystem';
+import { drawPanel, uiText } from '../ui/uiKit';
+
+interface MenuOption {
+  label: string;
+  enabled: boolean;
+  action: () => void;
+}
+
+/** Tela de título: novo jogo / continuar. */
+export class MenuScene extends Phaser.Scene {
+  private options: MenuOption[] = [];
+  private optionTexts: Phaser.GameObjects.Text[] = [];
+  private cursor!: Phaser.GameObjects.Image;
+  private selected = 0;
+
+  constructor() {
+    super(SCENES.menu);
+  }
+
+  create(): void {
+    this.drawBackground();
+
+    // personagens (arte de referência)
+    const vivi = this.add.image(170, GAME_HEIGHT - 26, 'vivi_full').setOrigin(0.5, 1).setScale(2);
+    const anna = this.add.image(GAME_WIDTH - 170, GAME_HEIGHT - 26, 'anna_full').setOrigin(0.5, 1).setScale(2).setFlipX(true);
+    this.add.image(170, GAME_HEIGHT - 26, 'shadow').setScale(5, 3).setDepth(-1);
+    this.add.image(GAME_WIDTH - 170, GAME_HEIGHT - 26, 'shadow').setScale(5, 3).setDepth(-1);
+    this.tweens.add({ targets: [vivi, anna], y: '-=3', yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.easeInOut' });
+
+    // título
+    const title = uiText(this, GAME_WIDTH / 2, 64, 'ATACADÃO', { size: 76, bold: true, color: '#f0c43a', stroke: true }).setOrigin(0.5, 0);
+    title.setStroke('#8a2a1e', 12);
+    title.setShadow(0, 6, '#2b1d16', 0, true, true);
+    uiText(this, GAME_WIDTH / 2, 160, 'SOBREVIVENDO AO EXPEDIENTE', { size: 24, bold: true, color: '#fff2cf', stroke: true }).setOrigin(0.5, 0);
+
+    // opções
+    const hasSave = SaveSystem.hasSave();
+    this.options = [
+      { label: 'Continuar', enabled: hasSave, action: () => this.startGame(true) },
+      { label: 'Novo jogo', enabled: true, action: () => this.startGame(false) },
+    ];
+    this.selected = hasSave ? 0 : 1;
+
+    const pw = 300;
+    const ph = 150;
+    const px = (GAME_WIDTH - pw) / 2;
+    const py = 232;
+    const g = this.add.graphics();
+    drawPanel(g, px, py, pw, ph);
+    this.optionTexts = this.options.map((o, i) => {
+      const t = uiText(this, GAME_WIDTH / 2, py + 34 + i * 46, o.label, {
+        size: 26,
+        bold: true,
+        color: o.enabled ? '#3b2416' : '#b89c74',
+      }).setOrigin(0.5, 0);
+      if (o.enabled) {
+        t.setInteractive({ useHandCursor: true });
+        t.on('pointerover', () => this.select(i));
+        t.on('pointerdown', () => o.action());
+      }
+      return t;
+    });
+    this.cursor = this.add.image(0, 0, 'ui_arrow').setScale(3).setAngle(-90);
+    this.tweens.add({ targets: this.cursor, scaleX: 2.6, yoyo: true, repeat: -1, duration: 300 });
+    this.select(this.selected);
+
+    uiText(this, GAME_WIDTH / 2, 404, 'WASD / setas: andar    E: interagir\nTab: tarefas    C: colegas    Esc: pausar', {
+      size: 16,
+      color: '#e9cf98',
+      align: 'center',
+      stroke: true,
+    }).setOrigin(0.5, 0);
+    uiText(this, GAME_WIDTH / 2, GAME_HEIGHT - 26, 'protótipo v0.1', { size: 13, color: '#a88a66' }).setOrigin(0.5, 0);
+
+    const kb = this.input.keyboard!;
+    kb.on('keydown-UP', () => this.move(-1));
+    kb.on('keydown-W', () => this.move(-1));
+    kb.on('keydown-DOWN', () => this.move(1));
+    kb.on('keydown-S', () => this.move(1));
+    const confirm = () => this.options[this.selected]?.action();
+    kb.on('keydown-ENTER', confirm);
+    kb.on('keydown-SPACE', confirm);
+    kb.on('keydown-E', confirm);
+
+    this.cameras.main.fadeIn(400, 29, 20, 16);
+  }
+
+  private drawBackground(): void {
+    // piso do mercado escurecido + faixa da marca
+    this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, 'floor_pattern').setOrigin(0).setTileScale(2);
+    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d1410, 0.55).setOrigin(0);
+    this.add.rectangle(0, 214, GAME_WIDTH, 8, 0xc8372d).setOrigin(0);
+    this.add.rectangle(0, 222, GAME_WIDTH, 4, 0xf0b429).setOrigin(0);
+  }
+
+  private move(dir: number): void {
+    let i = this.selected;
+    for (let n = 0; n < this.options.length; n++) {
+      i = (i + dir + this.options.length) % this.options.length;
+      if (this.options[i].enabled) break;
+    }
+    this.select(i);
+  }
+
+  private select(i: number): void {
+    this.selected = i;
+    const t = this.optionTexts[i];
+    this.cursor.setPosition(t.x - t.width / 2 - 22, t.y + t.height / 2);
+    this.optionTexts.forEach((o, j) => o.setScale(j === i ? 1.08 : 1));
+  }
+
+  private startGame(load: boolean): void {
+    if (!load) SaveSystem.clear();
+    this.input.keyboard?.removeAllListeners();
+    this.cameras.main.fadeOut(300, 29, 20, 16);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.start(SCENES.game, { load });
+    });
+  }
+}

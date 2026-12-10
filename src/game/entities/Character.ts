@@ -1,0 +1,50 @@
+import Phaser from 'phaser';
+import { idleFrame, walkAnimKey, type CharacterId, type Direction } from '../data/characters';
+
+/** Base comum para Vivi e NPCs: sprite com sombra, direção e animação. */
+export class Character extends Phaser.Physics.Arcade.Sprite {
+  facing: Direction = 'down';
+  protected shadow: Phaser.GameObjects.Image;
+
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    readonly characterId: CharacterId,
+  ) {
+    super(scene, x, y, characterId, 0);
+    scene.add.existing(this);
+    this.setOrigin(0.5, 1);
+    this.shadow = scene.add.image(x, y, 'shadow').setOrigin(0.5, 0.5);
+    this.syncDepth();
+  }
+
+  face(dir: Direction): void {
+    this.facing = dir;
+    this.anims.stop();
+    this.setFrame(idleFrame(this.characterId, dir));
+  }
+
+  faceTowards(x: number, y: number): void {
+    const dx = x - this.x;
+    const dy = y - this.y;
+    if (Math.abs(dx) > Math.abs(dy)) this.face(dx > 0 ? 'right' : 'left');
+    else this.face(dy > 0 ? 'down' : 'up');
+  }
+
+  protected playWalk(dir: Direction): void {
+    this.facing = dir;
+    this.anims.play(walkAnimKey(this.characterId, dir), true);
+  }
+
+  protected syncDepth(): void {
+    this.setDepth(this.y);
+    this.shadow.setPosition(Math.round(this.x), Math.round(this.y - 1));
+    this.shadow.setDepth(this.y - 0.5);
+  }
+
+  override destroy(fromScene?: boolean): void {
+    this.shadow.destroy();
+    super.destroy(fromScene);
+  }
+}

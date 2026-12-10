@@ -1,0 +1,101 @@
+import Phaser from 'phaser';
+import { hexToNumber, PAL } from '../art/palette';
+import { GameEvents } from '../events';
+import type { GameContext } from '../GameContext';
+import type { Listen } from './types';
+import { drawPanel, uiText } from './uiKit';
+
+const X = 12;
+const Y = 12;
+const W = 320;
+
+/** Lista de tarefas da missão ativa, com caixas de seleção e progresso. */
+export class QuestPanel {
+  readonly root: Phaser.GameObjects.Container;
+  private collapsed = false;
+  private renderedDay = 0;
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly ctx: GameContext,
+    listen: Listen,
+  ) {
+    this.root = scene.add.container(0, 0);
+    listen(GameEvents.QuestUpdated, () => this.render());
+    listen(GameEvents.TimeChanged, () => {
+      if (this.ctx.time.day !== this.renderedDay) this.render();
+    });
+    this.render();
+  }
+
+  toggle(): void {
+    this.collapsed = !this.collapsed;
+    this.render();
+  }
+
+  render(): void {
+    this.root.removeAll(true);
+    this.renderedDay = this.ctx.time.day;
+    const quests = this.ctx.quests.activeQuests();
+    const g = this.scene.add.graphics();
+    this.root.add(g);
+
+    if (quests.length === 0) {
+      const done = this.ctx.quests.status('primeiro_dia') === 'completed';
+      const day = this.ctx.time.day;
+      let msg = 'Sem tarefas no momento.';
+      if (done && day === 1) msg = 'Missão concluída! Saia pela porta da frente.';
+      else if (done) msg = 'Dia livre: converse com os colegas e leve um café pra alguém. [C] colegas';
+      const t = uiText(this.scene, X + 16, Y + 14, msg, { size: 15, wrap: W - 32 });
+      drawPanel(g, X, Y, W, t.height + 30);
+      this.root.add(t);
+      return;
+    }
+
+    const quest = quests[0];
+    let y = Y + 14;
+    const header = uiText(this.scene, X + 16, y, 'TAREFAS', { size: 12, color: PAL.ui.inkSoft, bold: true });
+    const hint = uiText(this.scene, X + W - 16, y, this.collapsed ? '[Tab] abrir' : '[Tab] fechar', {
+      size: 12,
+      color: PAL.ui.inkSoft,
+    }).setOrigin(1, 0);
+    y += 16;
+    const title = uiText(this.scene, X + 16, y, quest.title.toUpperCase(), { size: 18, bold: true, color: '#8a2a1e' });
+    y += title.height + 6;
+    const items: Phaser.GameObjects.GameObject[] = [header, hint, title];
+
+    if (!this.collapsed) {
+      const objectives = this.ctx.quests.objectives(quest.id);
+      const checks = this.scene.add.graphics();
+      items.push(checks);
+      for (const o of objectives) {
+        if (!o.available && !o.done) continue; // objetivos futuros ficam ocultos
+        const counter = o.required > 1 ? ` (${o.progress}/${o.required})` : '';
+        const color = o.done ? '#8a7356' : PAL.ui.ink;
+        const t = uiText(this.scene, X + 42, y, o.def.text + counter, { size: 16, color, wrap: W - 62 });
+        // caixa de seleção
+        checks.fillStyle(hexToNumber(PAL.ui.frameDark), 1).fillRect(X + 18, y + 2, 16, 16);
+        checks.fillStyle(hexToNumber(o.done ? '#cfe8b0' : '#fff8e6'), 1).fillRect(X + 20, y + 4, 12, 12);
+        if (o.done) {
+          checks.fillStyle(hexToNumber('#3f8a33'), 1);
+          checks.fillRect(X + 22, y + 9, 2, 2);
+          checks.fillRect(X + 24, y + 11, 2, 2);
+          checks.fillRect(X + 26, y + 9, 2, 2);
+          checks.fillRect(X + 28, y + 7, 2, 2);
+          checks.fillRect(X + 30, y + 5, 2, 2);
+          // risco no texto concluído
+          checks.fillStyle(hexToNumber('#8a7356'), 1).fillRect(X + 42, y + t.height / 2 + 1, t.width, 2);
+        }
+        items.push(t);
+        y += t.height + 6;
+      }
+    }
+
+    drawPanel(g, X, Y, W, y - Y + 12);
+    this.root.add(items);
+  }
+
+  setVisible(v: boolean): void {
+    this.root.setVisible(v);
+  }
+}
