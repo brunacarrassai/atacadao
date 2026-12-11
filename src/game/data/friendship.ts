@@ -4,7 +4,7 @@ import type { ItemId } from './items';
 
 /** Colegas com quem a Vivi pode fazer amizade. */
 export type FriendId = Exclude<CharacterId, 'vivi'>;
-export const FRIENDS: FriendId[] = ['anna', 'dorval', 'ana', 'bruna', 'keila', 'gio', 'matheus', 'tito', 'calebe', 'alana', 'ruiva', 'babi'];
+export const FRIENDS: FriendId[] = ['anna', 'dorval', 'ana', 'bruna', 'keila', 'gio', 'matheus', 'tito', 'calebe', 'alana', 'ruiva', 'babi', 'fulber', 'lui', 'thiago', 'emi'];
 
 export const POINTS_PER_HEART = 20;
 export const MAX_HEARTS = 5;
@@ -548,6 +548,133 @@ export const FRIEND_DEFS: Record<FriendId, FriendDef> = {
           { speaker: 'narrador', text: 'Babi mostra o chaveiro, gasto de tanto uso, preso na alça da bolsa.' },
           L('vivi', 'Babi... isso é muito especial.', 'love'),
           L('babi', 'Por isso eu coleciono. Cada coisa lembra alguém. A caneca que você me deu agora lembra você.', 'love'),
+        ],
+      },
+    ],
+  },
+  thiago: {
+    role: 'Padeiro',
+    gift: [L('thiago', 'Café! Combina com pão na chapa. Vou tirar um pra você agora.', 'happy')],
+    giftRepeat: [L('thiago', 'Já tomei o seu hoje! Mais café e eu começo a sovar a massa no ritmo do Gio no alto-falante.', 'happy')],
+    events: [
+      {
+        id: 'thiago_receita',
+        hearts: 2,
+        title: 'A receita do Thiago',
+        lines: [
+          L('thiago', 'Vivi, chega aqui. Prova esse.'),
+          L('vivi', 'Que pão é esse? Nunca vi na vitrine.', 'surprised'),
+          L('thiago', 'É a receita que eu tô testando. Ainda não tá pronta. Você é a primeira que prova.', 'happy'),
+          L('vivi', 'Thiago, isso tá incrível.', 'love'),
+          L('thiago', 'Sério? Então semana que vem vai pra vitrine. E vai ter seu nome na plaquinha. Pequenininho, mas vai.', 'love'),
+        ],
+      },
+      {
+        id: 'thiago_madrugada',
+        hearts: 4,
+        title: 'Cinco da manhã',
+        lines: [
+          L('thiago', 'Sabe por que eu gosto de chegar às cinco?'),
+          L('thiago', 'A loja fica quieta. Só eu, o forno e o barulho do Dorval abrindo o estoque.'),
+          L('thiago', 'Aí o cheiro de pão vai espalhando, e quando o pessoal chega, a loja já parece casa.', 'love'),
+          L('vivi', 'Então é por isso que todo mundo chega de bom humor.', 'happy'),
+          L('thiago', 'Amanhã chega às cinco comigo. O primeiro pão da fornada é seu.', 'love'),
+        ],
+      },
+    ],
+  },
+  lui: {
+    role: 'Repositora do hortifrúti',
+    gift: [L('lui', 'Café pra mim? Vivi, você é melhor que manga no ponto.', 'happy')],
+    giftRepeat: [L('lui', 'Já tomei o seu hoje! Se eu tomar mais, vou arrumar as laranjas por cor, tamanho E humor.', 'happy')],
+    events: [
+      {
+        id: 'lui_banca',
+        hearts: 2,
+        title: 'A banca da Lui',
+        lines: [
+          L('lui', 'Vivi, me ajuda num segredo?'),
+          L('lui', 'Toda manhã eu escondo a fruta mais bonita no fundo da banca.'),
+          L('vivi', 'Por quê? Ninguém vai achar!', 'surprised'),
+          L('lui', 'Justamente. Quem procura com carinho, acha. E aí eu sei que é alguém que merece.', 'happy'),
+          L('lui', 'Hoje foi você. Toma, é sua.', 'love'),
+        ],
+      },
+      {
+        id: 'lui_feira',
+        hearts: 4,
+        title: 'A feira de domingo',
+        lines: [
+          L('lui', 'Antes de vir pra cá, eu ajudava na barraca de feira da minha família.'),
+          L('lui', 'Gritava preço o dia inteiro. Por isso que eu falo alto, desculpa.', 'happy'),
+          L('vivi', 'Você sente falta?'),
+          L('lui', 'Às vezes. Mas aqui tem gente que eu gosto também. Tipo você.', 'love'),
+          L('lui', 'Domingo vou na feira com a minha tia. Bora? Te ensino a escolher melancia.', 'love'),
+        ],
+      },
+    ],
+  },
+  fulber: {
+    role: 'Açougueiro',
+    gift: [L('fulber', 'Café. Valeu, Vivi. De verdade.', 'happy')],
+    giftRepeat: [L('fulber', 'Já tomei o seu hoje. Mais um e eu chamo a senha 200 de uma vez.', 'happy')],
+    events: [
+      {
+        id: 'fulber_calebe',
+        hearts: 2,
+        title: 'O segredo do Fulber',
+        lines: [
+          L('fulber', 'Vivi. Promete que não conta pra ninguém?'),
+          L('vivi', 'Prometo!', 'surprised'),
+          L('fulber', 'Sou eu que dou ossinho pro Calebe toda tarde. Escondido.'),
+          L('fulber', 'Todo mundo acha que ele vem aqui por causa do cheiro. Ele vem por minha causa.', 'love'),
+          L('vivi', 'Fulber, você é um molenga!', 'happy'),
+          L('fulber', 'Fala baixo.', 'surprised'),
+        ],
+      },
+      {
+        id: 'fulber_churrasco',
+        hearts: 4,
+        title: 'O churrasco de sábado',
+        lines: [
+          L('fulber', 'Sábado é o churrasco da equipe. Eu que asso.'),
+          L('fulber', 'Faz anos que eu organizo. Ninguém nunca perguntou se eu queria só sentar e comer.'),
+          L('vivi', 'Então esse sábado eu fico na churrasqueira com você. Você me ensina e depois senta.', 'happy'),
+          L('fulber', '...', 'surprised'),
+          L('fulber', 'Fechado. Mas a picanha eu corto. Isso não é negociável.', 'love'),
+        ],
+      },
+    ],
+  },
+  emi: {
+    role: 'Açougueira',
+    gift: [L('emi', 'Café pra mim? Vou tomar numa caneca de verdade. Da prateleira. Depois eu lavo e devolvo na ordem.', 'happy')],
+    giftRepeat: [L('emi', 'Já tomei o seu hoje! Mais um e eu começo a organizar as bandejas por tamanho E por humor.', 'happy')],
+    events: [
+      {
+        id: 'emi_caderninho',
+        hearts: 2,
+        title: 'O caderninho da Emi',
+        lines: [
+          L('emi', 'Vivi, posso te mostrar uma coisa? Ninguém nunca viu.'),
+          { speaker: 'narrador', text: 'A Emi abre um caderninho cheio de listas: "Senhas chamadas", "Clientes que agradeceram", "Dias bons".' },
+          L('vivi', 'Emi... você anota os dias bons?', 'surprised'),
+          L('emi', 'Anoto. Quando tem dia ruim, eu leio. Aí lembro que passa.', 'happy'),
+          L('emi', 'Olha a última página.', 'love'),
+          { speaker: 'narrador', text: 'Na última linha, com letra caprichada: "Dia em que a Vivi chegou".' },
+        ],
+      },
+      {
+        id: 'emi_caneca',
+        hearts: 4,
+        title: 'Uma caneca fora da ordem',
+        lines: [
+          L('emi', 'Separei uma caneca pra você. Pra ficar na copa, com seu nome.'),
+          L('vivi', 'Ela é... de uma cor diferente de todas as outras.', 'surprised'),
+          L('emi', 'É. Não tem lugar pra ela na ordem do clarinho pro escurinho.', 'happy'),
+          L('emi', 'Aí eu percebi que algumas coisas não precisam caber na ordem. Elas só precisam ficar.', 'love'),
+          L('vivi', 'Emi, isso foi a coisa mais bonita que alguém já me disse numa sala de utilidades.', 'love'),
+          L('emi', 'Vai pro caderninho também.', 'love'),
         ],
       },
     ],

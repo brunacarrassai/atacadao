@@ -1,0 +1,179 @@
+/**
+ * Controles de toque para celular e tablet.
+ *
+ * Desenha um direcional (joystick) à esquerda e botões à direita por cima do
+ * jogo. Cada toque vira o mesmo "aperto de tecla" do teclado (setas, E, F,
+ * Tab, C, Esc), então menus, diálogos e tarefas funcionam sem mudança.
+ */
+
+type KeyDef = { key: string; code: string; keyCode: number };
+
+const KEYS = {
+  up: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
+  down: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
+  left: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
+  right: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
+  e: { key: 'e', code: 'KeyE', keyCode: 69 },
+  f: { key: 'f', code: 'KeyF', keyCode: 70 },
+  tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
+  c: { key: 'c', code: 'KeyC', keyCode: 67 },
+  esc: { key: 'Escape', code: 'Escape', keyCode: 27 },
+} satisfies Record<string, KeyDef>;
+
+function send(type: 'keydown' | 'keyup', k: KeyDef): void {
+  const ev = new KeyboardEvent(type, { key: k.key, code: k.code, bubbles: true, cancelable: true });
+  // o Phaser lê keyCode, que não pode ser passado no construtor
+  Object.defineProperty(ev, 'keyCode', { get: () => k.keyCode });
+  Object.defineProperty(ev, 'which', { get: () => k.keyCode });
+  window.dispatchEvent(ev);
+}
+
+/** É um aparelho de toque (celular/tablet)? */
+export function isTouchDevice(): boolean {
+  return (
+    window.matchMedia?.('(pointer: coarse)').matches ||
+    'ontouchstart' in window ||
+    navigator.maxTouchPoints > 0
+  );
+}
+
+export function setupTouchControls(): void {
+  if (!isTouchDevice()) return;
+  document.body.classList.add('touch');
+
+  const root = document.createElement('div');
+  root.className = 'touch-ui';
+  root.innerHTML = `
+    <div class="stick" aria-label="Direcional"><div class="stick-knob"></div></div>
+    <div class="buttons">
+      <button class="btn btn-e" data-k="e" aria-label="Interagir">E</button>
+      <button class="btn btn-f" data-k="f" aria-label="Usar item">F</button>
+    </div>
+    <div class="top-buttons">
+      <button class="pill pill-full" data-full>Tela cheia</button>
+    </div>
+    <div class="rotate">
+      <div class="rotate-phone"></div>
+      <p>Gire o celular para a horizontal</p>
+    </div>
+  `;
+  document.body.appendChild(root);
+
+  // ---- botões
+  root.querySelectorAll<HTMLButtonElement>('button[data-k]').forEach((b) => {
+    const k = KEYS[b.dataset.k as keyof typeof KEYS];
+    let held = false;
+    let downAt = 0;
+    const down = (e: PointerEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (held) return;
+      held = true;
+      downAt = performance.now();
+      b.classList.add('on');
+      b.setPointerCapture?.(e.pointerId);
+      send('keydown', k);
+    };
+    // toque muito rápido: segura a tecla por pelo menos 80 ms para o jogo enxergar
+    const up = (e: PointerEvent) => {
+      e.preventDefault();
+      if (!held) return;
+      held = false;
+      b.classList.remove('on');
+      const wait = Math.max(0, 80 - (performance.now() - downAt));
+      window.setTimeout(() => send('keyup', k), wait);
+    };
+    b.addEventListener('pointerdown', down);
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', up);
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  // ---- tela cheia (onde o navegador permite; no iPhone não existe)
+  const full = root.querySelector<HTMLButtonElement>('[data-full]')!;
+  const canFull = !!document.documentElement.requestFullscreen;
+  if (!canFull) full.remove();
+  full?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else
+      void document.documentElement
+        .requestFullscreen()
+        .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+        .catch(() => undefined);
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (full) full.textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
+  });
+
+  // ---- direcional
+  const stick = root.querySelector<HTMLDivElement>('.stick')!;
+  const knob = root.querySelector<HTMLDivElement>('.stick-knob')!;
+  const pressed = { up: false, down: false, left: false, right: false };
+  let pointer: number | null = null;
+  let cx = 0;
+  let cy = 0;
+
+  const setDir = (dir: keyof typeof pressed, on: boolean) => {
+    if (pressed[dir] === on) return;
+    pressed[dir] = on;
+    send(on ? 'keydown' : 'keyup', KEYS[dir]);
+  };
+  const release = () => {
+    pointer = null;
+    knob.style.transform = 'translate(-50%, -50%)';
+    stick.classList.remove('on');
+    (Object.keys(pressed) as (keyof typeof pressed)[]).forEach((d) => setDir(d, false));
+  };
+  const move = (x: number, y: number) => {
+    const r = stick.clientWidth / 2;
+    let dx = x - cx;
+    let dy = y - cy;
+    const len = Math.hypot(dx, dy);
+    if (len > r) {
+      dx = (dx / len) * r;
+      dy = (dy / len) * r;
+    }
+    knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    const dead = r * 0.25;
+    if (len < dead) {
+      (Object.keys(pressed) as (keyof typeof pressed)[]).forEach((d) => setDir(d, false));
+      return;
+    }
+    // 8 direções: cada eixo liga quando passa de ~40% do ângulo
+    const nx = dx / Math.max(len, 1);
+    const ny = dy / Math.max(len, 1);
+    setDir('right', nx > 0.38);
+    setDir('left', nx < -0.38);
+    setDir('down', ny > 0.38);
+    setDir('up', ny < -0.38);
+  };
+
+  stick.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    pointer = e.pointerId;
+    stick.setPointerCapture?.(e.pointerId);
+    const rect = stick.getBoundingClientRect();
+    cx = rect.left + rect.width / 2;
+    cy = rect.top + rect.height / 2;
+    stick.classList.add('on');
+    move(e.clientX, e.clientY);
+  });
+  stick.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== pointer) return;
+    e.preventDefault();
+    move(e.clientX, e.clientY);
+  });
+  stick.addEventListener('pointerup', (e) => e.pointerId === pointer && release());
+  stick.addEventListener('pointercancel', (e) => e.pointerId === pointer && release());
+
+  // se a aba perder o foco no meio do movimento, solta tudo
+  window.addEventListener('blur', release);
+  document.addEventListener('visibilitychange', () => document.hidden && release());
+
+  // sem zoom de pinça / duplo toque e sem "puxar para atualizar"
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  document.addEventListener('dblclick', (e) => e.preventDefault());
+}

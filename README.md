@@ -21,16 +21,29 @@ Outros comandos:
 | `npm run typecheck` | Só a checagem de tipos |
 | `npm run sprites` | Regera os sprites a partir das imagens em `reference/` (precisa de Python 3, Pillow e numpy) |
 
+## Link jogável (GitHub Pages)
+
+O projeto já vem com `.github/workflows/deploy.yml`. Depois de subir para o GitHub:
+
+1. No repositório, vá em **Settings > Pages**.
+2. Em **Build and deployment > Source**, escolha **GitHub Actions**.
+3. Faça um push (ou rode o workflow em **Actions > Publicar jogo no GitHub Pages > Run workflow**).
+
+O link fica em `https://SEU-USUARIO.github.io/NOME-DO-REPO/` e é atualizado sozinho a cada push na `main` (leva 1 a 2 minutos).
+
 ## Controles
 
 | Tecla | Ação |
 | --- | --- |
 | WASD / setas | Andar |
 | E | Interagir / avançar diálogo |
+| 1–6 / rodinha do mouse | Selecionar item da barra |
+| N | Liga/desliga o som (música e efeitos) |
+| F | Usar o item selecionado (tomar café para viagem: +10 de energia) |
 | Espaço / Enter / clique | Avançar diálogo |
 | Tab | Abrir/fechar lista de tarefas |
 | C | Painel de colegas (amizade) |
-| Esc | Pausar (M no menu de pausa volta ao título) |
+| Esc | Menu: retomar, configurações (volume da música e dos efeitos, som liga/desliga), comandos e voltar ao menu |
 
 ## O que já funciona
 
@@ -46,9 +59,21 @@ Outros comandos:
 - **Presentes que mudam o mercado**: quando a Ana recebe a guitarra, o expositor fica vazio e só repõe 4 dias depois (enquanto a Vivi carrega a guitarra ele também fica vazio). Quando a Bruna recebe o sapinho, o "Oferta" fica sentado ao lado da placa de oferta por 3 dias.
 - O Dorval tem uma queda pela Bruna: ele cita ela nas falas soltas, no presente de café e nas histórias de coração (ela não percebe nada).
 - **Bordões**: personagens soltam o bordão num balão sobre a cabeça quando a Vivi passa perto, e às vezes no fim da conversa. O Dorval: "Que aura da porra". Para adicionar bordões, edite `src/game/data/catchphrases.ts`.
-- **Presentes favoritos**: Anna ama cigarro (caixa 1, R$ 5,00), Calebe ama ossinho (açougue, R$ 1,00), Bruna ama sapo (sapinho de pelúcia no cesto da entrada, R$ 3,00) Dorval ama maconha (aparece uma vez por dia no achados e perdidos do estoque), Ana ama a guitarra preta (expositor na entrada, R$ 40,00) Ruiva ama sketchbook (papelaria na entrada, R$ 4,00) Keila ama kiwi (banca de frutas perto do açougue, R$ 2,00) e Babi ama Snoopy (caneca do Snoopy na prateleira de canecas perto dos carrinhos, R$ 6,00; o ícone é só uma caneca, sem o personagem desenhado). O favorito vale 30 pontos (café vale 15); um presente por colega por dia.
+- **Presentes favoritos**: Anna ama cigarro (caixa 1, R$ 5,00), Calebe ama ossinho (açougue, R$ 1,00), Bruna ama sapo (sapinho de pelúcia no cesto da entrada, R$ 3,00) Dorval ama maconha (aparece uma vez por dia no achados e perdidos do estoque), Ana ama a guitarra preta (expositor na entrada, R$ 40,00) Ruiva ama sketchbook (papelaria na entrada, R$ 4,00) Keila ama kiwi (banca de frutas perto do açougue, R$ 2,00) e Babi ama Snoopy (caneca do Snoopy na prateleira de canecas perto dos carrinhos, R$ 6,00; o ícone é só uma caneca, sem o personagem desenhado). O favorito vale 30 pontos (café vale 15). Para dar um presente, selecione o item na barra (1–6 ou rodinha) e fale com a pessoa; o aviso muda para "Dar ... para ...". Cada colega aceita um favorito e um café por dia (limites separados).
 - O painel de colegas (C) mostra o perfil da Vivi no topo (corações totais, histórias vistas, colega mais próximo) e o favorito de cada um ao lado do nome.
 - **Padaria e açougue** numa área nova de perecíveis à direita da loja: estantes de pão, vitrines de pão e bolo (pão de queijo por R$ 2,00 = +15 de energia), geladeiras e balcão do açougue, máquina de senha e placa pendurada. O açougue vende ossinho (R$ 1,00), o presente que o Calebe aceita.
+- **Cenas entre colegas: "Oferta do dia"** (a partir do dia 2): a história do Dorval e da Bruna, que gostam um do outro e não têm coragem de falar. São 5 cenas, uma por dia: o terceiro copinho, a caixa mais bonita do estoque, uma hipótese, café fraco com açúcar e "OFERTA: EU, sem limite por CPF". Quando tem cena esperando, aparece um balão com coração em cima do Dorval ou da Bruna; chegue perto e os dois andam até se encontrar. Cada cena dá pontos de amizade com os dois, e no fim eles começam a namorar (o cargo muda no painel de Colegas e as falas do dia a dia mudam). A última cena só acontece no fim da tarde, a partir das 15:30. Roteiro em `src/game/data/romance.ts`.
+- Emi (açougueira, atrás do balcão do açougue com o Fulber) como NPC, com falas próprias, duas histórias de amizade e lugar na mesa de pôquer.
+- **Clientes** (desligados por enquanto: para ligar, troque `CUSTOMERS_ENABLED` para `true` em `src/game/world/Customers.ts`): gente genérica desenhada por código (10 variações de pele, cabelo, boné e roupa) entra pela porta, passeia pelos corredores, padaria, açougue e banca de frutas enchendo o carrinho, faz fila no caixa 1 (Ana) ou 2 (Babi), paga e vai embora. Das 12:00 às 14:00 é hora do pico e a loja enche. Dá pra conversar com qualquer cliente (E). Na tarefa do caixa no pico, cada atendimento da Vivi libera o primeiro da fila do caixa 2. Código em `src/game/world/Customers.ts` e `src/game/art/CustomerArt.ts`.
+- **Luz do dia**: a loja muda de cor com o relógio. Manhã levemente quente, meio do dia neutro e, a partir das 15:30, um tom alaranjado cada vez mais forte com o sol entrando pela porta da frente até as 17:00. A interface não muda de cor. Código em `src/game/world/DayLight.ts`.
+- **Sala de descanso** (canto direito do estoque, porta na parede): piso de madeira, máquina de café e garrafa térmica, bebedouro, armários dos funcionários, plantas, sofá e uma **mesa de pôquer**. O sofá recupera 25 de energia (gasta 30 minutos, uma vez por dia).
+- **Pôquer na copa** (Texas Hold'em, limite fixo, blinds 2/4): a entrada custa R$ 5,00 = 100 fichas (cada ficha vale R$ 0,05) e, ao sair, as fichas viram dinheiro de novo. Três colegas sorteados sentam na mesa, cada um com seu jeito de jogar (o Tito é cauteloso, o Dorval e o Gio blefam mais) e frases próprias em balões. Quem fica sem fichas dá lugar a outro colega. Cada mão gasta 6 minutos do relógio, e jogar com um colega dá pontos de amizade (uma vez por dia por colega). Controles: setas/A-D para escolher o botão e E para confirmar, ou tocar/clicar nos botões; Esc sai entre as mãos. Código em `src/game/poker/`.
+- **Resumo do fim do dia**: ao sair pela porta aparece o resumo do expediente: tarefas feitas, dinheiro ganho e gasto, quantos colegas a Vivi conversou, quem ganhou pontos de amizade (com "NOVO!" para quem subiu um coração) e a **nota da Anna de 1 a 5 estrelas** com um comentário. A nota soma: tarefas do dia (até 2 estrelas), horário de saída (1 estrela se sair a partir das 16:30; meia a partir das 15:00) e conversas com a equipe (1 estrela com 5 colegas ou mais). Sair sem energia tira meia estrela. No primeiro dia o horário não conta. Código em `src/game/systems/DayReport.ts` e `src/game/ui/EndOfDayPanel.ts`.
+- **Versão para celular**: em aparelhos de toque aparecem um direcional (esquerda) com o botão Tela cheia acima dele, os botões E e F (direita) e os botões Colegas e Menu logo abaixo do painel de tarefas; tocar no painel de tarefas abre e fecha a lista, e tocar em qualquer lugar fecha o painel de Colegas. O jogo ocupa a tela toda e pede para girar o celular quando ele está em pé. Tocar na tela também avança os diálogos, e a barra de itens funciona com toque. No Android dá pra usar "Tela cheia"; no iPhone, a melhor forma é "Adicionar à Tela de Início" no Safari. Os controles ficam em `src/touch/TouchControls.ts` e só aparecem em telas de toque.
+- **Menu de configurações** (Esc no jogo ou "Configurações" na tela de título): retomar, volume da música e dos efeitos em 10 níveis, som liga/desliga, lista de comandos e salvar e voltar ao menu. Os volumes ficam salvos no navegador.
+- **Som**: música de fundo em loop (chiptune em Dó maior) e efeitos sintetizados na hora com Web Audio, sem arquivos de áudio: bipe do caixa em toda compra, "dim-dom" ao chamar senha, impressora da máquina de senha, rodo no chão, prancheta na conferência de validade, moedinha ao concluir tarefa, fanfarra ao terminar tudo, corações, latido do Calebe, café, pão, passos, campainha da porta e um bipe suave a cada fala. O navegador só libera o som depois da primeira tecla ou clique. A tecla N liga e desliga (a escolha fica salva) e a música abaixa na pausa e no fim do dia. Tudo fica em `src/game/audio/AudioEngine.ts`.
+- **Tarefas diárias** (a partir do dia 2): todo dia são sorteadas 3 tarefas entre secar poças nos corredores, chamar senhas no açougue (na máquina de senha), conferir validade nas prateleiras marcadas com etiqueta vermelha e ajudar no caixa 2 na hora do pico (12:00 às 14:00). Cada ação gasta alguns minutos e um pouco de energia; cada tarefa paga R$ 5,00 (o caixa paga R$ 7,00) e fazer as três rende bônus de R$ 10,00. A lista aparece no painel de tarefas (Tab). O sorteio é fixo por dia, então recarregar o jogo não muda as tarefas.
+- Fulber (açougueiro, no balcão do açougue), Lui (repositora do hortifrúti, na banca de frutas) e Thiago (padeiro, na padaria) como NPCs, cada um com falas próprias e duas histórias de amizade.
 - Babi como NPC no caixa 2: rápida, tranquila e apaixonada pelo Snoopy; "rival" da Ana no caixa; duas histórias de amizade.
 - Ruiva como NPC perto do banner de ofertas: cartazista gerente, que comanda e desenha os cartazes da loja; duas histórias de amizade.
 - Alana como NPC no estande do cartão da loja, perto da entrada: oferece o cartão no microfone pra todo mundo (inclusive pra Vivi, todo dia); duas histórias de amizade.

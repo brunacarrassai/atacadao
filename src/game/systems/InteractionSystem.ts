@@ -10,6 +10,8 @@ export interface Interactable {
   /** Objeto visual usado para posicionar o indicador (topo do sprite). */
   anchor: () => { x: number; y: number };
   enabled?: () => boolean;
+  /** Prioridade sobre objetos na mesma área (tarefas diárias por cima do comentário padrão). */
+  priority?: number;
   onInteract: () => void;
 }
 
@@ -54,7 +56,7 @@ export class InteractionSystem {
         const dProbe = distanceToRect(probe, item.area);
         if (dProbe > RANGE) continue;
         // desempate: o que estiver mais perto dos pés
-        const score = dProbe * 2 + distanceToRect(feet, item.area);
+        const score = dProbe * 2 + distanceToRect(feet, item.area) - (item.priority ?? 0) * 1000;
         if (score < bestScore) {
           bestScore = score;
           best = item;

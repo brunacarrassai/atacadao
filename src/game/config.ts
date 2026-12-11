@@ -3,6 +3,7 @@ import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
 import { GameScene } from './scenes/GameScene';
 import { UIScene } from './scenes/UIScene';
+import { PokerScene } from './poker/PokerScene';
 import { GAME_HEIGHT, GAME_WIDTH } from './constants';
 
 export * from './constants';
@@ -26,6 +27,6 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       // evitando engasgos em monitores de 120/144 Hz
       arcade: { debug: false, gravity: { x: 0, y: 0 }, fixedStep: false },
     },
-    scene: [BootScene, MenuScene, GameScene, UIScene],
+    scene: [BootScene, MenuScene, GameScene, UIScene, PokerScene],
   };
 }

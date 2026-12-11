@@ -10,7 +10,7 @@ import type { GameContext } from '../GameContext';
 import type { InteractionSystem } from '../systems/InteractionSystem';
 import type { World, WorldObject } from '../world/WorldBuilder';
 import type { WorldFx } from '../world/WorldFx';
-import { socialTalk } from '../world/SocialTalk';
+import { socialTalk, talkLabel } from '../world/SocialTalk';
 import { FRIENDSHIP_GAIN } from '../data/friendship';
 
 const QUEST = 'primeiro_dia' as const;
@@ -53,7 +53,7 @@ export class FirstDayController {
     interactions.register({
       id: 'anna',
       area: anna.area,
-      label: () => 'Conversar com Anna',
+      label: () => (this.hasPriorityTalk() ? 'Conversar com Anna' : talkLabel(this.d.ctx, 'anna', 'Conversar com Anna')),
       anchor: () => ({ x: anna.x, y: anna.y - anna.displayHeight - 1 }),
       onInteract: () =>
         void socialTalk({ ctx: this.d.ctx, npc: anna, player: this.d.player }, () => this.talkToAnna(), this.hasPriorityTalk()),

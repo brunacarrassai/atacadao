@@ -5,7 +5,9 @@ import { MAX_BOXES_CARRIED } from '../data/items';
 import type { Player } from '../entities/Player';
 import type { GameContext } from '../GameContext';
 import type { InteractionSystem } from '../systems/InteractionSystem';
-import { socialTalk, talkerTop, type Talker } from './SocialTalk';
+import { socialTalk, talkerTop, talkLabel, type Talker } from './SocialTalk';
+import { sfx } from '../audio/AudioEngine';
+import { BRUNA_CRUSH_IDLE, COUPLE_IDLE } from '../data/romance';
 
 const QUEST = 'primeiro_dia' as const;
 
@@ -16,6 +18,8 @@ export interface NpcTalkDeps {
   interactions: InteractionSystem;
   /** Escolhe as falas conforme o estado do jogo. */
   pickLines: (ctx: GameContext) => DialogueLine[];
+  /** Conversa ganha de objetos encostados (ex.: Emi atrás do balcão). */
+  priority?: number;
 }
 
 /** Registra a conversa de um NPC secundário (Dorval, Ana, Bruna...). */
@@ -25,13 +29,15 @@ export function registerTalkingNpc(d: NpcTalkDeps): void {
   d.interactions.register({
     id: d.npc.characterId,
     area: d.npc.area,
-    label: () => `${verb} ${name}`,
+    label: () => talkLabel(d.ctx, d.npc.characterId, `${verb} ${name}`),
     anchor: () => ({ x: d.npc.x, y: talkerTop(d.npc) - 1 }),
     onInteract: () => void talk(d),
+    priority: d.priority,
   });
 }
 
 async function talk(d: NpcTalkDeps): Promise<void> {
+  if (d.npc.characterId === 'calebe') sfx('bark');
   await socialTalk(d, async () => {
     await d.ctx.dialogue.play(withCatchphrase(d.npc.characterId, d.pickLines(d.ctx)));
   });
@@ -69,6 +75,7 @@ export function dorvalLines(ctx: GameContext): DialogueLine[] {
     if (picked === 0) return DIALOGUES.dorvalHintBoxes;
     if (!q.isDone(QUEST, 'pegar_caixas')) return DIALOGUES.dorvalHintAlmost;
   }
+  if (flags.dorvalBrunaCouple) return cycle(ctx, 'dorvalCoupleIdle', COUPLE_IDLE.dorval);
   return cycle(ctx, 'dorvalIdle', DIALOGUES.dorvalIdle);
 }
 
@@ -110,7 +117,9 @@ export function brunaLines(ctx: GameContext): DialogueLine[] {
   if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
     return DIALOGUES.brunaHint;
   }
-  return cycle(ctx, 'brunaIdle', DIALOGUES.brunaIdle);
+  if (ctx.world.flags.dorvalBrunaCouple) return cycle(ctx, 'brunaCoupleIdle', COUPLE_IDLE.bruna);
+  // ela também gosta dele: algumas falas soltas entregam
+  return cycle(ctx, 'brunaIdle', [...DIALOGUES.brunaIdle, ...BRUNA_CRUSH_IDLE]);
 }
 
 /** Keila, etiquetadora oficial. */
@@ -251,4 +260,76 @@ export function babiLines(ctx: GameContext): DialogueLine[] {
     return DIALOGUES.babiHint;
   }
   return cycle(ctx, 'babiIdle', DIALOGUES.babiIdle);
+}
+
+/** Fulber, padeiro. */
+export function fulberLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.fulberMet) {
+    flags.fulberMet = true;
+    return DIALOGUES.fulberIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.fulberCongrats) {
+    flags.fulberCongrats = true;
+    return DIALOGUES.fulberCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.fulberHint;
+  }
+  return cycle(ctx, 'fulberIdle', DIALOGUES.fulberIdle);
+}
+
+/** Lui, repositora do hortifrúti. */
+export function luiLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.luiMet) {
+    flags.luiMet = true;
+    return DIALOGUES.luiIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.luiCongrats) {
+    flags.luiCongrats = true;
+    return DIALOGUES.luiCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.luiHint;
+  }
+  return cycle(ctx, 'luiIdle', DIALOGUES.luiIdle);
+}
+
+/** Thiago, açougueiro. */
+export function thiagoLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.thiagoMet) {
+    flags.thiagoMet = true;
+    return DIALOGUES.thiagoIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.thiagoCongrats) {
+    flags.thiagoCongrats = true;
+    return DIALOGUES.thiagoCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.thiagoHint;
+  }
+  return cycle(ctx, 'thiagoIdle', DIALOGUES.thiagoIdle);
+}
+
+/** Emi, repositora de utilidades. */
+export function emiLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.emiMet) {
+    flags.emiMet = true;
+    return DIALOGUES.emiIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.emiCongrats) {
+    flags.emiCongrats = true;
+    return DIALOGUES.emiCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.emiHint;
+  }
+  return cycle(ctx, 'emiIdle', DIALOGUES.emiIdle);
 }

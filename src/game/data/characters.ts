@@ -1,4 +1,4 @@
-export type CharacterId = 'vivi' | 'anna' | 'dorval' | 'ana' | 'bruna' | 'keila' | 'gio' | 'matheus' | 'tito' | 'calebe' | 'alana' | 'ruiva' | 'babi';
+export type CharacterId = 'vivi' | 'anna' | 'dorval' | 'ana' | 'bruna' | 'keila' | 'gio' | 'matheus' | 'tito' | 'calebe' | 'alana' | 'ruiva' | 'babi' | 'fulber' | 'lui' | 'thiago' | 'emi';
 export type Direction = 'down' | 'left' | 'right' | 'up';
 export type Expression = 'neutral' | 'happy' | 'surprised' | 'love';
 
@@ -146,6 +146,42 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     fullArt: { key: 'babi_full', url: 'assets/sprites/babi_full.png' },
     nameColor: '#8a1e2a',
     bio: 'Operadora do caixa 2. Rápida, tranquila e apaixonada pelo Snoopy.',
+  },
+  fulber: {
+    id: 'fulber',
+    name: 'Fulber',
+    walkSheet: { key: 'fulber', url: 'assets/sprites/fulber_walk.png', frameWidth: 24, frameHeight: 48 },
+    portraits: { key: 'fulber_portraits', url: 'assets/sprites/fulber_portraits.png', frameWidth: 39, frameHeight: 42 },
+    fullArt: { key: 'fulber_full', url: 'assets/sprites/fulber_full.png' },
+    nameColor: '#3a2a22',
+    bio: 'Açougueiro. Calmo, de poucas palavras, chama a senha com a voz mais grave da loja. Não tira o boné nem no balcão.',
+  },
+  emi: {
+    id: 'emi',
+    name: 'Emi',
+    walkSheet: { key: 'emi', url: 'assets/sprites/emi_walk.png', frameWidth: 24, frameHeight: 48 },
+    portraits: { key: 'emi_portraits', url: 'assets/sprites/emi_portraits.png', frameWidth: 39, frameHeight: 42 },
+    fullArt: { key: 'emi_full', url: 'assets/sprites/emi_full.png' },
+    nameColor: '#4a2a22',
+    bio: 'Açougueira. Trabalha atrás do balcão com o Fulber, organiza as bandejas por cor e tem um caderninho pra tudo.',
+  },
+  lui: {
+    id: 'lui',
+    name: 'Lui',
+    walkSheet: { key: 'lui', url: 'assets/sprites/lui_walk.png', frameWidth: 24, frameHeight: 48 },
+    portraits: { key: 'lui_portraits', url: 'assets/sprites/lui_portraits.png', frameWidth: 39, frameHeight: 42 },
+    fullArt: { key: 'lui_full', url: 'assets/sprites/lui_full.png' },
+    nameColor: '#4a2a3a',
+    bio: 'Repositora do hortifrúti. Conhece cada fruta da banca pelo nome e escolhe a melhor sem olhar.',
+  },
+  thiago: {
+    id: 'thiago',
+    name: 'Thiago',
+    walkSheet: { key: 'thiago', url: 'assets/sprites/thiago_walk.png', frameWidth: 24, frameHeight: 48 },
+    portraits: { key: 'thiago_portraits', url: 'assets/sprites/thiago_portraits.png', frameWidth: 39, frameHeight: 42 },
+    fullArt: { key: 'thiago_full', url: 'assets/sprites/thiago_full.png' },
+    nameColor: '#5a3424',
+    bio: 'Padeiro. Chega antes de todo mundo para pôr o pão no forno e é o primeiro a sentir o cheiro de pão saindo.',
   },
 };
 

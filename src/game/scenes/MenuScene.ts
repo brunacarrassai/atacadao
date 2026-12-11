@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../constants';
 import { SaveSystem } from '../systems/SaveSystem';
 import { drawPanel, uiText } from '../ui/uiKit';
+import { sfx, SoundEngine } from '../audio/AudioEngine';
+import { SettingsMenu, type MenuKey } from '../ui/SettingsMenu';
 
 interface MenuOption {
   label: string;
@@ -15,6 +17,7 @@ export class MenuScene extends Phaser.Scene {
   private optionTexts: Phaser.GameObjects.Text[] = [];
   private cursor!: Phaser.GameObjects.Image;
   private selected = 0;
+  private settings!: SettingsMenu;
 
   constructor() {
     super(SCENES.menu);
@@ -22,13 +25,6 @@ export class MenuScene extends Phaser.Scene {
 
   create(): void {
     this.drawBackground();
-
-    // personagens (arte de referência)
-    const vivi = this.add.image(170, GAME_HEIGHT - 26, 'vivi_full').setOrigin(0.5, 1).setScale(2);
-    const anna = this.add.image(GAME_WIDTH - 170, GAME_HEIGHT - 26, 'anna_full').setOrigin(0.5, 1).setScale(2).setFlipX(true);
-    this.add.image(170, GAME_HEIGHT - 26, 'shadow').setScale(5, 3).setDepth(-1);
-    this.add.image(GAME_WIDTH - 170, GAME_HEIGHT - 26, 'shadow').setScale(5, 3).setDepth(-1);
-    this.tweens.add({ targets: [vivi, anna], y: '-=3', yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.easeInOut' });
 
     // título
     const title = uiText(this, GAME_WIDTH / 2, 64, 'ATACADÃO', { size: 76, bold: true, color: '#f0c43a', stroke: true }).setOrigin(0.5, 0);
@@ -41,11 +37,12 @@ export class MenuScene extends Phaser.Scene {
     this.options = [
       { label: 'Continuar', enabled: hasSave, action: () => this.startGame(true) },
       { label: 'Novo jogo', enabled: true, action: () => this.startGame(false) },
+      { label: 'Configurações', enabled: true, action: () => this.settings.open() },
     ];
     this.selected = hasSave ? 0 : 1;
 
     const pw = 300;
-    const ph = 150;
+    const ph = 196;
     const px = (GAME_WIDTH - pw) / 2;
     const py = 232;
     const g = this.add.graphics();
@@ -67,7 +64,9 @@ export class MenuScene extends Phaser.Scene {
     this.tweens.add({ targets: this.cursor, scaleX: 2.6, yoyo: true, repeat: -1, duration: 300 });
     this.select(this.selected);
 
-    uiText(this, GAME_WIDTH / 2, 404, 'WASD / setas: andar    E: interagir\nTab: tarefas    C: colegas    Esc: pausar', {
+    uiText(this, GAME_WIDTH / 2, 442, document.body.classList.contains('touch')
+      ? 'Direcional: andar    E: interagir e avançar    F: usar item\nToque na barra de itens para escolher    Menu: pausar e configurações'
+      : 'WASD / setas: andar    E: interagir    1-6 / rodinha: item\nF: usar item    Tab: tarefas    C: colegas    N: som    Esc: menu', {
       size: 16,
       color: '#e9cf98',
       align: 'center',
@@ -76,14 +75,28 @@ export class MenuScene extends Phaser.Scene {
     uiText(this, GAME_WIDTH / 2, GAME_HEIGHT - 26, 'protótipo v0.1', { size: 13, color: '#a88a66' }).setOrigin(0.5, 0);
 
     const kb = this.input.keyboard!;
-    kb.on('keydown-UP', () => this.move(-1));
-    kb.on('keydown-W', () => this.move(-1));
-    kb.on('keydown-DOWN', () => this.move(1));
-    kb.on('keydown-S', () => this.move(1));
-    const confirm = () => this.options[this.selected]?.action();
+    this.settings = new SettingsMenu(this, {
+      title: 'OPÇÕES',
+      after: [{ label: 'Fechar', action: () => this.settings.close() }],
+      onClose: () => undefined,
+    });
+    const routed = (key: MenuKey) => this.settings.isOpen && this.settings.handle(key);
+    kb.on('keydown-UP', () => routed('up') || this.move(-1));
+    kb.on('keydown-W', () => routed('up') || this.move(-1));
+    kb.on('keydown-DOWN', () => routed('down') || this.move(1));
+    kb.on('keydown-S', () => routed('down') || this.move(1));
+    for (const [k, m] of [
+      ['LEFT', 'left'],
+      ['A', 'left'],
+      ['RIGHT', 'right'],
+      ['D', 'right'],
+    ] as const) kb.on(`keydown-${k}`, () => routed(m));
+    kb.on('keydown-ESC', () => routed('back'));
+    const confirm = () => routed('confirm') || this.options[this.selected]?.action();
     kb.on('keydown-ENTER', confirm);
     kb.on('keydown-SPACE', confirm);
     kb.on('keydown-E', confirm);
+    kb.on('keydown-N', () => SoundEngine.toggleMute());
 
     this.cameras.main.fadeIn(400, 29, 20, 16);
   }
@@ -102,6 +115,7 @@ export class MenuScene extends Phaser.Scene {
       i = (i + dir + this.options.length) % this.options.length;
       if (this.options[i].enabled) break;
     }
+    if (i !== this.selected) sfx('menu');
     this.select(i);
   }
 

@@ -3,6 +3,18 @@ import { SCENES, TILE, WORLD_ZOOM } from '../constants';
 import type { DialogueLine } from '../data/dialogues';
 import { DIALOGUES } from '../data/dialogues';
 import { SPAWNS } from '../data/map';
+import { ITEMS } from '../data/items';
+import { DAILY_LINES } from '../data/dailyTasks';
+import { DailyTaskController } from '../quests/DailyTaskController';
+import { Customers } from '../world/Customers';
+import { DayLight } from '../world/DayLight';
+import { DayReport } from '../systems/DayReport';
+import { BUY_IN_CENTS } from '../poker/PokerScene';
+import { formatMoney } from '../systems/StatsSystem';
+import { POKER_FRIENDS } from '../poker/opponents';
+import { BREAK_LINES } from '../data/breakRoom';
+import type { CharacterId } from '../data/characters';
+import { RomanceScenes } from '../world/RomanceScenes';
 import { NPC } from '../entities/NPC';
 import { Wanderer } from '../entities/Wanderer';
 import { Player } from '../entities/Player';
@@ -20,7 +32,8 @@ import { WorldFx } from '../world/WorldFx';
 import { talkerTop } from '../world/SocialTalk';
 import { AmbientChatter } from '../world/AmbientChatter';
 import { GiftEffects } from '../world/GiftEffects';
-import { anaLines, brunaLines, dorvalLines, gioLines, keilaLines, matheusLines, registerTalkingNpc, titoLines, calebeLines, alanaLines, ruivaLines, babiLines } from '../world/NpcTalk';
+import { anaLines, brunaLines, dorvalLines, gioLines, keilaLines, matheusLines, registerTalkingNpc, titoLines, calebeLines, alanaLines, ruivaLines, babiLines, fulberLines, luiLines, thiagoLines, emiLines } from '../world/NpcTalk';
+import { sfx } from '../audio/AudioEngine';
 
 interface Keys {
   up: Phaser.Input.Keyboard.Key[];
@@ -28,11 +41,14 @@ interface Keys {
   left: Phaser.Input.Keyboard.Key[];
   right: Phaser.Input.Keyboard.Key[];
   interact: Phaser.Input.Keyboard.Key;
+  use: Phaser.Input.Keyboard.Key;
 }
 
 /** Minutos do jogo entre cada ponto de energia perdido passivamente. */
 const ENERGY_DECAY_EVERY = 10;
 const AUTOSAVE_MS = 20000;
+/** Café para viagem tomado pela própria Vivi: aumenta a energia de leve. */
+const COFFEE_TO_GO_ENERGY = 10;
 
 const INTRO: DialogueLine[] = [
   { speaker: 'narrador', text: 'Segunda-feira, 08:00. Primeiro dia de Vivi no Atacadão.' },
@@ -60,6 +76,16 @@ export class GameScene extends Phaser.Scene {
   private alana!: NPC;
   private ruiva!: NPC;
   private babi!: NPC;
+  private fulber!: NPC;
+  private daily!: DailyTaskController;
+  private stepTimer = 0;
+  private customers!: Customers;
+  private light!: DayLight;
+  private report!: DayReport;
+  private romance!: RomanceScenes;
+  private lui!: NPC;
+  private thiago!: NPC;
+  private emi!: NPC;
   private interactions!: InteractionSystem;
   private quest!: FirstDayController;
   private keys!: Keys;
@@ -115,6 +141,15 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.ruiva.collider);
     this.babi = new NPC(this, SPAWNS.babi.tx * TILE + TILE / 2, (SPAWNS.babi.ty + 1) * TILE - 2, 'babi');
     this.physics.add.collider(this.player, this.babi.collider);
+    this.fulber = new NPC(this, SPAWNS.fulber.tx * TILE + TILE / 2, (SPAWNS.fulber.ty + 1) * TILE - 2, 'fulber');
+    this.physics.add.collider(this.player, this.fulber.collider);
+    this.lui = new NPC(this, SPAWNS.lui.tx * TILE + TILE / 2, (SPAWNS.lui.ty + 1) * TILE - 2, 'lui');
+    this.physics.add.collider(this.player, this.lui.collider);
+    this.thiago = new NPC(this, SPAWNS.thiago.tx * TILE + TILE / 2, (SPAWNS.thiago.ty + 1) * TILE - 2, 'thiago');
+    this.physics.add.collider(this.player, this.thiago.collider);
+    this.emi = new NPC(this, SPAWNS.emi.tx * TILE + TILE / 2, (SPAWNS.emi.ty + 1) * TILE - 2, 'emi');
+    this.emi.face('down');
+    this.physics.add.collider(this.player, this.emi.collider);
 
     // Calebe perambula pela loja (não bloqueia a Vivi, mas desvia de tudo o resto)
     this.calebe = new Wanderer(this, SPAWNS.calebe.tx * TILE + TILE / 2, (SPAWNS.calebe.ty + 1) * TILE - 2, 'calebe', {
@@ -123,7 +158,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.physics.add.collider(this.calebe, this.world.layer);
     this.physics.add.collider(this.calebe, this.world.solids);
-    for (const n of [this.anna, this.dorval, this.ana, this.bruna, this.keila, this.gio, this.matheus, this.tito, this.alana, this.ruiva, this.babi]) {
+    for (const n of [this.anna, this.dorval, this.ana, this.bruna, this.keila, this.gio, this.matheus, this.tito, this.alana, this.ruiva, this.babi, this.fulber, this.lui, this.thiago, this.emi]) {
       this.physics.add.collider(this.calebe, n.collider);
     }
 
@@ -152,6 +187,10 @@ export class GameScene extends Phaser.Scene {
       ['alana', this.alana],
       ['ruiva', this.ruiva],
       ['babi', this.babi],
+      ['fulber', this.fulber],
+      ['lui', this.lui],
+      ['thiago', this.thiago],
+      ['emi', this.emi],
     ]);
     this.quest = new FirstDayController({
       scene: this,
@@ -175,6 +214,10 @@ export class GameScene extends Phaser.Scene {
     registerTalkingNpc({ ...npcBase, npc: this.alana, pickLines: alanaLines });
     registerTalkingNpc({ ...npcBase, npc: this.ruiva, pickLines: ruivaLines });
     registerTalkingNpc({ ...npcBase, npc: this.babi, pickLines: babiLines });
+    registerTalkingNpc({ ...npcBase, npc: this.fulber, pickLines: fulberLines });
+    registerTalkingNpc({ ...npcBase, npc: this.lui, pickLines: luiLines });
+    registerTalkingNpc({ ...npcBase, npc: this.thiago, pickLines: thiagoLines });
+    registerTalkingNpc({ ...npcBase, npc: this.emi, pickLines: emiLines, priority: 0.5 });
     this.gifts = new GiftEffects(this, this.ctx, this.world, this.interactions, (event, fn) => {
       EventBus.on(event, fn, this);
       this.unsubscribers.push(() => EventBus.off(event, fn, this));
@@ -187,7 +230,31 @@ export class GameScene extends Phaser.Scene {
       fx,
       onEndDay: () => this.endDay(),
       gifts: this.gifts,
+      onPoker: () => void this.openPoker(),
     });
+
+    this.romance = new RomanceScenes({
+      scene: this,
+      ctx: this.ctx,
+      player: this.player,
+      dorval: this.dorval,
+      bruna: this.bruna,
+      requestSave: () => (this.dirty = true),
+    });
+    this.light = new DayLight(this, this.world.widthPx, this.world.heightPx);
+    this.light.update(this.ctx.time.minutes);
+    this.customers = new Customers({ ctx: this.ctx, scene: this, player: this.player, interactions: this.interactions });
+    this.daily = new DailyTaskController({
+      scene: this,
+      ctx: this.ctx,
+      world: this.world,
+      player: this.player,
+      interactions: this.interactions,
+      fx,
+      requestSave: () => (this.dirty = true),
+      onCheckoutServe: () => this.customers.serveHead(2),
+    });
+    this.daily.ensureToday();
 
     this.chatter = new AmbientChatter(this, [...this.npcs.values()]);
     this.setupInput();
@@ -217,6 +284,7 @@ export class GameScene extends Phaser.Scene {
       left: [kb.addKey(K.A), kb.addKey(K.LEFT)],
       right: [kb.addKey(K.D), kb.addKey(K.RIGHT)],
       interact: kb.addKey(K.E),
+      use: kb.addKey(K.F),
     };
   }
 
@@ -228,6 +296,18 @@ export class GameScene extends Phaser.Scene {
     on(GameEvents.TimeChanged, (minutes: number) => {
       if (minutes % ENERGY_DECAY_EVERY === 0) this.ctx.stats.changeEnergy(-1);
     });
+    this.report = new DayReport(this.ctx);
+    on(GameEvents.PokerClosed, (p: { message: string }) => {
+      document.body.classList.remove('minigame');
+      this.scene.resume();
+      this.scene.resume('UIScene');
+      // o E que fechou a mesa não deve virar interação
+      this.ctx.dialogue.lockedUntil = performance.now() + 300;
+      toast(p.message);
+      this.dirty = true;
+    });
+    on(GameEvents.MoneyChanged, (cents: number) => this.report.onMoney(cents));
+    on(GameEvents.FriendshipChanged, (c: FriendshipChange) => this.report.onFriendship(c));
     on(GameEvents.WorkdayOver, () => toast('17:00 - Fim do expediente!'));
     on(GameEvents.QuestUpdated, () => (this.dirty = true));
     on(GameEvents.InventoryChanged, () => {
@@ -236,6 +316,7 @@ export class GameScene extends Phaser.Scene {
     });
     on(GameEvents.QuestCompleted, () => {
       toast('Missão concluída: Primeiro dia de trabalho!');
+      sfx('fanfare');
       this.cameras.main.flash(250, 255, 240, 200);
     });
     on(GameEvents.StatsChanged, () => {
@@ -253,7 +334,7 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     const ctx = this.ctx;
-    const blocked = ctx.dialogue.isOpen || ctx.paused || ctx.ended || ctx.friendsOpen;
+    const blocked = ctx.dialogue.isOpen || ctx.paused || ctx.ended || ctx.friendsOpen || ctx.cutscene;
 
     if (blocked) {
       ctx.time.pause('ui');
@@ -262,7 +343,15 @@ export class GameScene extends Phaser.Scene {
       ctx.time.resume('ui');
       const s = ctx.stats;
       this.player.speedMultiplier = s.energy <= 0 ? 0.5 : s.isTired ? 0.72 : 1;
-      this.player.move(this.readMovement());
+      const mv = this.readMovement();
+      this.player.move(mv);
+      if (mv.x || mv.y) {
+        this.stepTimer -= delta;
+        if (this.stepTimer <= 0) {
+          sfx('step');
+          this.stepTimer = 280 / this.player.speedMultiplier;
+        }
+      } else this.stepTimer = 0;
     }
 
     ctx.time.update(delta);
@@ -273,8 +362,13 @@ export class GameScene extends Phaser.Scene {
       this.interactions.interact();
     }
 
+    if (!blocked && Phaser.Input.Keyboard.JustDown(this.keys.use)) this.useSelectedItem();
+
     this.quest.update(delta);
     this.calebe.updateWander(delta, blocked);
+    this.customers.update(delta, blocked);
+    this.light.update(ctx.time.minutes);
+    this.romance.update(delta, blocked);
     this.chatter.update(delta, this.player, blocked);
     this.gifts.refresh();
 
@@ -282,6 +376,51 @@ export class GameScene extends Phaser.Scene {
     if (this.dirty && (this.saveTimer > AUTOSAVE_MS || !blocked)) {
       this.save();
     }
+  }
+
+  /** Mesa de pôquer da sala de descanso: entrada de R$ 5,00, três colegas sorteados. */
+  private async openPoker(): Promise<void> {
+    const ctx = this.ctx;
+    await ctx.dialogue.play(BREAK_LINES.pokerIntro);
+    if (!ctx.stats.trySpend(BUY_IN_CENTS)) {
+      await ctx.dialogue.play([
+        { speaker: 'vivi', text: `A entrada é ${formatMoney(BUY_IN_CENTS)} em fichas. Minha carteira não concorda.`, expression: 'surprised' },
+      ]);
+      return;
+    }
+    const pool = [...POKER_FRIENDS];
+    const opponents: CharacterId[] = [];
+    while (opponents.length < 3 && pool.length) opponents.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
+    this.player.halt();
+    this.scene.pause();
+    this.scene.pause('UIScene');
+    document.body.classList.add('minigame');
+    this.scene.launch('PokerScene', { opponents });
+    this.scene.bringToTop('PokerScene');
+  }
+
+  /** F: usa o item selecionado (por enquanto, tomar o café para viagem). */
+  private useSelectedItem(): void {
+    const ctx = this.ctx;
+    const item = ctx.inventory.selectedItem;
+    if (!item) {
+      toast('Nada selecionado. Use 1-6 ou a rodinha do mouse.');
+      return;
+    }
+    if (item === 'cafe_viagem') {
+      if (ctx.stats.energy >= MAX_ENERGY) {
+        toast('Energia já está cheia.');
+        return;
+      }
+      ctx.inventory.remove('cafe_viagem');
+      ctx.stats.changeEnergy(COFFEE_TO_GO_ENERGY);
+      sfx('slurp');
+      this.fx.floatText(this.player.x, this.player.y - 46, `+${COFFEE_TO_GO_ENERGY} energia`, '#c6f28a');
+      toast('Tomou o café para viagem', 'icon_cafe');
+      return;
+    }
+    const def = ITEMS[item];
+    toast(def.kind === 'gift' ? `${def.name}: fale com alguém para entregar.` : `Não dá pra usar ${def.name.toLowerCase()} assim.`, def.icon);
   }
 
   /** A primeira caixa do inventário aparece nas mãos da Vivi. */
@@ -310,6 +449,7 @@ export class GameScene extends Phaser.Scene {
       inventory: c.inventory.serialize(),
       quests: c.quests.serialize(),
       friendship: c.friendship.serialize(),
+      daily: c.daily.serialize(),
       world: structuredClone(c.world),
       player: { x: Math.round(this.player.x), y: Math.round(this.player.y), facing: this.player.facing },
     };
@@ -324,12 +464,7 @@ export class GameScene extends Phaser.Scene {
   private endDay(): void {
     const c = this.ctx;
     c.ended = true;
-    EventBus.emit(GameEvents.EndOfDay, {
-      day: c.time.day,
-      money: c.stats.moneyLabel,
-      clock: c.time.clock,
-      energy: c.stats.energy,
-    });
+    EventBus.emit(GameEvents.EndOfDay, this.report.build());
     // o save já fica pronto para o próximo dia (se o jogador voltar ao menu)
     const snap = this.snapshot();
     snap.day = c.time.day + 1;
@@ -351,6 +486,9 @@ export class GameScene extends Phaser.Scene {
       c.time.minutes = TimeSystem.SHIFT_START;
       c.stats.changeEnergy(MAX_ENERGY);
       c.world.flags.tiredWarned = false;
+      this.daily.ensureToday();
+      this.customers.reset();
+      this.report.ensureDay();
       const sp = this.spawnPoint();
       this.player.setPosition(sp.x, sp.y);
       this.player.body.reset(sp.x, sp.y);
@@ -376,8 +514,9 @@ export class GameScene extends Phaser.Scene {
     const name = days[(c.time.day - 1) % 7];
     await c.dialogue.play([
       { speaker: 'narrador', text: `${name}, 08:00. Dia ${c.time.day} da Vivi no Atacadão.` },
-      { speaker: 'vivi', text: 'Sem missão do gerente hoje. Bom dia pra conversar com o pessoal... e levar um café pra alguém.', expression: 'happy' },
     ]);
+    const tasks = this.daily.todayNames();
+    if (tasks.length) await c.dialogue.play(DAILY_LINES.intro(tasks));
   }
 
   /** Coração flutuante sobre o colega quando a amizade sobe. */
@@ -387,6 +526,7 @@ export class GameScene extends Phaser.Scene {
     const npc = this.npcs.get(c.id);
     if (!npc) return;
     this.fx.heart(npc.x, talkerTop(npc) - 2, c.heartUp);
+    sfx(c.heartUp ? 'heartUp' : 'heart');
   }
 
   private backToMenu(): void {

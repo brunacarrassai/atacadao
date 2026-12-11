@@ -26,6 +26,18 @@ export function talkerTop(t: Pick<Talker, 'characterId' | 'y' | 'displayHeight'>
   return t.y - (t.characterId === 'calebe' ? 26 : t.displayHeight);
 }
 
+/** Texto do aviso de interação: "Dar Sketchbook para Ruiva" quando o item selecionado é presente aceito. */
+export function talkLabel(ctx: GameContext, id: CharacterId, fallback: string): string {
+  if (!FriendshipSystem.isFriend(id)) return fallback;
+  const sel = ctx.inventory.selectedItem;
+  if (!sel) return fallback;
+  const def = FRIEND_DEFS[id];
+  const name = CHARACTERS[id].name;
+  if (def.favorite?.item === sel) return `Dar ${ITEMS[sel].name.toLowerCase()} para ${name}`;
+  if (sel === 'cafe_viagem' && !def.noCoffee) return `Dar café para ${name}`;
+  return fallback;
+}
+
 export interface SocialDeps {
   ctx: GameContext;
   npc: Talker;
@@ -52,23 +64,25 @@ export async function socialTalk(d: SocialDeps, normal: () => Promise<void>, pri
   player.faceTowards(npc.x, npc.y);
 
   try {
-    // 1) presente favorito (vale muito mais)
+    // o presente é o item SELECIONADO na barra (teclas 1-6 / rodinha do mouse)
+    const sel = ctx.inventory.selectedItem;
     const fav = def.favorite;
-    if (!priority && fav && ctx.inventory.has(fav.item)) {
-      if (fr.canGift(id, day)) {
+    // 1) presente favorito (vale muito mais; um por dia, separado do café)
+    if (!priority && fav && sel === fav.item) {
+      if (fr.canGiftFavorite(id, day)) {
         await ctx.dialogue.play([...DIALOGUES.giveItem(ITEMS[fav.item].name), ...fav.lines]);
         ctx.inventory.remove(fav.item);
-        fr.registerGift(id, day, FRIENDSHIP_GAIN.favorite);
+        fr.registerFavorite(id, day, FRIENDSHIP_GAIN.favorite);
         emitGiftGiven(id, fav.item, day);
         toast(`Presente favorito! ${CHARACTERS[id].name} amou.`, 'icon_heart');
       } else {
-        await ctx.dialogue.play(def.giftRepeat);
+        await ctx.dialogue.play(DIALOGUES.favoriteRepeat(CHARACTERS[id].name, ITEMS[fav.item].name));
       }
       fr.registerDailyTalk(id, day, FRIENDSHIP_GAIN.dailyTalk);
       return;
     }
     // 2) café para viagem (presente comum)
-    if (!priority && !def.noCoffee && ctx.inventory.has('cafe_viagem')) {
+    if (!priority && sel === 'cafe_viagem' && !def.noCoffee) {
       if (fr.canGift(id, day)) {
         await ctx.dialogue.play([...DIALOGUES.giveItem(ITEMS.cafe_viagem.name), ...def.gift]);
         ctx.inventory.remove('cafe_viagem');
@@ -79,7 +93,7 @@ export async function socialTalk(d: SocialDeps, normal: () => Promise<void>, pri
       fr.registerDailyTalk(id, day, FRIENDSHIP_GAIN.dailyTalk);
       return;
     }
-    if (!priority && ctx.inventory.has('cafe_viagem') && def.noCoffee) {
+    if (!priority && sel === 'cafe_viagem' && def.noCoffee) {
       // café não é coisa de cachorro: ele recusa e a Vivi continua com o copo
       await ctx.dialogue.play(def.noCoffee);
       fr.registerDailyTalk(id, day, FRIENDSHIP_GAIN.dailyTalk);

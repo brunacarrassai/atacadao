@@ -33,6 +33,7 @@ export class TextureFactory {
     this.micStand();
     this.cardBooth();
     this.banner('PADARIA', '#c98a3a', '#fff2cf');
+    this.banner('DESCANSO', '#3f7a5a', '#f4ecd0');
     this.hangSign('AÇOUGUE');
     this.breadRack();
     this.bakeryCase();
@@ -55,6 +56,7 @@ export class TextureFactory {
     this.guitarStandEmpty();
     this.frogPlush();
     this.mugShelf();
+    this.breakRoom();
     this.mugIcon();
     this.kiwiIcon();
     this.cafeIcon();
@@ -81,7 +83,7 @@ export class TextureFactory {
   // ------------------------------------------------------------------ tiles
 
   private tileset(): void {
-    const n = 8;
+    const n = 9;
     makeTexture(this.scene, 'tiles', TILE * n, TILE, (p) => {
       this.floorTile(p, 0, PAL.floorA, 11);
       this.floorTile(p, TILE, PAL.floorB, 23);
@@ -91,6 +93,7 @@ export class TextureFactory {
       this.doorwayTile(p, TILE * 5);
       this.matTile(p, TILE * 6);
       this.glassDoorTile(p, TILE * 7);
+      this.woodFloorTile(p, TILE * 8);
     });
   }
 
@@ -883,6 +886,113 @@ export class TextureFactory {
       p.hline(5, 8, 4, '#3a7a2a');
       p.px(4, 9, '#e88aa8');
       p.px(10, 9, '#e88aa8');
+    });
+  }
+
+  /** Piso de tábuas da sala de descanso. */
+  private woodFloorTile(p: Painter, ox: number): void {
+    const boards = ['#b07a4a', '#a8723f', '#b8834f'];
+    for (let i = 0; i < 4; i++) {
+      p.rect(ox, i * 6, TILE, 6, boards[i % 3]);
+      p.hline(ox, i * 6 + 5, TILE, '#8a5a30');
+      p.hline(ox, i * 6, TILE, '#c99560');
+      const seam = (i * 9) % TILE;
+      p.vline(ox + seam, i * 6, 5, '#8a5a30');
+      p.px(ox + ((seam + 11) % TILE), i * 6 + 2, '#9a6838');
+    }
+  }
+
+  /** Móveis da sala de descanso. */
+  private breakRoom(): void {
+    const o = PAL.outline;
+    // mesa de pôquer redonda com feltro verde e quatro cadeiras
+    makeTexture(this.scene, 'pokerTable', 80, 62, (p) => {
+      const chair = (x: number, y: number) => {
+        p.box(x, y, 14, 12, '#7a3a2a', o);
+        p.rect(x + 2, y + 2, 10, 3, '#9a4a36');
+      };
+      chair(33, 0); // fundo
+      chair(0, 22); // esquerda
+      chair(66, 22); // direita
+      p.ellipse(40, 58, 34, 4, 'rgba(0,0,0,0.25)');
+      p.ellipse(40, 32, 34, 22, o);
+      p.ellipse(40, 31, 33, 21, '#7a4a2a');
+      p.ellipse(40, 30, 29, 17, '#2f7a4a');
+      p.ellipse(40, 29, 25, 13, '#3a8a56');
+      // fichas e cartas sobre a mesa
+      for (const [x, y, c] of [
+        [24, 26, '#c8372d'],
+        [26, 24, '#f4f4f4'],
+        [54, 30, '#2f6fb5'],
+        [56, 28, '#f0c43a'],
+      ] as const) {
+        p.box(x, y, 5, 3, c, o);
+      }
+      p.box(35, 24, 6, 8, '#f4f4f4', o);
+      p.box(41, 25, 6, 8, '#f4f4f4', o);
+      p.px(37, 27, '#c8372d');
+      p.px(43, 28, '#2a1a12');
+      chair(33, 48); // frente
+    });
+    // sofá de três lugares
+    makeTexture(this.scene, 'sofa', 72, 30, (p) => {
+      p.ellipse(36, 28, 34, 2, 'rgba(0,0,0,0.25)');
+      p.box(0, 0, 72, 16, '#5a6f8a', o);
+      p.rect(2, 2, 68, 4, '#6a82a0');
+      p.box(0, 10, 72, 18, '#4a5d78', o);
+      for (const x of [4, 26, 48]) {
+        p.box(x, 12, 20, 10, '#5a6f8a', o);
+        p.hline(x + 1, 13, 18, '#6a82a0');
+      }
+      p.box(0, 8, 6, 20, '#4a5d78', o);
+      p.box(66, 8, 6, 20, '#4a5d78', o);
+      // almofada com coração
+      p.box(52, 4, 12, 10, '#e8b0c0', o);
+      p.px(56, 7, '#c8375a');
+      p.px(59, 7, '#c8375a');
+      p.rect(56, 8, 4, 1, '#c8375a');
+      p.rect(57, 9, 2, 1, '#c8375a');
+    });
+    // armários dos funcionários
+    makeTexture(this.scene, 'lockers', 72, 44, (p) => {
+      p.ellipse(36, 42, 34, 2, 'rgba(0,0,0,0.25)');
+      const colors = ['#8a9aa8', '#7a8a98', '#8a9aa8'];
+      colors.forEach((c, i) => {
+        const x = i * 24;
+        p.box(x, 0, 24, 42, c, o);
+        p.rect(x + 2, 2, 20, 2, '#a8b8c4');
+        for (let y = 6; y < 14; y += 2) p.hline(x + 6, y, 12, '#5a6a78');
+        p.box(x + 17, 20, 3, 6, '#d8d0b0', o);
+        p.box(x + 6, 30, 12, 6, '#f4ecd0', o);
+      });
+      // armário da Vivi
+      p.text('VIVI', 7, 31, '#3b2416');
+      p.text('ANA', 31, 31, '#3b2416');
+      p.text('DOR', 55, 31, '#3b2416');
+    });
+    makeTexture(this.scene, 'plant', 20, 32, (p) => {
+      p.ellipse(10, 30, 8, 2, 'rgba(0,0,0,0.25)');
+      p.box(4, 20, 12, 10, '#b5653a', o);
+      p.rect(5, 21, 10, 2, '#c97a4a');
+      const leaf = '#3f8a4a';
+      p.ellipse(10, 12, 7, 8, o);
+      p.ellipse(10, 12, 6, 7, leaf);
+      p.ellipse(5, 16, 4, 4, o);
+      p.ellipse(5, 16, 3, 3, '#4fa05a');
+      p.ellipse(15, 15, 4, 4, o);
+      p.ellipse(15, 15, 3, 3, '#4fa05a');
+      p.px(9, 8, '#6ab86a');
+      p.px(11, 10, '#6ab86a');
+    });
+    makeTexture(this.scene, 'waterCooler', 20, 40, (p) => {
+      p.ellipse(10, 38, 8, 2, 'rgba(0,0,0,0.25)');
+      p.box(3, 18, 14, 20, '#e8e8e8', o);
+      p.rect(4, 19, 12, 2, '#ffffff');
+      p.box(5, 24, 4, 3, '#2f6fb5', o);
+      p.box(11, 24, 4, 3, '#c8372d', o);
+      p.box(4, 0, 12, 18, '#9ac8e8', o);
+      p.rect(6, 2, 3, 12, '#c8e4f4');
+      p.rect(8, 16, 4, 2, '#5a8ab0');
     });
   }
 

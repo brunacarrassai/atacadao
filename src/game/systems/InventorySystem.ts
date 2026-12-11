@@ -1,14 +1,29 @@
 import { ITEMS, type ItemDef, type ItemId } from '../data/items';
 import { EventBus, GameEvents } from '../events';
+import { sfx } from '../audio/AudioEngine';
 
 export const INVENTORY_SLOTS = 6;
 
 /** Inventário simples por slots (um item por slot). */
 export class InventorySystem {
   readonly slots: (ItemId | null)[];
+  /** Espaço selecionado na barra (0..5). */
+  selected = 0;
 
   constructor(items: ItemId[] = []) {
     this.slots = Array.from({ length: INVENTORY_SLOTS }, (_, i) => items[i] ?? null);
+  }
+
+  select(index: number): void {
+    const i = ((index % INVENTORY_SLOTS) + INVENTORY_SLOTS) % INVENTORY_SLOTS;
+    if (i === this.selected) return;
+    this.selected = i;
+    EventBus.emit(GameEvents.InventorySelected, i);
+  }
+
+  /** Item no espaço selecionado (ou null). */
+  get selectedItem(): ItemId | null {
+    return this.slots[this.selected];
   }
 
   get isFull(): boolean {
@@ -20,6 +35,7 @@ export class InventorySystem {
     if (free === -1) return false;
     this.slots[free] = id;
     this.emit();
+    sfx('pickup');
     return true;
   }
 

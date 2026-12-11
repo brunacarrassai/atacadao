@@ -10,7 +10,7 @@ import { drawPanel, uiText } from './uiKit';
 /** Painel em duas colunas para caber todos os colegas. */
 const COLS = 3;
 const CELL_W = 296;
-const CELL_H = 74;
+const CELL_H = 61;
 const PAD_X = 18;
 const W = PAD_X * 2 + COLS * CELL_W;
 const ROWS = Math.ceil(FRIENDS.length / COLS);
@@ -34,7 +34,7 @@ export class FriendsPanel {
     const g = scene.add.graphics();
     drawPanel(g, X, Y, W, H);
     const title = uiText(scene, X + 28, Y + 14, 'COLEGAS', { size: 26, bold: true, color: '#8a2a1e' });
-    const hint = uiText(scene, X + W - 28, Y + 22, 'C / Esc: fechar', { size: 14, color: PAL.ui.inkSoft }).setOrigin(1, 0);
+    const hint = uiText(scene, X + W - 28, Y + 22, document.body.classList.contains('touch') ? 'Toque para fechar' : 'C / Esc: fechar', { size: 14, color: PAL.ui.inkSoft }).setOrigin(1, 0);
     this.content = scene.add.container(0, 0);
     this.root = scene.add.container(0, 0, [shade, g, title, hint, this.content]).setDepth(45).setVisible(false);
   }
@@ -164,15 +164,22 @@ export class FriendsPanel {
         story = `Nova história com ${ch.name}!`;
         color = '#b02a4a';
       } else if (next) {
-        story = `Próxima história: ${next.hearts} corações`;
+        story = `Próx. história: ${next.hearts} corações`;
       } else {
         story = 'Todas as histórias vistas';
         color = '#3f8a33';
       }
-      parts.push(uiText(s, tx, y + 45, story, { size: 12, bold: !!pending, color }));
-      const talked = st.lastTalkDay === day ? 'Conversou hoje' : 'Não conversou hoje';
-      const gifted = st.lastGiftDay === day ? ' · Ganhou presente' : '';
-      parts.push(uiText(s, tx, y + 58, talked + gifted, { size: 12, color: PAL.ui.inkSoft }));
+      parts.push(uiText(s, tx, y + 44, story, { size: 11, bold: !!pending, color }));
+      // situação do dia, no canto direito da mesma linha
+      const talked = st.lastTalkDay === day;
+      const gifted = st.lastGiftDay === day;
+      parts.push(
+        uiText(s, cx + CELL_W - 22, y + 44, talked ? (gifted ? 'falou + café' : 'falou hoje') : 'não falou', {
+          size: 11,
+          bold: talked,
+          color: talked ? '#3f8a33' : PAL.ui.inkSoft,
+        }).setOrigin(1, 0),
+      );
 
       this.content.add(parts);
     });
@@ -182,7 +189,7 @@ export class FriendsPanel {
         s,
         GAME_WIDTH / 2,
         Y + H - 24,
-        'Converse todo dia, leve café da garrafa térmica (copa do estoque) e ajude nas tarefas.',
+        'Converse todo dia, leve café da garrafa térmica (sala de descanso, no estoque) e ajude nas tarefas.',
         { size: 14, color: PAL.ui.inkSoft, align: 'center' },
       ).setOrigin(0.5, 0),
     );

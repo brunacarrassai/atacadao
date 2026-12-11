@@ -7,7 +7,7 @@ import type { ProductId } from './items';
  *   T  topo de parede (colide)        #  face de parede (colide)
  *   .  piso da loja                   ,  piso do estoque
  *   _  passagem do estoque            m  tapete da entrada
- *   D  porta automática (colide)
+ *   D  porta automática (colide)   ;  piso de madeira (sala de descanso)
  *
  * A estrutura (grid + lista de objetos) é equivalente a uma camada de tiles
  * e uma camada de objetos do Tiled, para facilitar a migração futura.
@@ -15,6 +15,9 @@ import type { ProductId } from './items';
 /** 36 colunas originais + 10 da área de perecíveis (padaria e açougue) à direita. */
 export const MAP_COLS = 46;
 export const MAP_ROWS = 26;
+
+/** Sala de descanso dos funcionários (canto direito do estoque). */
+export const BREAK_ROOM = { wallX: 34, from: 35, to: 44 };
 
 function row(fill: string, edge = 'T'): string {
   return edge + fill.repeat(MAP_COLS - 2) + edge;
@@ -28,7 +31,11 @@ function buildGrid(): string[] {
   const g: string[] = [];
   g.push('T'.repeat(MAP_COLS)); // 0
   g.push(row('#')); // 1 face da parede do estoque
-  for (let y = 2; y <= 7; y++) g.push(row(',')); // 2-7 estoque
+  for (let y = 2; y <= 7; y++) {
+    // 2-7 estoque; à direita, a sala de descanso (parede na coluna 34, porta nas linhas 5-6)
+    const wall = y === 5 || y === 6 ? ',' : 'T';
+    g.push(withSegment(row(','), BREAK_ROOM.wallX, wall + ';'.repeat(MAP_COLS - BREAK_ROOM.wallX - 2)));
+  }
   g.push(withSegment('T'.repeat(MAP_COLS), 16, '___')); // 8 divisória
   g.push(withSegment(row('#'), 16, '___')); // 9 face da divisória
   for (let y = 10; y <= 23; y++) g.push(row('.')); // 10-23 loja
@@ -47,6 +54,7 @@ export const TILE_INDEX: Record<string, number> = {
   _: 5,
   m: 6,
   D: 7,
+  ';': 8,
 };
 
 export const SOLID_TILES = [3, 4, 7];
@@ -84,7 +92,12 @@ export type MapObjectType =
   | 'wallClock'
   | 'banner'
   | 'stockSign'
-  | 'entrance';
+  | 'entrance'
+  | 'pokerTable'
+  | 'sofa'
+  | 'lockers'
+  | 'plant'
+  | 'waterCooler';
 
 export interface MapObject {
   id: string;
@@ -165,8 +178,16 @@ export const MAP_OBJECTS: MapObject[] = [
   { id: 'box_arroz', type: 'questBox', tx: 11, ty: 4, product: 'arroz' },
   { id: 'box_feijao', type: 'questBox', tx: 13, ty: 5, product: 'feijao' },
   { id: 'box_oleo', type: 'questBox', tx: 23, ty: 4, product: 'oleo' },
-  { id: 'coffee', type: 'coffee', tx: 33, ty: 2 },
-  { id: 'thermos', type: 'thermos', tx: 31, ty: 2 },
+  // sala de descanso
+  { id: 'coffee', type: 'coffee', tx: 36, ty: 2 },
+  { id: 'thermos', type: 'thermos', tx: 37, ty: 2 },
+  { id: 'water_cooler', type: 'waterCooler', tx: 35, ty: 2 },
+  { id: 'lockers', type: 'lockers', tx: 41, ty: 2, w: 3 },
+  { id: 'banner_descanso', type: 'banner', tx: 38, ty: 1, w: 3, text: 'DESCANSO', noCollision: true },
+  { id: 'poker_table', type: 'pokerTable', tx: 39, ty: 4, w: 3, h: 2 },
+  { id: 'sofa', type: 'sofa', tx: 36, ty: 7, w: 3 },
+  { id: 'plant_1', type: 'plant', tx: 44, ty: 7 },
+  { id: 'plant_2', type: 'plant', tx: 44, ty: 2 },
   { id: 'notice', type: 'noticeBoard', tx: 13, ty: 1, noCollision: true },
   { id: 'manager_door', type: 'managerDoor', tx: 19, ty: 1, noCollision: true },
   { id: 'time_clock', type: 'timeClock', tx: 21, ty: 1, noCollision: true },
@@ -201,8 +222,7 @@ export const MAP_OBJECTS: MapObject[] = [
   { id: 'ticket_machine', type: 'ticketMachine', tx: 43, ty: 16 },
   { id: 'fruit_stand', type: 'fruitStand', tx: 37, ty: 20, w: 2 },
   // estoque também ficou maior: mais paletes
-  { id: 'pallet_5', type: 'pallet', tx: 37, ty: 4, w: 2 },
-  { id: 'pallet_6', type: 'pallet', tx: 41, ty: 5, w: 2 },
+  { id: 'pallet_5', type: 'pallet', tx: 31, ty: 4, w: 2 },
   { id: 'wall_clock', type: 'wallClock', tx: 11, ty: 9, noCollision: true },
   { id: 'wet_sign', type: 'wetSign', tx: 17, ty: 16 },
   { id: 'checkout_1', type: 'checkout', tx: 3, ty: 21, w: 3, text: '1' },
@@ -231,6 +251,10 @@ export const SPAWNS = {
   alana: { tx: 24, ty: 23 },
   ruiva: { tx: 24, ty: 10 },
   babi: { tx: 11, ty: 21 },
+  fulber: { tx: 41, ty: 17 },
+  lui: { tx: 40, ty: 20 },
+  thiago: { tx: 39, ty: 12 },
+  emi: { tx: 38, ty: 15 },
 };
 
 /** Faixa de linhas (tiles) que conta como "corredores" da loja. */

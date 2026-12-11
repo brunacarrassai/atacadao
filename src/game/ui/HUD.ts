@@ -128,6 +128,11 @@ export class HUD {
     this.prompt.setVisible(true);
   }
 
+  /** Durante o diálogo a barra de energia some (a caixa ocupa o canto inferior). */
+  setDialogMode(open: boolean): void {
+    this.energyFrame.setVisible(!open);
+  }
+
   setVisible(v: boolean): void {
     this.root.setVisible(v);
   }

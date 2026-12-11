@@ -5,6 +5,8 @@ export interface FriendState {
   points: number;
   lastTalkDay: number;
   lastGiftDay: number;
+  /** Dia do último presente favorito (limite separado do café). */
+  lastFavoriteDay: number;
   seenEvents: string[];
 }
 
@@ -24,7 +26,7 @@ export class FriendshipSystem {
 
   constructor(save: FriendshipSave = {}) {
     this.state = Object.fromEntries(
-      FRIENDS.map((id) => [id, { points: 0, lastTalkDay: 0, lastGiftDay: 0, seenEvents: [], ...save[id] }]),
+      FRIENDS.map((id) => [id, { points: 0, lastTalkDay: 0, lastGiftDay: 0, lastFavoriteDay: 0, seenEvents: [], ...save[id] }]),
     ) as Record<FriendId, FriendState>;
   }
 
@@ -72,6 +74,15 @@ export class FriendshipSystem {
 
   canGift(id: FriendId, day: number): boolean {
     return this.state[id].lastGiftDay !== day;
+  }
+
+  canGiftFavorite(id: FriendId, day: number): boolean {
+    return this.state[id].lastFavoriteDay !== day;
+  }
+
+  registerFavorite(id: FriendId, day: number, amount: number): void {
+    this.state[id].lastFavoriteDay = day;
+    this.add(id, amount);
   }
 
   registerGift(id: FriendId, day: number, amount: number): void {

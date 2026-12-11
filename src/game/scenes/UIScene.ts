@@ -5,22 +5,18 @@ import { CONTEXT_KEY, type GameContext } from '../GameContext';
 import { DialogBox } from '../ui/DialogBox';
 import { HUD } from '../ui/HUD';
 import { InventoryBar } from '../ui/InventoryBar';
-import { CenterOverlay } from '../ui/Overlays';
 import { QuestPanel } from '../ui/QuestPanel';
 import { Toasts } from '../ui/Toasts';
 import { FriendsPanel } from '../ui/FriendsPanel';
 import { CHARACTERS } from '../data/characters';
-import { FRIENDS } from '../data/friendship';
 import type { FriendshipChange } from '../systems/FriendshipSystem';
 import { toast } from '../events';
 import type { Listen } from '../ui/types';
+import { SoundEngine } from '../audio/AudioEngine';
+import { SettingsMenu, type MenuKey } from '../ui/SettingsMenu';
+import { EndOfDayPanel } from '../ui/EndOfDayPanel';
+import type { DayReportData } from '../systems/DayReport';
 
-interface EndOfDayPayload {
-  day: number;
-  money: string;
-  clock: string;
-  energy: number;
-}
 
 /** Interface sobreposta ao mundo (câmera própria, sem zoom). */
 export class UIScene extends Phaser.Scene {
@@ -29,8 +25,10 @@ export class UIScene extends Phaser.Scene {
   private questPanel!: QuestPanel;
   private inventory!: InventoryBar;
   private dialog!: DialogBox;
-  private overlay!: CenterOverlay;
   private friends!: FriendsPanel;
+  private menu!: SettingsMenu;
+  private endPanel!: EndOfDayPanel;
+  private friendsOpenedAt = 0;
   private overlayMode: 'pause' | 'end' | null = null;
   private unsubscribers: (() => void)[] = [];
 
@@ -47,22 +45,38 @@ export class UIScene extends Phaser.Scene {
     };
 
     this.hud = new HUD(this, this.ctx, listen);
-    this.questPanel = new QuestPanel(this, this.ctx, listen);
+    this.questPanel = new QuestPanel(this, this.ctx, listen, {
+      onFriends: () => !this.menu.isOpen && this.toggleFriends(),
+      onMenu: () => {
+        if (this.friends.isOpen) this.toggleFriends();
+        this.togglePause();
+      },
+    });
     this.inventory = new InventoryBar(this, this.ctx, listen);
     new Toasts(this, listen);
     this.dialog = new DialogBox(this);
-    this.overlay = new CenterOverlay(this);
     this.friends = new FriendsPanel(this, this.ctx);
+    this.endPanel = new EndOfDayPanel(this);
+    this.menu = new SettingsMenu(this, {
+      title: 'PAUSADO',
+      subtitle: 'Vivi está fingindo que arruma uma etiqueta. O progresso é salvo sozinho.',
+      before: [{ label: 'Retomar', action: () => this.menu.close() }],
+      after: [{ label: 'Salvar e voltar ao menu', action: () => EventBus.emit(GameEvents.BackToMenu), danger: true }],
+      onClose: () => this.closePause(),
+    });
 
     listen(GameEvents.DialogOpen, (p: DialogOpenPayload) => this.openDialog(p));
-    listen(GameEvents.EndOfDay, (p: EndOfDayPayload) => this.showEndOfDay(p));
+    listen(GameEvents.EndOfDay, (p: DayReportData) => this.showEndOfDay(p));
     listen(GameEvents.FriendshipChanged, (c: FriendshipChange) => this.onFriendship(c));
 
     const kb = this.input.keyboard!;
+    const routed = (key: MenuKey) => this.menu.isOpen && this.menu.handle(key);
     const advance = () => {
+      if (routed('confirm')) return;
       if (this.overlayMode === 'end') {
-        this.overlay.hide();
+        this.endPanel.hide();
         this.overlayMode = null;
+        SoundEngine.setDuck(1);
         this.inventory.setVisible(true);
         EventBus.emit(GameEvents.NextDay);
         return;
@@ -73,17 +87,42 @@ export class UIScene extends Phaser.Scene {
     kb.on('keydown-SPACE', advance);
     kb.on('keydown-ENTER', advance);
     this.input.on('pointerdown', () => {
+      if (this.menu.isOpen) return;
+      // celular: tocar em qualquer lugar fecha o painel de colegas
+      if (this.friends.isOpen && document.body.classList.contains('touch') && performance.now() - this.friendsOpenedAt > 250) {
+        this.toggleFriends();
+        return;
+      }
       if (this.dialog.isOpen) this.dialog.advance();
     });
     kb.addCapture('TAB');
-    kb.on('keydown-TAB', () => this.questPanel.toggle());
+    kb.on('keydown-TAB', () => !this.menu.isOpen && this.questPanel.toggle());
+    for (const [k, m] of [
+      ['UP', 'up'],
+      ['W', 'up'],
+      ['DOWN', 'down'],
+      ['S', 'down'],
+      ['LEFT', 'left'],
+      ['A', 'left'],
+      ['RIGHT', 'right'],
+      ['D', 'right'],
+    ] as const) kb.on(`keydown-${k}`, () => routed(m));
     kb.on('keydown-ESC', () => {
+      if (routed('back')) return;
+      if (this.overlayMode === 'end') return void EventBus.emit(GameEvents.BackToMenu);
       if (this.friends.isOpen) this.toggleFriends();
       else this.togglePause();
     });
-    kb.on('keydown-C', () => this.toggleFriends());
+    kb.on('keydown-C', () => !this.menu.isOpen && this.toggleFriends());
+    kb.on('keydown-N', () => toast(SoundEngine.toggleMute() ? 'Som desligado (N)' : 'Som ligado (N)'));
+    // seleção de item: 1-6 e rodinha do mouse
+    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'].forEach((k, i) => kb.on(`keydown-${k}`, () => !this.menu.isOpen && this.ctx.inventory.select(i)));
+    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
+      if (this.dialog.isOpen || this.overlayMode || this.friends.isOpen || this.menu.isOpen) return;
+      this.ctx.inventory.select(this.ctx.inventory.selected + (dy > 0 ? 1 : -1));
+    });
     kb.on('keydown-M', () => {
-      if (this.overlayMode === 'pause' || this.overlayMode === 'end') EventBus.emit(GameEvents.BackToMenu);
+      if (this.overlayMode === 'end') EventBus.emit(GameEvents.BackToMenu);
     });
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -106,6 +145,7 @@ export class UIScene extends Phaser.Scene {
 
   private setHudForDialog(open: boolean): void {
     this.inventory.setVisible(!open);
+    this.hud.setDialogMode(open);
     if (open) this.hud.setPrompt(null);
   }
 
@@ -117,6 +157,7 @@ export class UIScene extends Phaser.Scene {
     }
     if (this.overlayMode || this.dialog.isOpen) return;
     this.ctx.friendsOpen = true;
+    this.friendsOpenedAt = performance.now();
     this.friends.open();
   }
 
@@ -133,31 +174,29 @@ export class UIScene extends Phaser.Scene {
   private togglePause(): void {
     if (this.overlayMode === 'end' || this.dialog.isOpen) return;
     if (this.overlayMode === 'pause') {
-      this.overlay.hide();
-      this.overlayMode = null;
-      this.ctx.paused = false;
+      this.menu.close();
       return;
     }
     this.ctx.paused = true;
     this.overlayMode = 'pause';
-    this.overlay.show(
-      'PAUSADO',
-      'Vivi está fingindo que arruma uma etiqueta.\nO progresso é salvo automaticamente.',
-      'Esc: continuar     M: salvar e voltar ao menu',
-    );
+    SoundEngine.setDuck(0.4);
+    this.menu.open();
   }
 
-  private showEndOfDay(p: EndOfDayPayload): void {
-    this.overlayMode = 'end';
-    this.inventory.setVisible(false);
-    const fr = this.ctx.friendship;
-    const hearts = FRIENDS.map((id) => `${CHARACTERS[id].name}: ${fr.hearts(id)}`).join('   ');
-    const extra =
-      p.day === 1 ? '\n\nPrimeiro dia de trabalho: concluído!' : '\n\nMais um expediente sobrevivido.';
-    this.overlay.show(
-      `FIM DO DIA ${p.day}`,
-      `Saída às ${p.clock}\nDinheiro: ${p.money}\nEnergia restante: ${p.energy}%${extra}\n\nCorações\n${hearts}`,
-      'E / Enter: dormir e ir para o próximo dia     M: menu',
-    );
+  /** Fecha o menu de pausa e volta ao jogo. */
+  private closePause(): void {
+    // o mesmo E/Enter que fechou o menu não deve fazer a Vivi interagir
+    this.ctx.dialogue.lockedUntil = performance.now() + 250;
+    this.overlayMode = null;
+    this.ctx.paused = false;
+    SoundEngine.setDuck(1);
   }
+
+  private showEndOfDay(p: DayReportData): void {
+    this.overlayMode = 'end';
+    SoundEngine.setDuck(0.4);
+    this.inventory.setVisible(false);
+    this.endPanel.show(p, document.body.classList.contains('touch'));
+  }
+
 }

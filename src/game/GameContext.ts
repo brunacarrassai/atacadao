@@ -1,3 +1,4 @@
+import { DailyTaskSystem } from './systems/DailyTaskSystem';
 import { DialogueSystem } from './systems/DialogueSystem';
 import { FriendshipSystem } from './systems/FriendshipSystem';
 import { InventorySystem } from './systems/InventorySystem';
@@ -18,12 +19,15 @@ export class GameContext {
   readonly inventory: InventorySystem;
   readonly quests: QuestSystem;
   readonly friendship: FriendshipSystem;
+  readonly daily: DailyTaskSystem;
   readonly dialogue = new DialogueSystem();
   readonly world: SaveData['world'];
   /** Menu de pausa aberto. */
   paused = false;
   /** Painel de colegas aberto. */
   friendsOpen = false;
+  /** Cena entre colegas rodando (a Vivi não anda). */
+  cutscene = false;
   /** Dia encerrado (tela de resumo). */
   ended = false;
 
@@ -33,6 +37,7 @@ export class GameContext {
     this.inventory = new InventorySystem(save?.inventory);
     this.quests = new QuestSystem(save?.quests);
     this.friendship = new FriendshipSystem(save?.friendship);
+    this.daily = new DailyTaskSystem(save?.daily);
     this.world = save?.world
       ? structuredClone(save.world)
       : { takenBoxes: [], stockedShelves: [], flags: {} };

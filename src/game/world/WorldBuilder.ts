@@ -45,6 +45,11 @@ const COLLISION: Partial<Record<MapObjectType, { h: number; inset: number }>> = 
   wetSign: { h: 8, inset: 6 },
   canPyramid: { h: 16, inset: 2 },
   promo: { h: 8, inset: 8 },
+  pokerTable: { h: 34, inset: 6 },
+  sofa: { h: 14, inset: 1 },
+  lockers: { h: 18, inset: 0 },
+  plant: { h: 10, inset: 5 },
+  waterCooler: { h: 12, inset: 5 },
 };
 
 /** Ajuste vertical (px) de objetos presos à parede, a partir do topo do tile. */

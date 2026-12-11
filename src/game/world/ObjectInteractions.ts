@@ -9,6 +9,8 @@ import { formatMoney, MAX_ENERGY } from '../systems/StatsSystem';
 import type { World, WorldObject } from './WorldBuilder';
 import type { WorldFx } from './WorldFx';
 import type { GiftEffects } from './GiftEffects';
+import { sfx } from '../audio/AudioEngine';
+import { BREAK_LINES } from '../data/breakRoom';
 
 const COFFEE_PRICE = 250;
 const COFFEE_ENERGY = 35;
@@ -61,6 +63,8 @@ export interface WorldInteractionDeps {
   fx: WorldFx;
   onEndDay: () => void;
   gifts: GiftEffects;
+  /** Sentar na mesa de pôquer da sala de descanso. */
+  onPoker: () => void;
 }
 
 /** Registra as interações genéricas (comentários, café, porta de saída). */
@@ -149,6 +153,48 @@ export function registerWorldInteractions(d: WorldInteractionDeps): void {
       continue;
     }
 
+    if (def.type === 'pokerTable') {
+      d.interactions.register({
+        id: def.id,
+        area: obj.area,
+        label: () => 'Jogar pôquer',
+        anchor,
+        onInteract: () => d.onPoker(),
+      });
+      continue;
+    }
+
+    if (def.type === 'sofa') {
+      d.interactions.register({
+        id: def.id,
+        area: obj.area,
+        label: () => 'Descansar no sofá (30 min)',
+        anchor,
+        onInteract: () => void restOnSofa(d),
+      });
+      continue;
+    }
+
+    if (def.type === 'lockers' || def.type === 'plant' || def.type === 'waterCooler') {
+      let n = 0;
+      d.interactions.register({
+        id: def.id,
+        area: obj.area,
+        label: () => (def.type === 'lockers' ? 'Abrir seu armário' : def.type === 'plant' ? 'Olhar a planta' : 'Beber água'),
+        anchor,
+        onInteract: () => {
+          if (def.type === 'waterCooler') {
+            sfx('slurp');
+            void d.ctx.dialogue.play(BREAK_LINES.water);
+            return;
+          }
+          const pool = def.type === 'lockers' ? BREAK_LINES.lockers : BREAK_LINES.plant;
+          void d.ctx.dialogue.play(pool[n++ % pool.length]);
+        },
+      });
+      continue;
+    }
+
     if (def.type === 'mugShelf') {
       d.interactions.register({
         id: def.id,
@@ -216,6 +262,7 @@ export function registerWorldInteractions(d: WorldInteractionDeps): void {
           const n = Number(f.ticket ?? 47) + 1;
           f.ticket = n;
           const current = 12 + Math.floor(Math.random() * 30);
+          sfx('ticket');
           void d.ctx.dialogue.play(DIALOGUES.ticket(n, current));
         },
       });
@@ -262,6 +309,27 @@ function anchorOf(obj: WorldObject): { x: number; y: number } {
   return { x: s.x, y: s.y - s.displayHeight };
 }
 
+/** Sofá da sala de descanso: +25 de energia, gasta 30 minutos, uma vez por dia. */
+const SOFA_ENERGY = 25;
+const SOFA_MINUTES = 30;
+async function restOnSofa(d: WorldInteractionDeps): Promise<void> {
+  const { ctx, player, fx } = d;
+  if (ctx.world.flags.sofaDay === ctx.time.day) {
+    await ctx.dialogue.play(BREAK_LINES.sofaRested);
+    return;
+  }
+  if (ctx.stats.energy >= MAX_ENERGY - 5) {
+    await ctx.dialogue.play(BREAK_LINES.sofaFull);
+    return;
+  }
+  await ctx.dialogue.play(BREAK_LINES.sofaRest);
+  ctx.world.flags.sofaDay = ctx.time.day;
+  ctx.time.advance(SOFA_MINUTES);
+  ctx.stats.changeEnergy(SOFA_ENERGY);
+  fx.floatText(player.x, player.y - 46, `+${SOFA_ENERGY} energia`, '#c6f28a');
+  toast('Descansou no sofá (+30 min)');
+}
+
 async function drinkCoffee(d: WorldInteractionDeps): Promise<void> {
   const { ctx, player, fx } = d;
   if (ctx.stats.energy >= MAX_ENERGY - 5) {
@@ -273,6 +341,7 @@ async function drinkCoffee(d: WorldInteractionDeps): Promise<void> {
     return;
   }
   ctx.stats.changeEnergy(COFFEE_ENERGY);
+  sfx('slurp');
   fx.floatText(player.x, player.y - 46, `+${COFFEE_ENERGY} energia`, '#c6f28a');
   await ctx.dialogue.play(DIALOGUES.coffeeDrink);
 }
@@ -336,6 +405,7 @@ async function eatBread(d: WorldInteractionDeps): Promise<void> {
     return;
   }
   ctx.stats.changeEnergy(BREAD_ENERGY);
+  sfx('munch');
   fx.floatText(player.x, player.y - 46, `+${BREAD_ENERGY} energia`, '#c6f28a');
   await ctx.dialogue.play(DIALOGUES.breadEat);
 }
@@ -384,5 +454,6 @@ async function useEntrance(d: WorldInteractionDeps): Promise<void> {
     return;
   }
   await ctx.dialogue.play(DIALOGUES.entranceDone);
+  sfx('door');
   d.onEndDay();
 }

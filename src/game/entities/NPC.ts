@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { CharacterId, Direction } from '../data/characters';
 import { Character } from './Character';
+import { TILE } from '../constants';
 
 const LOOK_DIRECTIONS: Direction[] = ['down', 'left', 'right', 'down'];
 
@@ -29,6 +30,51 @@ export class NPC extends Character {
   endTalk(): void {
     this.talking = false;
     this.lookTimer = 3000;
+  }
+
+  /**
+   * Anda por uma lista de tiles (para cenas entre colegas). Leva junto a
+   * colisão e termina olhando para `face`.
+   */
+  walkPath(tiles: { x: number; y: number }[], speed = 70, face?: Direction): Promise<void> {
+    this.talking = true;
+    return new Promise((resolve) => {
+      const next = () => {
+        const t = tiles.shift();
+        if (!t) {
+          this.anims.stop();
+          this.face(face ?? this.facing);
+          this.syncCollider();
+          resolve();
+          return;
+        }
+        const tx = t.x * TILE + TILE / 2;
+        const ty = (t.y + 1) * TILE - 2;
+        const dx = tx - this.x;
+        const dy = ty - this.y;
+        this.playWalk(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+        this.scene.tweens.add({
+          targets: this,
+          x: tx,
+          y: ty,
+          duration: (Math.hypot(dx, dy) / speed) * 1000,
+          onUpdate: () => this.syncDepth(),
+          onComplete: next,
+        });
+      };
+      next();
+    });
+  }
+
+  /** Volta a olhar em volta sozinho (fim da cena). */
+  release(): void {
+    this.talking = false;
+    this.lookTimer = 2500;
+  }
+
+  private syncCollider(): void {
+    this.collider.setPosition(this.x, this.y - 4);
+    (this.collider.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
   }
 
   /** Área de interação ao redor do NPC. */

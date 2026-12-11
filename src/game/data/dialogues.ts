@@ -21,6 +21,10 @@ const calebe = (text: string, expression: Expression = 'neutral'): DialogueLine 
 const alana = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'alana', text, expression });
 const ruiva = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'ruiva', text, expression });
 const babi = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'babi', text, expression });
+const fulber = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'fulber', text, expression });
+const lui = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'lui', text, expression });
+const thiago = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'thiago', text, expression });
+const emi = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'emi', text, expression });
 const narr = (text: string): DialogueLine => ({ speaker: 'narrador', text });
 
 export const DIALOGUES = {
@@ -383,6 +387,84 @@ export const DIALOGUES = {
       'love',
     ),
   ],
+  thiagoIntro: [
+    thiago('Opa! Cuidado que a bandeja tá quente.', 'surprised'),
+    thiago('Thiago, da padaria. Cheguei às cinco, o pão francês já tá na segunda fornada.', 'happy'),
+    vivi('Cinco da manhã?! Você dorme quando?', 'surprised'),
+    thiago('No intervalo. Em pé. Encostado no forno. É quentinho.', 'happy'),
+  ],
+  thiagoHint: [
+    thiago('Prateleira vazia nos corredores? A lista da Anna diz quais. Eu só entendo de pão, mas sei que ela não gosta de esperar.'),
+  ],
+  thiagoCongrats: [
+    thiago('Corredor cheio, padaria cheia. Hoje o Atacadão tá cheiroso e organizado. Valeu, Vivi!', 'love'),
+  ],
+  thiagoIdle: [
+    [thiago('Pão de queijo sai às dez. Se quiser, passa aqui às 9:58. Fica entre nós.', 'happy')],
+    [thiago('O segredo do pão francês é paciência. E não abrir o forno pra ver. Nunca abra o forno pra ver.')],
+    [thiago('A Babi pede sonho todo dia e jura que é pra outra pessoa.', 'happy')],
+    [thiago('O Fulber do açougue me pediu pão de alho pro churrasco de sábado. Já separei.')],
+    [thiago('Tem dia que eu acho que o forno tem personalidade. Hoje ele acordou de mau humor.', 'surprised')],
+  ],
+  luiIntro: [
+    lui('Oi! Você é a nova? Vivi, né? A Anna falou de você.', 'happy'),
+    lui('Eu sou a Lui, cuido do hortifrúti. Banana, maçã, kiwi, tudo passa por mim.'),
+    vivi('Então foi você que arrumou aquela pirâmide de laranjas perfeita?', 'surprised'),
+    lui('Fui eu. Se alguém tirar a de baixo, eu sinto daqui.', 'happy'),
+  ],
+  luiHint: [
+    lui('Os corredores 1, 2 e 3 tão com buraco na prateleira. Dá pra ver daqui. Me dá agonia.'),
+  ],
+  luiCongrats: [
+    lui('Prateleira completa! Agora a loja tá tão bonita quanto a minha banca. Quase.', 'love'),
+  ],
+  luiIdle: [
+    [lui('Dica de quem entende: kiwi bom é o que cede um pouquinho quando aperta. Pode contar pra Keila.', 'happy')],
+    [lui('Abacate nunca tá no ponto hoje. Ou tá ontem, ou tá amanhã.')],
+    [lui('Fiz uma playlist pra repor fruta. Ninguém ouve, mas as bananas ficam mais retinhas.', 'happy')],
+    [lui('O Calebe passa aqui toda hora. Acho que ele tá de olho na cenoura.', 'surprised')],
+    [lui('A Alana me ofereceu o cartão três vezes hoje. Eu trabalho aqui, Alana.')],
+  ],
+  fulberIntro: [
+    fulber('E aí. Senha?'),
+    vivi('Ah, não, eu trabalho aqui! Sou a Vivi, primeiro dia.', 'surprised'),
+    fulber('Ah. Foi mal. Fulber, do açougue.', 'happy'),
+    fulber('Se precisar de alguma coisa, chama. Só não chama enquanto eu tô na serra, que eu não escuto.'),
+  ],
+  fulberHint: [
+    fulber('Lista da Anna, caixas no estoque, prateleira vazia. É isso. Sem mistério.'),
+  ],
+  fulberCongrats: [
+    fulber('Terminou tudo no primeiro dia? Respeito.', 'happy'),
+  ],
+  fulberIdle: [
+    [fulber('Picanha boa tem a capa de gordura grossa. Anota aí.')],
+    [fulber('O Calebe senta aqui na frente e fica me olhando. Eu finjo que não vejo. Ele finge que acredita.', 'happy')],
+    [fulber('Senha 47. ...Senha 47? Ninguém. Toda vez é assim.')],
+    [fulber('O Thiago me deve um pão de alho. Ele diz que já separou. Eu nunca vi esse pão.', 'surprised')],
+    [fulber('Sábado tem churrasco. Se a Vivi aparecer, eu faço a fraldinha.', 'happy')],
+  ],
+  emiIntro: [
+    emi('Oi! Cuidado, não encosta no balcão, acabei de limpar.', 'surprised'),
+    emi('Sou a Emi, do açougue. O Fulber corta, eu organizo, embalo e anoto tudo.', 'happy'),
+    vivi('Anota tudo?', 'surprised'),
+    emi('Tenho um caderninho pra tudo. Senhas chamadas, cortes do dia, clientes que agradeceram.', 'happy'),
+    vivi('Vivi, primeiro dia. Prometo agradecer sempre.', 'happy'),
+    emi('Promessa anotada. Página nova só pra você.', 'love'),
+  ],
+  emiHint: [
+    emi('A lista da Anna fala de três prateleiras vazias nos corredores. Vazio me dá aflição. Vai lá, por favor.'),
+  ],
+  emiCongrats: [
+    emi('Corredores cheios no primeiro dia? Isso vai pro caderninho das coisas boas.', 'love'),
+  ],
+  emiIdle: [
+    [emi('As bandejas ficam do clarinho pro escurinho: frango, porco, boi. Alguém misturou ontem. Eu senti.', 'surprised')],
+    [emi('O Fulber fala pouco, mas cada "uhum" dele tem um significado. Eu anoto todos.', 'happy')],
+    [emi('Hoje um cliente pediu "aquele corte que o pai dele comprava". O Fulber sabia qual era. Eu anotei pra próxima.')],
+    [emi('O Calebe fica sentadinho na frente do balcão com a cara mais educada do mundo. É estratégia. Funciona.', 'happy')],
+    [emi('No intervalo eu fico no sofá da copa lendo. O Gio sempre senta do lado e narra o que eu tô lendo. Em voz alta.', 'surprised')],
+  ],
   babiIntro: [
     babi('Oi, oi! Caixa 2 tá fechado, mas eu já tô aqui aquecendo os dedos.', 'happy'),
     vivi('Oi! Sou a Vivi, novata.', 'happy'),
@@ -412,6 +494,10 @@ export const DIALOGUES = {
   kiwiNoMoney: [vivi('Sem dinheiro nem pro kiwi. A fase tá difícil.', 'surprised')],
 
   giveItem: (name: string): DialogueLine[] => [narr(`Vivi entregou: ${name}.`)],
+  favoriteRepeat: (who: string, item: string): DialogueLine[] => [
+    narr(`${who} já ganhou o presente favorito hoje. Guarde ${item.toLowerCase()} para amanhã.`),
+  ],
+  drinkCoffee: [narr('Vivi tomou o café para viagem. Quentinho.')],
 
   cigarBuy: [narr('Vivi comprou um maço de cigarro no caixa 1.'), vivi('Não é pra mim. É estratégia de amizade.', 'happy')],
   cigarHas: [vivi('Já tô com um maço. Um presente por vez.')],

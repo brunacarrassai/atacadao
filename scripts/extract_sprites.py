@@ -44,9 +44,11 @@ CHARACTERS = {
         "file": "vivi_ref.png",
         # spritesheet de caminhada completo (4x4 sobre fundo verde), com passos reais
         "walk_sheet": "vivi_walk_sheet_ref.png",
-        # ordem dos quadros por linha (baixo, esquerda, direita, cima), escolhida
-        # para alternar passo/passagem e evitar saltos grandes entre poses
-        "walk_cycle": [[0, 1, 2, 3], [0, 1, 3, 2], [1, 2, 3, 0], [0, 1, 2, 3]],
+        # folha 4x4 com fundo transparente: linhas baixo, direita, esquerda, cima;
+        # colunas parado, passo, parado, passo
+        "walk_rows": [0, 2, 1, 3],
+        # cabeça fixa por direção (quadro de onde copiar: baixo, esquerda, direita, cima)
+        "stable_head": [2, 0, 0, 0],
         # (x0, y0, x1, y1) de cada pose na tira inferior: frente, lado A, lado B, costas
         "walk": [(520, 880, 668, 1200), (690, 880, 840, 1200), (858, 880, 1010, 1200), (1032, 880, 1162, 1200)],
         "portraits": PORTRAIT_CELLS,
@@ -130,6 +132,38 @@ CHARACTERS = {
         "portraits": [(584, 108, 882, 402), (910, 108, 1210, 402), (584, 434, 882, 738), (910, 434, 1210, 738)],
         "portrait_scale": 7.1,
         "full": (60, 30, 500, 1230),
+    },
+    "emi": {
+        "file": "emi_ref.png",
+        "walk": [(515, 820, 676, 1170), (691, 820, 878, 1170), (883, 820, 1057, 1170), (1068, 820, 1219, 1170)],
+        "walk_scale": 7.0,
+        "portraits": [(570, 104, 866, 372), (902, 104, 1196, 372), (570, 410, 866, 678), (902, 410, 1196, 678)],
+        "portrait_scale": 6.4,
+        "full": (70, 30, 490, 1245),
+    },
+    "fulber": {
+        "file": "fulber_ref.png",
+        "walk": [(545, 862, 694, 1180), (710, 862, 870, 1180), (884, 862, 1044, 1180), (1062, 862, 1206, 1180)],
+        "walk_scale": 6.5,
+        "portraits": [(582, 115, 878, 405), (906, 115, 1206, 405), (582, 430, 878, 716), (906, 430, 1206, 716)],
+        "portrait_scale": 7.1,
+        "full": (60, 40, 490, 1245),
+    },
+    "lui": {
+        "file": "lui_ref.png",
+        "walk": [(521, 862, 683, 1180), (695, 862, 865, 1180), (869, 862, 1039, 1180), (1049, 862, 1208, 1180)],
+        "walk_scale": 6.5,
+        "portraits": [(582, 120, 882, 410), (914, 120, 1212, 410), (582, 442, 882, 740), (914, 442, 1212, 740)],
+        "portrait_scale": 7.1,
+        "full": (25, 40, 505, 1245),
+    },
+    "thiago": {
+        "file": "thiago_ref.png",
+        "walk": [(524, 826, 673, 1170), (689, 826, 860, 1170), (876, 826, 1045, 1170), (1065, 826, 1222, 1170)],
+        "walk_scale": 7.0,
+        "portraits": [(580, 74, 878, 378), (906, 74, 1200, 378), (580, 404, 878, 718), (906, 404, 1200, 718)],
+        "portrait_scale": 7.2,
+        "full": (35, 15, 480, 1240),
     },
     "calebe": {
         # cachorro: tira inferior = 4 poses de lado + 1 de costas
@@ -320,18 +354,28 @@ def place(sprite: Image.Image, bob: int = 0) -> Image.Image:
     return frame
 
 
-def walk_from_sheet(file: str, target_h: int = 43, cycle: list[list[int]] | None = None) -> Image.Image:
+def walk_from_sheet(
+    file: str,
+    target_h: int = 43,
+    cycle: list[list[int]] | None = None,
+    row_order: list[int] | None = None,
+) -> Image.Image:
     """Monta o spritesheet a partir de uma folha 4x4 (linhas: baixo, esquerda,
     direita, cima) desenhada sobre fundo de cor sólida.
 
     `cycle` reordena os quadros de cada linha (o primeiro vira a pose parada).
     Cada quadro é ancorado pela cabeça e pelos pés, para não tremer.
     """
-    src = np.array(Image.open(os.path.join(REF, file)).convert("RGB")).astype(int)
-    bg = src[5, 5]
-    # fundo = perto da cor do fundo E com verde dominante (a saia jeans é escura, mas azulada)
-    green_dominant = src[..., 1] - np.maximum(src[..., 0], src[..., 2]) > 12
-    opaque = ~((np.abs(src - bg).sum(-1) < 90) & green_dominant)
+    img = Image.open(os.path.join(REF, file))
+    src = np.array(img.convert("RGB")).astype(int)
+    if img.mode == "RGBA" and np.array(img)[5, 5, 3] == 0:
+        # folha com fundo transparente
+        opaque = np.array(img)[..., 3] > 127
+    else:
+        bg = src[5, 5]
+        # fundo = perto da cor do fundo E com verde dominante (a saia jeans é escura, mas azulada)
+        green_dominant = src[..., 1] - np.maximum(src[..., 0], src[..., 2]) > 12
+        opaque = ~((np.abs(src - bg).sum(-1) < 90) & green_dominant)
 
     def runs(mask: np.ndarray) -> list[tuple[int, int]]:
         out, start = [], None
@@ -348,7 +392,9 @@ def walk_from_sheet(file: str, target_h: int = 43, cycle: list[list[int]] | None
     cols = runs(opaque.any(0))
     rows = runs(opaque.any(1))
     assert len(cols) == 4 and len(rows) == 4, (cols, rows)
-    scale = (rows[0][1] - rows[0][0]) / target_h
+    scale = max(r[1] - r[0] for r in rows) / target_h
+    # ordem das linhas na folha de origem -> baixo, esquerda, direita, cima
+    rows = [rows[i] for i in (row_order or [0, 1, 2, 3])]
 
     sheet = Image.new("RGBA", (FRAME_W * 4, FRAME_H * 4), (0, 0, 0, 0))
     for r, (y0, y1) in enumerate(rows):
@@ -360,6 +406,19 @@ def walk_from_sheet(file: str, target_h: int = 43, cycle: list[list[int]] | None
         for c, idx in enumerate(order):
             sheet.alpha_composite(anchor_frame(sprites[idx]), (c * FRAME_W, r * FRAME_H))
     return sheet
+
+
+def stable_heads(sheet: Image.Image, ref_cols: list[int], head_rows: int = 22) -> Image.Image:
+    """Usa a mesma cabeça em todos os quadros de cada linha (copiada do quadro
+    de referência). Assim só corpo e pernas se mexem e o rosto não "treme"
+    de um quadro para o outro."""
+    out = sheet.copy()
+    for r, ref in enumerate(ref_cols):
+        y = r * FRAME_H
+        head = sheet.crop((ref * FRAME_W, y, ref * FRAME_W + FRAME_W, y + head_rows))
+        for c in range(4):
+            out.paste(head, (c * FRAME_W, y))
+    return out
 
 
 def _alpha(img: Image.Image) -> np.ndarray:
@@ -453,7 +512,9 @@ def process(name: str, cfg: dict) -> None:
         for c, f in enumerate(frames):
             sheet.alpha_composite(f, (c * FRAME_W, r * FRAME_H))
     if cfg.get("walk_sheet"):
-        sheet = walk_from_sheet(cfg["walk_sheet"], cycle=cfg.get("walk_cycle"))
+        sheet = walk_from_sheet(cfg["walk_sheet"], cycle=cfg.get("walk_cycle"), row_order=cfg.get("walk_rows"))
+        if cfg.get("stable_head"):
+            sheet = stable_heads(sheet, cfg["stable_head"])
     sheet.save(os.path.join(OUT, f"{name}_walk.png"))
 
     save_portraits_and_full(name, cfg, src, bg)
@@ -462,5 +523,8 @@ def process(name: str, cfg: dict) -> None:
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
+    import sys
+    only = set(sys.argv[1:])
     for n, c in CHARACTERS.items():
-        process(n, c)
+        if not only or n in only:
+            process(n, c)

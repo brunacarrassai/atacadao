@@ -1,4 +1,5 @@
 import { EventBus, GameEvents } from '../events';
+import { sfx } from '../audio/AudioEngine';
 
 export const MAX_ENERGY = 100;
 export const LOW_ENERGY = 20;
@@ -21,13 +22,16 @@ export class StatsSystem {
 
   addMoney(cents: number): void {
     this.moneyCents += cents;
+    EventBus.emit(GameEvents.MoneyChanged, cents);
     this.emit();
   }
 
   trySpend(cents: number): boolean {
     if (this.moneyCents < cents) return false;
     this.moneyCents -= cents;
+    EventBus.emit(GameEvents.MoneyChanged, -cents);
     this.emit();
+    sfx('beep');
     return true;
   }
 

@@ -45,6 +45,15 @@ export class TimeSystem {
     }
   }
 
+  /** Pula minutos do relógio (ações que levam tempo, como secar o chão). */
+  advance(minutes: number): void {
+    for (let i = 0; i < minutes && this.minutes < TimeSystem.SHIFT_END; i++) {
+      this.minutes++;
+      EventBus.emit(GameEvents.TimeChanged, this.minutes);
+      if (this.minutes === TimeSystem.SHIFT_END) EventBus.emit(GameEvents.WorkdayOver);
+    }
+  }
+
   /** "08:15" */
   get clock(): string {
     const h = Math.floor(this.minutes / 60) % 24;
