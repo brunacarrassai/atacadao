@@ -1,3 +1,4 @@
+import { adaptLine } from '../protagonist';
 import type { DialogueLine } from '../data/dialogues';
 import { EventBus, GameEvents, type DialogOpenPayload } from '../events';
 
@@ -19,7 +20,7 @@ export class DialogueSystem {
     const run = () =>
       new Promise<void>((resolve) => {
         this.open = true;
-        const payload: DialogOpenPayload = { lines: [...lines] };
+        const payload: DialogOpenPayload = { lines: lines.map(adaptLine) };
         EventBus.once(GameEvents.DialogClosed, () => {
           this.open = false;
           this.lockedUntil = performance.now() + 180;

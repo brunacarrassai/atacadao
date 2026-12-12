@@ -8,6 +8,9 @@ import type { InteractionSystem } from '../systems/InteractionSystem';
 import { socialTalk, talkerTop, talkLabel, type Talker } from './SocialTalk';
 import { sfx } from '../audio/AudioEngine';
 import { BRUNA_CRUSH_IDLE, COUPLE_IDLE } from '../data/romance';
+import { fitsProtagonist } from '../protagonist';
+import { DATING, VIVI_NPC } from '../data/dating';
+import { brunaDatingLines } from './Dating';
 
 const QUEST = 'primeiro_dia' as const;
 
@@ -32,6 +35,7 @@ export function registerTalkingNpc(d: NpcTalkDeps): void {
     label: () => talkLabel(d.ctx, d.npc.characterId, `${verb} ${name}`),
     anchor: () => ({ x: d.npc.x, y: talkerTop(d.npc) - 1 }),
     onInteract: () => void talk(d),
+    enabled: () => !d.npc.away,
     priority: d.priority,
   });
 }
@@ -52,7 +56,10 @@ function withCatchphrase(id: CharacterId, lines: DialogueLine[]): DialogueLine[]
 }
 
 /** Próxima fala de uma lista que se repete em ciclo. */
-function cycle(ctx: GameContext, flag: string, list: DialogueLine[][]): DialogueLine[] {
+function cycle(ctx: GameContext, flag: string, all: DialogueLine[][]): DialogueLine[] {
+  // tira falas que não combinam com o protagonista (ex.: falam do Dorval quando é ele quem joga)
+  const fit = all.filter(fitsProtagonist);
+  const list = fit.length ? fit : all;
   const i = Number(ctx.world.flags[flag] ?? 0);
   ctx.world.flags[flag] = (i + 1) % list.length;
   return list[i % list.length];
@@ -61,6 +68,11 @@ function cycle(ctx: GameContext, flag: string, list: DialogueLine[][]): Dialogue
 /** Dorval, responsável pelo estoque. */
 export function dorvalLines(ctx: GameContext): DialogueLine[] {
   const flags = ctx.world.flags;
+  // a Vivi começou a namorar a Bruna: o Dorval reage uma vez
+  if (flags.brunaDating && flags.dorvalMet && !flags.dorvalHeartbreak) {
+    flags.dorvalHeartbreak = true;
+    return DATING.dorvalHeartbreak;
+  }
   if (!flags.dorvalMet) {
     flags.dorvalMet = true;
     const extra = ctx.quests.isDone(QUEST, 'receber_lista') ? DIALOGUES.dorvalHintBoxes : DIALOGUES.dorvalBeforeList;
@@ -114,6 +126,8 @@ export function brunaLines(ctx: GameContext): DialogueLine[] {
     flags.brunaCongrats = true;
     return DIALOGUES.brunaCongrats;
   }
+  const dating = brunaDatingLines(ctx);
+  if (dating) return dating;
   if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
     return DIALOGUES.brunaHint;
   }
@@ -316,7 +330,49 @@ export function thiagoLines(ctx: GameContext): DialogueLine[] {
   return cycle(ctx, 'thiagoIdle', DIALOGUES.thiagoIdle);
 }
 
-/** Emi, repositora de utilidades. */
+/** Alano, cuida dos carrinhos na entrada. */
+export function alanoLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.alanoMet) {
+    flags.alanoMet = true;
+    return DIALOGUES.alanoIntro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.alanoCongrats) {
+    flags.alanoCongrats = true;
+    return DIALOGUES.alanoCongrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return DIALOGUES.alanoHint;
+  }
+  return cycle(ctx, 'alanoIdle', DIALOGUES.alanoIdle);
+}
+
+function simpleLines(key: 'evelyn' | 'luiz') {
+  return (ctx: GameContext): DialogueLine[] => {
+    const flags = ctx.world.flags;
+    const q = ctx.quests;
+    if (!flags[`${key}Met`]) {
+      flags[`${key}Met`] = true;
+      return DIALOGUES[`${key}Intro`];
+    }
+    if (q.status(QUEST) === 'completed' && !flags[`${key}Congrats`]) {
+      flags[`${key}Congrats`] = true;
+      return DIALOGUES[`${key}Congrats`];
+    }
+    if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+      return DIALOGUES[`${key}Hint`];
+    }
+    return cycle(ctx, `${key}Idle`, DIALOGUES[`${key}Idle`]);
+  };
+}
+
+/** Evelyn, fiscal de caixa. */
+export const evelynLines = simpleLines('evelyn');
+/** Luiz, operador de paleteira no estoque. */
+export const luizLines = simpleLines('luiz');
+
+/** Emi, açougueira. */
 export function emiLines(ctx: GameContext): DialogueLine[] {
   const flags = ctx.world.flags;
   const q = ctx.quests;
@@ -332,4 +388,22 @@ export function emiLines(ctx: GameContext): DialogueLine[] {
     return DIALOGUES.emiHint;
   }
   return cycle(ctx, 'emiIdle', DIALOGUES.emiIdle);
+}
+
+/** Vivi como colega (quando o protagonista é o Dorval): repositora dos corredores. */
+export function viviNpcLines(ctx: GameContext): DialogueLine[] {
+  const flags = ctx.world.flags;
+  const q = ctx.quests;
+  if (!flags.viviNpcMet) {
+    flags.viviNpcMet = true;
+    return VIVI_NPC.intro;
+  }
+  if (q.status(QUEST) === 'completed' && !flags.viviNpcCongrats) {
+    flags.viviNpcCongrats = true;
+    return VIVI_NPC.congrats;
+  }
+  if (q.status(QUEST) === 'active' && q.isDone(QUEST, 'receber_lista') && !q.isDone(QUEST, 'abastecer')) {
+    return VIVI_NPC.hint;
+  }
+  return cycle(ctx, 'viviNpcIdle', VIVI_NPC.idle);
 }

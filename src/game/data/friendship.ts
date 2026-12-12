@@ -1,10 +1,14 @@
 import type { CharacterId } from './characters';
 import type { DialogueLine } from './dialogues';
 import type { ItemId } from './items';
+import { onProtagonistChange } from '../protagonist';
+import { BRUNA_EVENTS_FOR_DORVAL, VIVI_FRIEND } from './dating';
 
-/** Colegas com quem a Vivi pode fazer amizade. */
-export type FriendId = Exclude<CharacterId, 'vivi'>;
-export const FRIENDS: FriendId[] = ['anna', 'dorval', 'ana', 'bruna', 'keila', 'gio', 'matheus', 'tito', 'calebe', 'alana', 'ruiva', 'babi', 'fulber', 'lui', 'thiago', 'emi'];
+/** Personagens com quem dá pra fazer amizade (todos; o protagonista sai da lista). */
+export type FriendId = CharacterId;
+export const ALL_FRIENDS: FriendId[] = ['anna', 'vivi', 'dorval', 'ana', 'bruna', 'keila', 'gio', 'matheus', 'tito', 'calebe', 'alana', 'ruiva', 'babi', 'fulber', 'lui', 'thiago', 'emi', 'alano', 'evelyn', 'luiz', 'fantasias'];
+/** Colegas do protagonista atual (muda com a seleção de personagem). */
+export const FRIENDS: FriendId[] = ALL_FRIENDS.filter((id) => id !== 'vivi');
 
 export const POINTS_PER_HEART = 20;
 export const MAX_HEARTS = 5;
@@ -552,6 +556,137 @@ export const FRIEND_DEFS: Record<FriendId, FriendDef> = {
       },
     ],
   },
+  evelyn: {
+    role: 'Fiscal de caixa',
+    gift: [L('evelyn', 'Café! Você acabou de salvar umas quarenta chamadas de "chama a fiscal". Valeu!', 'happy')],
+    giftRepeat: [L('evelyn', 'Já tomei o seu hoje! Mais um e eu começo a conferir troco antes do cliente pagar.', 'happy')],
+    events: [
+      {
+        id: 'evelyn_moeda',
+        hearts: 2,
+        title: 'A moedinha da sorte',
+        lines: [
+          L('evelyn', 'Vivi, abre a mão.'),
+          L('vivi', 'Uma moeda de um centavo?', 'surprised'),
+          L('evelyn', 'Achei duas no chão do caixa no mesmo dia. Uma ficou comigo, a outra é sua.', 'happy'),
+          L('evelyn', 'Não vale nada no troco. Mas desde que eu achei, nunca mais fechei caixa com diferença.'),
+          L('evelyn', 'Guarda no bolso do uniforme. Dia ruim passa mais rápido.', 'love'),
+        ],
+      },
+      {
+        id: 'evelyn_fechamento',
+        hearts: 4,
+        title: 'Fechamento de caixa',
+        lines: [
+          L('narrador', 'No fim do dia, a Evelyn conta as gavetas em silêncio. A Vivi fica por perto.'),
+          L('evelyn', 'Todo mundo acha que essa é a parte chata.'),
+          L('evelyn', 'Pra mim é a melhor. Loja quieta, tudo batendo, ninguém gritando meu nome.', 'happy'),
+          L('vivi', 'Quer ajuda pra contar?', 'happy'),
+          L('evelyn', 'Quero companhia. Contar eu conto sozinha. Mas companhia é bom.', 'love'),
+        ],
+      },
+    ],
+  },
+  fantasias: {
+    role: 'Aparece às 17h · fantasia nova todo dia',
+    gift: [
+      L('fantasias', 'Café?! Pra mim? Ninguém nunca me dá nada.', 'surprised'),
+      L('fantasias', 'Vou guardar o copinho pra sempre. Pra SEMPRE. Hehehe.', 'love'),
+    ],
+    giftRepeat: [L('fantasias', 'Já tomei o seu hoje! Mais um e eu fico três dias sem piscar. De novo.', 'happy')],
+    events: [
+      {
+        id: 'fantasias_armario',
+        hearts: 2,
+        title: 'O armário 13',
+        lines: [
+          L('fantasias', 'Psiu. Vem cá. Quero te mostrar meu armário. O número 13.'),
+          L('vivi', 'Não existe armário 13 na sala de descanso.', 'surprised'),
+          L('fantasias', 'Exato. Hehehe.', 'happy'),
+          L('fantasias', 'Brincadeira. Eu guardo as fantasias numa caixa atrás do estoque. Tem uma pra cada dia do ano.'),
+          L('fantasias', 'Tem uma com o seu nome. Ainda não tá pronta. Falta medir você. Enquanto você dorme.', 'love'),
+          L('vivi', '...Isso foi fofo ou assustador?', 'surprised'),
+          L('fantasias', 'Sim.', 'happy'),
+        ],
+      },
+      {
+        id: 'fantasias_cinco',
+        hearts: 4,
+        title: 'Depois das cinco',
+        lines: [
+          L('narrador', 'O Matheus Fantasias para do lado da Vivi e fica quieto. Muito quieto. Quieto demais.'),
+          L('fantasias', 'Sabe por que eu só apareço depois das cinco?'),
+          L('fantasias', 'De dia todo mundo tá correndo. Ninguém olha pra ninguém.'),
+          L('fantasias', 'Depois das cinco, quando eu passo, todo mundo olha. Grita, sai correndo, derruba a cesta. Mas olha.', 'happy'),
+          L('vivi', 'Eu olho. E já não grito mais.', 'love'),
+          L('fantasias', 'Eu sei. Eu anotei. Tenho um caderno só de você. Hehehe.', 'love'),
+          L('fantasias', 'Brincadeira. São dois cadernos.', 'happy'),
+        ],
+      },
+    ],
+  },
+  luiz: {
+    role: 'Operador de paleteira',
+    gift: [L('luiz', 'Café? Valeu. Essa é minha cara de agradecido, juro.', 'happy')],
+    giftRepeat: [L('luiz', 'Já tomei o seu hoje! Mais um e eu faço a curva do corredor 3 sem frear.', 'happy')],
+    events: [
+      {
+        id: 'luiz_volante',
+        hearts: 2,
+        title: 'Aula de paleteira',
+        lines: [
+          L('luiz', 'Vivi, segura aqui. Devagar.'),
+          L('vivi', 'Eu? Pilotar a paleteira?', 'surprised'),
+          L('luiz', 'Vazia, só pra sentir. Puxa, vira pela traseira, nunca pela frente.'),
+          L('vivi', 'Ela foi pro lado errado!', 'surprised'),
+          L('luiz', 'Foi perfeito. Primeira vez que eu vi alguém errar igualzinho eu errei.', 'love'),
+        ],
+      },
+      {
+        id: 'luiz_cara_seria',
+        hearts: 4,
+        title: 'A cara séria',
+        lines: [
+          L('luiz', 'Sabe por que eu tenho essa cara séria?'),
+          L('luiz', 'No primeiro emprego eu ri numa reunião e o chefe achou que eu tava debochando. Desde então eu seguro.'),
+          L('vivi', 'Aqui ninguém liga. Pode rir.', 'happy'),
+          L('luiz', 'É. Aqui eu tenho rido mais.', 'happy'),
+          L('luiz', 'Principalmente perto de você.', 'love'),
+        ],
+      },
+    ],
+  },
+  alano: {
+    role: 'Carrinheiro da entrada',
+    gift: [L('alano', 'Café? Valeu. Vou tomar encostado no carrinho 7. A gente se entende.', 'happy')],
+    giftRepeat: [L('alano', 'Já tomei o seu hoje! Mais um e eu começo a empurrar fila de vinte carrinhos de uma vez.', 'happy')],
+    events: [
+      {
+        id: 'alano_carrinho',
+        hearts: 2,
+        title: 'O carrinho 7',
+        lines: [
+          L('alano', 'Vivi, vem cá. Quero te apresentar alguém.'),
+          L('vivi', 'É... um carrinho?', 'surprised'),
+          L('alano', 'O carrinho 7. Puxa pra esquerda, a roda chia e todo cliente devolve ele em dois minutos.'),
+          L('alano', 'Eu já podia ter mandado pro conserto. Mas ele tá aqui desde antes de mim.', 'happy'),
+          L('alano', 'Agora você sabe o segredo. Se ver ele largado por aí, traz pra mim.', 'love'),
+        ],
+      },
+      {
+        id: 'alano_estacionamento',
+        hearts: 4,
+        title: 'Fim de tarde no estacionamento',
+        lines: [
+          L('narrador', 'No fim do expediente, o Alano chama a Vivi até a porta da entrada.'),
+          L('alano', 'Essa é a melhor hora. O sol bate de lado e os carrinhos fazem uma sombra comprida.'),
+          L('alano', 'Ninguém repara. Todo mundo tá correndo pra ir embora.'),
+          L('vivi', 'É bonito mesmo.', 'love'),
+          L('alano', 'Agora tem mais uma pessoa que repara. Já é alguma coisa.', 'love'),
+        ],
+      },
+    ],
+  },
   thiago: {
     role: 'Padeiro',
     gift: [L('thiago', 'Café! Combina com pão na chapa. Vou tirar um pra você agora.', 'happy')],
@@ -679,4 +814,14 @@ export const FRIEND_DEFS: Record<FriendId, FriendDef> = {
       },
     ],
   },
+  vivi: VIVI_FRIEND,
 };
+
+/** Histórias originais da Bruna (com a Vivi protagonista). */
+const BRUNA_BASE_EVENTS = FRIEND_DEFS.bruna.events;
+
+// quando o protagonista muda: ele sai da lista de colegas e a Bruna ganha as histórias certas
+onProtagonistChange((p) => {
+  FRIENDS.splice(0, FRIENDS.length, ...ALL_FRIENDS.filter((id) => id !== p));
+  FRIEND_DEFS.bruna.events = p === 'dorval' ? BRUNA_EVENTS_FOR_DORVAL : BRUNA_BASE_EVENTS;
+});

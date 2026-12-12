@@ -1,4 +1,4 @@
-export type CharacterId = 'vivi' | 'anna' | 'dorval' | 'ana' | 'bruna' | 'keila' | 'gio' | 'matheus' | 'tito' | 'calebe' | 'alana' | 'ruiva' | 'babi' | 'fulber' | 'lui' | 'thiago' | 'emi';
+export type CharacterId = 'vivi' | 'anna' | 'dorval' | 'ana' | 'bruna' | 'keila' | 'gio' | 'matheus' | 'tito' | 'calebe' | 'alana' | 'ruiva' | 'babi' | 'fulber' | 'lui' | 'thiago' | 'emi' | 'alano' | 'evelyn' | 'luiz' | 'fantasias';
 export type Direction = 'down' | 'left' | 'right' | 'up';
 export type Expression = 'neutral' | 'happy' | 'surprised' | 'love';
 
@@ -182,6 +182,43 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     fullArt: { key: 'thiago_full', url: 'assets/sprites/thiago_full.png' },
     nameColor: '#5a3424',
     bio: 'Padeiro. Chega antes de todo mundo para pôr o pão no forno e é o primeiro a sentir o cheiro de pão saindo.',
+  },
+  alano: {
+    id: 'alano',
+    name: 'Alano',
+    walkSheet: { key: 'alano', url: 'assets/sprites/alano_walk.png', frameWidth: 24, frameHeight: 48 },
+    portraits: { key: 'alano_portraits', url: 'assets/sprites/alano_portraits.png', frameWidth: 39, frameHeight: 42 },
+    fullArt: { key: 'alano_full', url: 'assets/sprites/alano_full.png' },
+    nameColor: '#3a2620',
+    bio: 'Cuida dos carrinhos na entrada. Tranquilo, de mão no bolso, sempre de preto. Sabe onde cada carrinho foi parar.',
+  },
+  evelyn: {
+    id: 'evelyn',
+    name: 'Evelyn',
+    walkSheet: { key: 'evelyn', url: 'assets/sprites/evelyn_walk.png', frameWidth: 24, frameHeight: 48 },
+    portraits: { key: 'evelyn_portraits', url: 'assets/sprites/evelyn_portraits.png', frameWidth: 39, frameHeight: 42 },
+    fullArt: { key: 'evelyn_full', url: 'assets/sprites/evelyn_full.png' },
+    nameColor: '#5a3424',
+    bio: 'Fiscal de caixa. Resolve troco, cancelamento e cupom travado. Quando alguém grita "chama a fiscal!", é ela que aparece.',
+  },
+  fantasias: {
+    id: 'fantasias',
+    name: 'Matheus Fantasias',
+    // as chaves trocam todo dia conforme a fantasia (src/game/data/costumes.ts)
+    walkSheet: { key: 'fantasias_palhaco', url: 'assets/sprites/fantasias_palhaco_walk.png', frameWidth: 24, frameHeight: 48 },
+    portraits: { key: 'fantasias_palhaco_portraits', url: 'assets/sprites/fantasias_palhaco_portraits.png', frameWidth: 39, frameHeight: 42 },
+    fullArt: { key: 'fantasias_palhaco_full', url: 'assets/sprites/fantasias_palhaco_full.png' },
+    nameColor: '#9a1e2e',
+    bio: 'Ninguém sabe se ele trabalha aqui. Aparece todo dia às 17h, cada dia com uma fantasia, e segue quem estiver na loja.',
+  },
+  luiz: {
+    id: 'luiz',
+    name: 'Luiz',
+    walkSheet: { key: 'luiz', url: 'assets/sprites/luiz_walk.png', frameWidth: 24, frameHeight: 48 },
+    portraits: { key: 'luiz_portraits', url: 'assets/sprites/luiz_portraits.png', frameWidth: 39, frameHeight: 42 },
+    fullArt: { key: 'luiz_full', url: 'assets/sprites/luiz_full.png' },
+    nameColor: '#6a3a1e',
+    bio: 'Operador de paleteira no estoque. Cara séria, coração mole. Leva palete pra loja inteira e nunca bateu em nada. Quase nunca.',
   },
 };
 

@@ -4,10 +4,15 @@ import type { DialogueLine } from '../data/dialogues';
 import { DIALOGUES } from '../data/dialogues';
 import { SPAWNS } from '../data/map';
 import { ITEMS } from '../data/items';
-import { DAILY_LINES } from '../data/dailyTasks';
 import { DailyTaskController } from '../quests/DailyTaskController';
 import { Customers } from '../world/Customers';
 import { DayLight } from '../world/DayLight';
+import { TitoNap } from '../world/TitoNap';
+import { HighEffect } from '../world/HighEffect';
+import { MatheusFantasias, StalkerNpc } from '../world/MatheusFantasias';
+import { protagonist, type ProtagonistId } from '../protagonist';
+import { applyRoles, maybeHintBouquet } from '../world/Dating';
+import { VIVI_NPC_SPOT } from '../data/map';
 import { DayReport } from '../systems/DayReport';
 import { BUY_IN_CENTS } from '../poker/PokerScene';
 import { formatMoney } from '../systems/StatsSystem';
@@ -32,7 +37,7 @@ import { WorldFx } from '../world/WorldFx';
 import { talkerTop } from '../world/SocialTalk';
 import { AmbientChatter } from '../world/AmbientChatter';
 import { GiftEffects } from '../world/GiftEffects';
-import { anaLines, brunaLines, dorvalLines, gioLines, keilaLines, matheusLines, registerTalkingNpc, titoLines, calebeLines, alanaLines, ruivaLines, babiLines, fulberLines, luiLines, thiagoLines, emiLines } from '../world/NpcTalk';
+import { anaLines, brunaLines, dorvalLines, gioLines, keilaLines, matheusLines, registerTalkingNpc, titoLines, calebeLines, alanaLines, ruivaLines, babiLines, fulberLines, luiLines, thiagoLines, emiLines, alanoLines, evelynLines, luizLines, viviNpcLines } from '../world/NpcTalk';
 import { sfx } from '../audio/AudioEngine';
 
 interface Keys {
@@ -61,7 +66,8 @@ export class GameScene extends Phaser.Scene {
   private world!: World;
   private player!: Player;
   private anna!: NPC;
-  private dorval!: NPC;
+  /** Quem não foi escolhido vira NPC: Dorval no estoque ou Vivi nos corredores. */
+  private swapNpc!: NPC;
   private ana!: NPC;
   private npcs = new Map<string, NPC | Wanderer>();
   private fx!: WorldFx;
@@ -79,13 +85,20 @@ export class GameScene extends Phaser.Scene {
   private fulber!: NPC;
   private daily!: DailyTaskController;
   private stepTimer = 0;
+  private chosen?: ProtagonistId;
   private customers!: Customers;
   private light!: DayLight;
+  private titoNap!: TitoNap;
+  private high!: HighEffect;
+  private fantasias!: MatheusFantasias;
   private report!: DayReport;
-  private romance!: RomanceScenes;
+  private romance!: RomanceScenes | null;
   private lui!: NPC;
   private thiago!: NPC;
   private emi!: NPC;
+  private alano!: NPC;
+  private evelyn!: NPC;
+  private luiz!: NPC;
   private interactions!: InteractionSystem;
   private quest!: FirstDayController;
   private keys!: Keys;
@@ -98,13 +111,14 @@ export class GameScene extends Phaser.Scene {
     super(SCENES.game);
   }
 
-  init(data: { load?: boolean }): void {
+  init(data: { load?: boolean; protagonist?: ProtagonistId }): void {
     this.loadSave = data.load === true;
+    this.chosen = data.protagonist;
   }
 
   create(): void {
     const save = this.loadSave ? SaveSystem.load() : null;
-    this.ctx = new GameContext(save);
+    this.ctx = new GameContext(save, this.chosen);
     this.registry.set(CONTEXT_KEY, this.ctx);
 
     // mundo
@@ -113,16 +127,18 @@ export class GameScene extends Phaser.Scene {
 
     // personagens
     const start = save?.player ?? { x: SPAWNS.vivi.tx * TILE + TILE / 2, y: (SPAWNS.vivi.ty + 1) * TILE - 2, facing: 'up' as const };
-    this.player = new Player(this, start.x, start.y);
+    this.player = new Player(this, start.x, start.y, protagonist());
     this.player.face(start.facing);
     this.anna = new NPC(this, SPAWNS.anna.tx * TILE + TILE / 2, (SPAWNS.anna.ty + 1) * TILE - 2, 'anna');
 
     this.physics.add.collider(this.player, this.world.layer);
     this.physics.add.collider(this.player, this.world.solids);
-    this.dorval = new NPC(this, SPAWNS.dorval.tx * TILE + TILE / 2, (SPAWNS.dorval.ty + 1) * TILE - 2, 'dorval');
+    const swapId = protagonist() === 'vivi' ? 'dorval' : 'vivi';
+    const swapSpot = swapId === 'dorval' ? SPAWNS.dorval : VIVI_NPC_SPOT;
+    this.swapNpc = new NPC(this, swapSpot.tx * TILE + TILE / 2, (swapSpot.ty + 1) * TILE - 2, swapId);
     this.physics.add.collider(this.player, this.anna.collider);
     this.ana = new NPC(this, SPAWNS.ana.tx * TILE + TILE / 2, (SPAWNS.ana.ty + 1) * TILE - 2, 'ana');
-    this.physics.add.collider(this.player, this.dorval.collider);
+    this.physics.add.collider(this.player, this.swapNpc.collider);
     this.bruna = new NPC(this, SPAWNS.bruna.tx * TILE + TILE / 2, (SPAWNS.bruna.ty + 1) * TILE - 2, 'bruna');
     this.physics.add.collider(this.player, this.ana.collider);
     this.physics.add.collider(this.player, this.bruna.collider);
@@ -150,6 +166,15 @@ export class GameScene extends Phaser.Scene {
     this.emi = new NPC(this, SPAWNS.emi.tx * TILE + TILE / 2, (SPAWNS.emi.ty + 1) * TILE - 2, 'emi');
     this.emi.face('down');
     this.physics.add.collider(this.player, this.emi.collider);
+    this.alano = new NPC(this, SPAWNS.alano.tx * TILE + TILE / 2, (SPAWNS.alano.ty + 1) * TILE - 2, 'alano');
+    this.alano.face('left');
+    this.physics.add.collider(this.player, this.alano.collider);
+    this.evelyn = new NPC(this, SPAWNS.evelyn.tx * TILE + TILE / 2, (SPAWNS.evelyn.ty + 1) * TILE - 2, 'evelyn');
+    this.evelyn.face('down');
+    this.physics.add.collider(this.player, this.evelyn.collider);
+    this.luiz = new NPC(this, SPAWNS.luiz.tx * TILE + TILE / 2, (SPAWNS.luiz.ty + 1) * TILE - 2, 'luiz');
+    this.luiz.face('down');
+    this.physics.add.collider(this.player, this.luiz.collider);
 
     // Calebe perambula pela loja (não bloqueia a Vivi, mas desvia de tudo o resto)
     this.calebe = new Wanderer(this, SPAWNS.calebe.tx * TILE + TILE / 2, (SPAWNS.calebe.ty + 1) * TILE - 2, 'calebe', {
@@ -158,7 +183,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.physics.add.collider(this.calebe, this.world.layer);
     this.physics.add.collider(this.calebe, this.world.solids);
-    for (const n of [this.anna, this.dorval, this.ana, this.bruna, this.keila, this.gio, this.matheus, this.tito, this.alana, this.ruiva, this.babi, this.fulber, this.lui, this.thiago, this.emi]) {
+    for (const n of [this.anna, this.swapNpc, this.ana, this.bruna, this.keila, this.gio, this.matheus, this.tito, this.alana, this.ruiva, this.babi, this.fulber, this.lui, this.thiago, this.emi, this.alano, this.evelyn, this.luiz]) {
       this.physics.add.collider(this.calebe, n.collider);
     }
 
@@ -176,7 +201,7 @@ export class GameScene extends Phaser.Scene {
     this.fx = fx;
     this.npcs = new Map<string, NPC | Wanderer>([
       ['anna', this.anna],
-      ['dorval', this.dorval],
+      [swapId, this.swapNpc],
       ['ana', this.ana],
       ['bruna', this.bruna],
       ['keila', this.keila],
@@ -191,6 +216,9 @@ export class GameScene extends Phaser.Scene {
       ['lui', this.lui],
       ['thiago', this.thiago],
       ['emi', this.emi],
+      ['alano', this.alano],
+      ['evelyn', this.evelyn],
+      ['luiz', this.luiz],
     ]);
     this.quest = new FirstDayController({
       scene: this,
@@ -203,7 +231,7 @@ export class GameScene extends Phaser.Scene {
       requestSave: () => (this.dirty = true),
     });
     const npcBase = { ctx: this.ctx, player: this.player, interactions: this.interactions };
-    registerTalkingNpc({ ...npcBase, npc: this.dorval, pickLines: dorvalLines });
+    registerTalkingNpc({ ...npcBase, npc: this.swapNpc, pickLines: swapId === 'dorval' ? dorvalLines : viviNpcLines });
     registerTalkingNpc({ ...npcBase, npc: this.ana, pickLines: anaLines });
     registerTalkingNpc({ ...npcBase, npc: this.bruna, pickLines: brunaLines });
     registerTalkingNpc({ ...npcBase, npc: this.keila, pickLines: keilaLines });
@@ -218,6 +246,9 @@ export class GameScene extends Phaser.Scene {
     registerTalkingNpc({ ...npcBase, npc: this.lui, pickLines: luiLines });
     registerTalkingNpc({ ...npcBase, npc: this.thiago, pickLines: thiagoLines });
     registerTalkingNpc({ ...npcBase, npc: this.emi, pickLines: emiLines, priority: 0.5 });
+    registerTalkingNpc({ ...npcBase, npc: this.alano, pickLines: alanoLines, priority: 0.5 });
+    registerTalkingNpc({ ...npcBase, npc: this.evelyn, pickLines: evelynLines, priority: 0.5 });
+    registerTalkingNpc({ ...npcBase, npc: this.luiz, pickLines: luizLines, priority: 0.5 });
     this.gifts = new GiftEffects(this, this.ctx, this.world, this.interactions, (event, fn) => {
       EventBus.on(event, fn, this);
       this.unsubscribers.push(() => EventBus.off(event, fn, this));
@@ -233,14 +264,27 @@ export class GameScene extends Phaser.Scene {
       onPoker: () => void this.openPoker(),
     });
 
-    this.romance = new RomanceScenes({
-      scene: this,
-      ctx: this.ctx,
-      player: this.player,
-      dorval: this.dorval,
-      bruna: this.bruna,
-      requestSave: () => (this.dirty = true),
-    });
+    // a história "Oferta do dia" (Dorval e Bruna) só existe quando o Dorval é NPC
+    this.romance =
+      swapId === 'dorval'
+        ? new RomanceScenes({
+            scene: this,
+            ctx: this.ctx,
+            player: this.player,
+            dorval: this.swapNpc,
+            bruna: this.bruna,
+            requestSave: () => (this.dirty = true),
+          })
+        : null;
+    applyRoles(this.ctx);
+    this.high = new HighEffect(this, this.player, this.fx);
+    this.titoNap = new TitoNap(this, this.ctx, this.tito, this.interactions, this.world);
+    // Matheus Fantasias: aparece às 17h com a fantasia do dia e segue a Vivi
+    const fantNpc = new StalkerNpc(this, 0, 0, 'fantasias');
+    this.physics.add.collider(this.player, fantNpc.collider);
+    this.fantasias = new MatheusFantasias(this, this.ctx, fantNpc, this.player, this.fx);
+    const fant = this.fantasias;
+    registerTalkingNpc({ ...npcBase, npc: fantNpc, pickLines: () => fant.lines(), priority: 1.5 });
     this.light = new DayLight(this, this.world.widthPx, this.world.heightPx);
     this.light.update(this.ctx.time.minutes);
     this.customers = new Customers({ ctx: this.ctx, scene: this, player: this.player, interactions: this.interactions });
@@ -306,7 +350,10 @@ export class GameScene extends Phaser.Scene {
       toast(p.message);
       this.dirty = true;
     });
-    on(GameEvents.MoneyChanged, (cents: number) => this.report.onMoney(cents));
+    on(GameEvents.MoneyChanged, (cents: number) => {
+      this.report.onMoney(cents);
+      if (cents >= 500) this.playerQuip(0.5);
+    });
     on(GameEvents.FriendshipChanged, (c: FriendshipChange) => this.report.onFriendship(c));
     on(GameEvents.WorkdayOver, () => toast('17:00 - Fim do expediente!'));
     on(GameEvents.QuestUpdated, () => (this.dirty = true));
@@ -342,7 +389,7 @@ export class GameScene extends Phaser.Scene {
     } else {
       ctx.time.resume('ui');
       const s = ctx.stats;
-      this.player.speedMultiplier = s.energy <= 0 ? 0.5 : s.isTired ? 0.72 : 1;
+      this.player.speedMultiplier = (s.energy <= 0 ? 0.5 : s.isTired ? 0.72 : 1) * this.high.speedFactor;
       const mv = this.readMovement();
       this.player.move(mv);
       if (mv.x || mv.y) {
@@ -365,10 +412,14 @@ export class GameScene extends Phaser.Scene {
     if (!blocked && Phaser.Input.Keyboard.JustDown(this.keys.use)) this.useSelectedItem();
 
     this.quest.update(delta);
+    this.daily.update();
     this.calebe.updateWander(delta, blocked);
     this.customers.update(delta, blocked);
     this.light.update(ctx.time.minutes);
-    this.romance.update(delta, blocked);
+    this.titoNap.update(delta, blocked);
+    this.high.update(delta);
+    this.fantasias.update(delta, blocked);
+    this.romance?.update(delta, blocked);
     this.chatter.update(delta, this.player, blocked);
     this.gifts.refresh();
 
@@ -388,7 +439,7 @@ export class GameScene extends Phaser.Scene {
       ]);
       return;
     }
-    const pool = [...POKER_FRIENDS];
+    const pool = POKER_FRIENDS.filter((f) => f.id !== protagonist());
     const opponents: CharacterId[] = [];
     while (opponents.length < 3 && pool.length) opponents.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
     this.player.halt();
@@ -419,8 +470,31 @@ export class GameScene extends Phaser.Scene {
       toast('Tomou o café para viagem', 'icon_cafe');
       return;
     }
+    if (item === 'maconha') {
+      void this.smoke();
+      return;
+    }
     const def = ITEMS[item];
     toast(def.kind === 'gift' ? `${def.name}: fale com alguém para entregar.` : `Não dá pra usar ${def.name.toLowerCase()} assim.`, def.icon);
+  }
+
+  /** Usar a maconha do achados e perdidos: tela esquisita por alguns segundos. */
+  private async smoke(): Promise<void> {
+    const ctx = this.ctx;
+    if (this.high.isActive) {
+      toast('Calma... ainda tá batendo.');
+      return;
+    }
+    ctx.inventory.remove('maconha');
+    const lines: DialogueLine[] = [
+      { speaker: 'narrador', text: 'Vivi se esconde atrás da prateleira e dá um tapinha rápido.' },
+      { speaker: 'vivi', text: 'Ninguém viu. Ninguém viu. Ninguém...', expression: 'surprised' },
+      { speaker: 'vivi', text: '...por que o chão tá mais bonito?', expression: 'love' },
+    ];
+    if (protagonist() === 'dorval') lines.push({ speaker: 'vivi', text: 'Que aura da porra.', expression: 'happy' });
+    await ctx.dialogue.play(lines);
+    this.high.start();
+    this.dirty = true;
   }
 
   /** A primeira caixa do inventário aparece nas mãos da Vivi. */
@@ -442,6 +516,7 @@ export class GameScene extends Phaser.Scene {
     return {
       version: 1,
       savedAt: new Date().toISOString(),
+      protagonist: protagonist(),
       day: c.time.day,
       minutes: c.time.minutes,
       energy: c.stats.energy,
@@ -515,18 +590,32 @@ export class GameScene extends Phaser.Scene {
     await c.dialogue.play([
       { speaker: 'narrador', text: `${name}, 08:00. Dia ${c.time.day} da Vivi no Atacadão.` },
     ]);
-    const tasks = this.daily.todayNames();
-    if (tasks.length) await c.dialogue.play(DAILY_LINES.intro(tasks));
+    const intro = this.daily.introLines();
+    if (intro) await c.dialogue.play(intro);
   }
 
   /** Coração flutuante sobre o colega quando a amizade sobe. */
   private onFriendship(c: FriendshipChange): void {
     this.dirty = true;
     if (c.gained <= 0) return;
+    if (c.id === 'bruna') maybeHintBouquet(this.ctx);
+    if (c.heartUp) this.playerQuip();
     const npc = this.npcs.get(c.id);
     if (!npc) return;
     this.fx.heart(npc.x, talkerTop(npc) - 2, c.heartUp);
     sfx(c.heartUp ? 'heartUp' : 'heart');
+  }
+
+  private lastQuip = 0;
+  /** O Dorval jogador solta o bordão em momentos bons (com intervalo). */
+  private playerQuip(chance = 0.6): void {
+    if (protagonist() !== 'dorval') return;
+    const now = performance.now();
+    if (now - this.lastQuip < 15000 || Math.random() > chance) return;
+    this.lastQuip = now;
+    this.time.delayedCall(500, () =>
+      this.fx.floatText(this.player.x, this.player.y - 54, 'Que aura da porra!', '#fff2b0'),
+    );
   }
 
   private backToMenu(): void {

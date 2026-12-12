@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TextureFactory } from '../art/TextureFactory';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES, WALK_CYCLE_SECONDS } from '../constants';
+import { COSTUMES } from '../data/costumes';
 import { CHARACTERS, DIRECTION_ROW, walkAnimKey, walkLayout, type Direction } from '../data/characters';
 
 /** Carrega sprites das personagens, gera as texturas do cenário e cria animações. */
@@ -22,6 +23,7 @@ export class BootScene extends Phaser.Scene {
     });
 
     for (const ch of Object.values(CHARACTERS)) {
+      if (ch.id === 'fantasias') continue; // fantasias carregadas abaixo
       this.load.spritesheet(ch.walkSheet.key, ch.walkSheet.url, {
         frameWidth: ch.walkSheet.frameWidth,
         frameHeight: ch.walkSheet.frameHeight,
@@ -32,6 +34,14 @@ export class BootScene extends Phaser.Scene {
       });
       this.load.image(ch.fullArt.key, ch.fullArt.url);
     }
+    // Matheus Fantasias: uma folha por fantasia
+    for (const c of COSTUMES) {
+      this.load.spritesheet(c.key, `assets/sprites/${c.key}_walk.png`, { frameWidth: 24, frameHeight: 48 });
+      this.load.spritesheet(`${c.key}_portraits`, `assets/sprites/${c.key}_portraits.png`, { frameWidth: 39, frameHeight: 42 });
+      this.load.image(`${c.key}_full`, `assets/sprites/${c.key}_full.png`);
+    }
+    // folhas de caminhada só do jogador
+    this.load.spritesheet('dorval_player', 'assets/sprites/dorval_player_walk.png', { frameWidth: 24, frameHeight: 48 });
   }
 
   create(): void {
@@ -54,5 +64,26 @@ export class BootScene extends Phaser.Scene {
         });
       });
     }
+    // Dorval jogador e fantasias: 4x4 (parado, passo, parado, passo)
+    for (const c of COSTUMES) {
+      (Object.keys(DIRECTION_ROW) as Direction[]).forEach((dir) => {
+        const start = DIRECTION_ROW[dir] * 4;
+        this.anims.create({
+          key: `${c.key}-walk-${dir}`,
+          frames: this.anims.generateFrameNumbers(c.key, { start, end: start + 3 }),
+          frameRate: 4 / WALK_CYCLE_SECONDS,
+          repeat: -1,
+        });
+      });
+    }
+    (Object.keys(DIRECTION_ROW) as Direction[]).forEach((dir) => {
+      const start = DIRECTION_ROW[dir] * 4;
+      this.anims.create({
+        key: `dorval_player-walk-${dir}`,
+        frames: this.anims.generateFrameNumbers('dorval_player', { start, end: start + 3 }),
+        frameRate: 4 / WALK_CYCLE_SECONDS,
+        repeat: -1,
+      });
+    });
   }
 }

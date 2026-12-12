@@ -83,7 +83,7 @@ export const PRODUCTS: Record<ProductId, ProductDef> = {
   },
 };
 
-export type ItemId = 'lista' | 'caixa_arroz' | 'caixa_feijao' | 'caixa_oleo' | 'cafe_viagem' | 'ossinho' | 'cigarro' | 'sapo_pelucia' | 'maconha' | 'sketchbook' | 'guitarra' | 'kiwi' | 'caneca_snoopy';
+export type ItemId = 'lista' | 'caixa_arroz' | 'caixa_feijao' | 'caixa_oleo' | 'cafe_viagem' | 'ossinho' | 'cigarro' | 'sapo_pelucia' | 'maconha' | 'sketchbook' | 'guitarra' | 'kiwi' | 'caneca_snoopy' | 'buque';
 
 export interface ItemDef {
   id: ItemId;
@@ -158,7 +158,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   maconha: {
     id: 'maconha',
     name: 'Maconha',
-    description: 'Apareceu no achados e perdidos do estoque. Ninguém sabe de quem é. O Dorval vai amar.',
+    description: 'Apareceu no achados e perdidos do estoque. Ninguém sabe de quem é. Dá pro Dorval (ele ama) ou usa com F.',
     icon: 'icon_maconha',
     kind: 'gift',
   },
@@ -181,6 +181,13 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     name: 'Kiwi',
     description: 'Da banca de frutas perto do açougue. O presente favorito da Keila.',
     icon: 'icon_kiwi',
+    kind: 'gift',
+  },
+  buque: {
+    id: 'buque',
+    name: 'Buquê de flores',
+    description: 'Da banca da Lui. Com 5 corações, entregar pra Bruna pode mudar tudo.',
+    icon: 'icon_buque',
     kind: 'gift',
   },
   caneca_snoopy: {

@@ -3,6 +3,7 @@ import type { ItemId } from '../data/items';
 import type { FriendshipSave } from './FriendshipSystem';
 import type { QuestSave } from './QuestSystem';
 import type { DailySave } from './DailyTaskSystem';
+import type { ProtagonistId } from '../protagonist';
 
 // v2: nomes Anna/Vivi trocados (saves antigos não são compatíveis)
 const KEY = 'atacadao-save-v2';
@@ -20,6 +21,8 @@ export interface SaveData {
   friendship?: FriendshipSave;
   /** Opcional: tarefas diárias sorteadas (a partir do dia 2). */
   daily?: DailySave;
+  /** Opcional: quem o jogador escolheu (saves antigos = Vivi). */
+  protagonist?: ProtagonistId;
   world: {
     takenBoxes: string[];
     stockedShelves: string[];

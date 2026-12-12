@@ -13,6 +13,8 @@ export class NPC extends Character {
   readonly collider: Phaser.GameObjects.Zone;
   private lookTimer = 0;
   private talking = false;
+  /** Fora do posto (ex.: Tito dormindo no almoço): a conversa normal fica desligada. */
+  away = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number, id: CharacterId) {
     super(scene, x, y, id);

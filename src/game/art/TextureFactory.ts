@@ -59,6 +59,8 @@ export class TextureFactory {
     this.breakRoom();
     this.mugIcon();
     this.kiwiIcon();
+    this.bouquetArt();
+    this.titoNapArt();
     this.cafeIcon();
     this.heartIcons();
     this.wetSign();
@@ -1028,6 +1030,76 @@ export class TextureFactory {
       p.rect(3, 11, 8, 2, '#c8372d');
       p.px(6, 7, o);
       p.px(8, 7, o);
+    });
+  }
+
+  /** Geladeira do estoque e o papelão da soneca do Tito. */
+  private titoNapArt(): void {
+    const o = PAL.outline;
+    makeTexture(this.scene, 'stockFridge', 24, 50, (p) => {
+      p.ellipse(12, 48, 11, 2, 'rgba(0,0,0,0.25)');
+      p.box(1, 0, 22, 48, '#e8eef2', o);
+      p.rect(2, 1, 20, 2, '#ffffff');
+      p.hline(2, 17, 20, o);
+      p.rect(18, 6, 2, 8, '#9aa8b4');
+      p.rect(18, 21, 2, 14, '#9aa8b4');
+      // ímãs e um bilhete
+      p.rect(5, 22, 7, 8, '#fff2a0');
+      p.hline(6, 24, 5, '#b08a3a');
+      p.hline(6, 26, 4, '#b08a3a');
+      p.rect(8, 21, 2, 2, '#c8372d');
+      p.rect(5, 6, 3, 3, '#3f7fbf');
+      p.rect(10, 8, 3, 3, '#3f9a4a');
+      p.rect(2, 46, 20, 2, '#9aa8b4');
+    });
+    makeTexture(this.scene, 'cardboard', 72, 22, (p) => {
+      p.box(2, 3, 68, 17, '#c49a5a', o);
+      p.rect(3, 4, 66, 3, '#d8b070');
+      p.vline(24, 4, 15, '#a07a40');
+      p.vline(48, 4, 15, '#a07a40');
+      p.rect(52, 9, 12, 6, '#a07a40');
+      p.text('FRAGIL', 8, 11, '#8a5a2a');
+    });
+  }
+
+  /** Buquê (ícone) e balde de flores da banca. */
+  private bouquetArt(): void {
+    const o = PAL.outline;
+    const flowers = ['#e8436a', '#f0c43a', '#f4f0e8', '#c86ad8', '#ff8a5a'];
+    makeTexture(this.scene, 'icon_buque', 16, 16, (p) => {
+      p.rect(6, 9, 4, 6, o);
+      p.rect(7, 9, 2, 6, '#3f8a4a');
+      p.rect(4, 11, 8, 3, o);
+      p.rect(5, 11, 6, 2, '#f4dfb0');
+      p.rect(7, 12, 2, 1, '#e8436a');
+      [
+        [5, 4],
+        [9, 3],
+        [11, 6],
+        [3, 7],
+        [7, 7],
+      ].forEach(([x, y], i) => {
+        p.rect(x - 1, y - 1, 4, 4, o);
+        p.rect(x, y, 2, 2, flowers[i]);
+      });
+    });
+    makeTexture(this.scene, 'flowerBucket', 22, 34, (p) => {
+      p.ellipse(11, 32, 9, 2, 'rgba(0,0,0,0.25)');
+      p.box(4, 18, 14, 13, '#8a9aa8', o);
+      p.rect(5, 19, 12, 2, '#a8b8c4');
+      p.box(6, 24, 10, 5, '#fff8e6', o);
+      // coraçãozinho na etiqueta
+      p.rect(9, 25, 1, 1, '#c8372d');
+      p.rect(12, 25, 1, 1, '#c8372d');
+      p.rect(9, 26, 4, 1, '#c8372d');
+      p.rect(10, 27, 2, 1, '#c8372d');
+      for (let i = 0; i < 7; i++) {
+        const x = 3 + i * 2.6;
+        const y = 4 + ((i * 5) % 7);
+        p.rect(Math.round(x) + 1, y + 3, 1, 18 - y, '#3f8a4a');
+        p.rect(Math.round(x) - 1, y - 1, 5, 5, o);
+        p.rect(Math.round(x), y, 3, 3, flowers[i % flowers.length]);
+      }
     });
   }
 

@@ -71,6 +71,7 @@ export class RomanceScenes {
   private pending(): RomanceScene | null {
     const { ctx } = this.d;
     const f = ctx.world.flags;
+    if (f.brunaDating) return null;
     const step = Number(f.romanceStep ?? 0);
     const scene = ROMANCE_SCENES[step];
     if (!scene) return null;

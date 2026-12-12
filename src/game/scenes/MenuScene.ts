@@ -4,6 +4,8 @@ import { SaveSystem } from '../systems/SaveSystem';
 import { drawPanel, uiText } from '../ui/uiKit';
 import { sfx, SoundEngine } from '../audio/AudioEngine';
 import { SettingsMenu, type MenuKey } from '../ui/SettingsMenu';
+import { CharacterSelect } from '../ui/CharacterSelect';
+import type { ProtagonistId } from '../protagonist';
 
 interface MenuOption {
   label: string;
@@ -18,6 +20,7 @@ export class MenuScene extends Phaser.Scene {
   private cursor!: Phaser.GameObjects.Image;
   private selected = 0;
   private settings!: SettingsMenu;
+  private picker!: CharacterSelect;
 
   constructor() {
     super(SCENES.menu);
@@ -36,7 +39,7 @@ export class MenuScene extends Phaser.Scene {
     const hasSave = SaveSystem.hasSave();
     this.options = [
       { label: 'Continuar', enabled: hasSave, action: () => this.startGame(true) },
-      { label: 'Novo jogo', enabled: true, action: () => this.startGame(false) },
+      { label: 'Novo jogo', enabled: true, action: () => this.picker.open() },
       { label: 'Configurações', enabled: true, action: () => this.settings.open() },
     ];
     this.selected = hasSave ? 0 : 1;
@@ -80,7 +83,22 @@ export class MenuScene extends Phaser.Scene {
       after: [{ label: 'Fechar', action: () => this.settings.close() }],
       onClose: () => undefined,
     });
-    const routed = (key: MenuKey) => this.settings.isOpen && this.settings.handle(key);
+    this.picker = new CharacterSelect(
+      this,
+      (id) => this.startGame(false, id),
+      () => undefined,
+    );
+    const picking = () => this.picker.isOpen;
+    const routed = (key: MenuKey) => {
+      if (picking()) {
+        if (key === 'left' || key === 'up') this.picker.move(-1);
+        else if (key === 'right' || key === 'down') this.picker.move(1);
+        else if (key === 'confirm') this.picker.confirm();
+        else if (key === 'back') this.picker.cancel();
+        return true;
+      }
+      return this.settings.isOpen && this.settings.handle(key);
+    };
     kb.on('keydown-UP', () => routed('up') || this.move(-1));
     kb.on('keydown-W', () => routed('up') || this.move(-1));
     kb.on('keydown-DOWN', () => routed('down') || this.move(1));
@@ -126,12 +144,12 @@ export class MenuScene extends Phaser.Scene {
     this.optionTexts.forEach((o, j) => o.setScale(j === i ? 1.08 : 1));
   }
 
-  private startGame(load: boolean): void {
+  private startGame(load: boolean, protagonist?: ProtagonistId): void {
     if (!load) SaveSystem.clear();
     this.input.keyboard?.removeAllListeners();
     this.cameras.main.fadeOut(300, 29, 20, 16);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start(SCENES.game, { load });
+      this.scene.start(SCENES.game, { load, protagonist });
     });
   }
 }

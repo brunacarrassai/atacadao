@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import { makeTexture } from '../art/Painter';
 import { TILE } from '../constants';
-import { DAILY_ALL_BONUS, DAILY_LINES, DAILY_TASKS, type DailyTaskId } from '../data/dailyTasks';
+import { clockLabel, DAILY_ALL_BONUS, DAILY_LINES, DAILY_TASKS, shiftAt, type DailyTaskId, type ShiftId } from '../data/dailyTasks';
 import type { DialogueLine } from '../data/dialogues';
 import { MAP_GRID, MAP_OBJECTS, SPAWNS } from '../data/map';
 import type { Player } from '../entities/Player';
-import { toast } from '../events';
+import { EventBus, GameEvents, toast } from '../events';
 import type { GameContext } from '../GameContext';
 import type { InteractionSystem } from '../systems/InteractionSystem';
 import { formatMoney } from '../systems/StatsSystem';
@@ -42,6 +42,7 @@ export class DailyTaskController {
   private markers: Phaser.GameObjects.GameObject[] = [];
   private markerIds: string[] = [];
   private busy = false;
+  private shownShift: ShiftId | null = null;
 
   constructor(private readonly d: DailyDeps) {
     this.makeTextures();
@@ -56,15 +57,68 @@ export class DailyTaskController {
       return;
     }
     if (ctx.daily.day !== ctx.time.day) {
-      ctx.daily.generate(ctx.time.day, { floorTiles: this.floorTiles(), shelves: this.commonShelves() });
+      ctx.daily.generate(ctx.time.day, {
+        floorTiles: this.floorTiles(),
+        shelves: this.commonShelves(),
+        breadRacks: [...this.d.world.objects.values()].filter((o) => o.def.type === 'breadRack').map((o) => o.def.id),
+        frontTiles: this.tilesIn([20, 21, 22, 23], { from: 12, to: 33 }, '.'),
+        stockTiles: this.tilesIn([3, 4, 5, 6, 7], { from: 2, to: 32 }, ',').filter((k) => {
+          const [x, y] = k.split(',').map(Number);
+          return !(x >= 9 && x <= 13 && y <= 4); // geladeira e papelão do Tito
+        }),
+      });
       this.d.requestSave();
     }
+    this.shownShift = shiftAt(ctx.time.minutes)?.id ?? null;
     this.buildMarkers();
   }
 
-  /** Nomes curtos das tarefas de hoje (para a abertura do dia). */
-  todayNames(): string[] {
-    return this.d.ctx.daily.tasks.map((t) => DAILY_TASKS[t.id].text.replace(/ \(.*\)$/, '').toLowerCase());
+  /** Abertura do dia: quantas tarefas e quais são as da manhã. */
+  introLines(): DialogueLine[] | null {
+    const tasks = this.d.ctx.daily.tasks;
+    if (!tasks.length) return null;
+    const morning = tasks.filter((t) => DAILY_TASKS[t.id].shift === 'manha').map((t) => DAILY_TASKS[t.id].text.toLowerCase());
+    return DAILY_LINES.intro(morning, tasks.length);
+  }
+
+  /** Troca de turno: libera os alvos do turno novo e tira os do anterior. */
+  update(): void {
+    const { ctx } = this.d;
+    if (ctx.time.day < 2 || ctx.daily.day !== ctx.time.day) return;
+    const now = shiftAt(ctx.time.minutes)?.id ?? null;
+    if (now === this.shownShift) return;
+    this.shownShift = now;
+    this.buildMarkers();
+    EventBus.emit(GameEvents.DailyUpdated); // painel muda de turno
+    const msg = now ? DAILY_LINES.shiftStart[now] : null;
+    const open = ctx.daily.tasks.some((t) => DAILY_TASKS[t.id].shift === now && !ctx.daily.isDone(t.id));
+    if (msg && open) {
+      sfx('blip');
+      toast(msg);
+    }
+  }
+
+  /** A tarefa é do turno de agora? */
+  private inShift(id: DailyTaskId): boolean {
+    const w = DAILY_TASKS[id].window;
+    const m = this.d.ctx.time.minutes;
+    return m >= w.from && m < w.to;
+  }
+
+  private tilesIn(rows: number[], cols: { from: number; to: number }, floor: string): string[] {
+    const blocked = new Set<string>();
+    for (const o of MAP_OBJECTS) {
+      for (let x = o.tx; x < o.tx + (o.w ?? 1); x++) for (let y = o.ty; y < o.ty + (o.h ?? 1); y++) blocked.add(`${x},${y}`);
+    }
+    for (const sp of Object.values(SPAWNS)) blocked.add(`${Math.floor(sp.tx)},${sp.ty}`);
+    const out: string[] = [];
+    for (const y of rows) {
+      for (let x = cols.from; x <= cols.to; x++) {
+        if (MAP_GRID[y]?.[x] !== floor || blocked.has(`${x},${y}`)) continue;
+        out.push(`${x},${y}`);
+      }
+    }
+    return out;
   }
 
   // ------------------------------------------------------------ mapa
@@ -101,60 +155,107 @@ export class DailyTaskController {
 
   private buildMarkers(): void {
     this.clearMarkers();
-    const { scene, ctx, interactions } = this.d;
+    const { ctx } = this.d;
+    for (const t of ctx.daily.tasks) {
+      if (!this.inShift(t.id) || ctx.daily.isDone(t.id)) continue;
+      switch (t.id) {
+        case 'chao_molhado':
+          this.floorMarkers('chao_molhado', 'daily_puddle', 'Secar a poça', DAILY_LINES.puddle, 'squeegee', true);
+          break;
+        case 'carrinhos':
+          this.floorMarkers('carrinhos', 'daily_cart', 'Recolher o carrinho', DAILY_LINES.cart, 'pickup', false);
+          break;
+        case 'caixas_vazias':
+          this.floorMarkers('caixas_vazias', 'daily_box', 'Desmontar a caixa', DAILY_LINES.boxes, 'paper', false);
+          break;
+        case 'validade':
+          this.objectMarkers('validade', 'daily_tag', 'Conferir validade');
+          break;
+        case 'etiquetas':
+          this.objectMarkers('etiquetas', 'daily_price', 'Trocar a etiqueta');
+          break;
+        case 'padaria':
+          this.objectMarkers('padaria', 'daily_bread', 'Repor pão');
+          break;
+        default:
+          break;
+      }
+    }
+  }
 
-    const puddles = ctx.daily.task('chao_molhado');
-    for (const key of puddles?.targets ?? []) {
-      if (puddles!.doneTargets.includes(key)) continue;
+  /** Alvos no chão (poças, carrinhos, caixas): somem quando resolvidos. */
+  private floorMarkers(
+    id: DailyTaskId,
+    texture: string,
+    label: string,
+    pool: readonly DialogueLine[][],
+    sound: Parameters<typeof sfx>[0],
+    flat: boolean,
+  ): void {
+    const { scene, ctx, interactions } = this.d;
+    const task = ctx.daily.task(id)!;
+    for (const key of task.targets) {
+      if (task.doneTargets.includes(key)) continue;
       const [tx, ty] = key.split(',').map(Number);
       const cx = tx * TILE + TILE / 2;
       const cy = ty * TILE + TILE / 2;
-      const img = scene.add.image(cx, cy + 2, 'daily_puddle').setDepth(-900);
-      scene.tweens.add({ targets: img, alpha: 0.75, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      const img = flat
+        ? scene.add.image(cx, cy + 2, texture).setDepth(-900)
+        : scene.add.image(cx, (ty + 1) * TILE - 2, texture).setOrigin(0.5, 1).setDepth((ty + 1) * TILE - 3);
+      if (flat) scene.tweens.add({ targets: img, alpha: 0.75, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.markers.push(img);
-      const id = `daily_puddle_${key}`;
-      this.markerIds.push(id);
+      const iid = `daily_${id}_${key}`;
+      this.markerIds.push(iid);
       interactions.register({
-        id,
+        id: iid,
         area: new Phaser.Geom.Rectangle(tx * TILE + 2, ty * TILE + 4, TILE - 4, TILE - 6),
-        label: () => 'Secar a poça',
-        anchor: () => ({ x: cx, y: cy - 4 }),
+        label: () => label,
+        anchor: () => ({ x: cx, y: flat ? cy - 4 : cy - 14 }),
         priority: 1,
-        enabled: () => !puddles!.doneTargets.includes(key),
+        enabled: () => !task.doneTargets.includes(key) && this.inShift(id),
         onInteract: () =>
-          void this.act('chao_molhado', pickOne(DAILY_LINES.puddle), key, () => {
-            sfx('squeegee');
+          void this.act(id, pickOne(pool), key, () => {
+            sfx(sound);
             scene.tweens.killTweensOf(img);
             scene.tweens.add({ targets: img, alpha: 0, scale: 0.4, duration: 300, onComplete: () => img.setVisible(false) });
           }),
       });
     }
+  }
 
-    const check = ctx.daily.task('validade');
-    for (const shelfId of check?.targets ?? []) {
-      if (check!.doneTargets.includes(shelfId)) continue;
-      const obj = this.d.world.objects.get(shelfId);
+  /** Alvos em objetos (prateleiras, estantes de pão): plaquinha pulando em cima. */
+  private objectMarkers(id: DailyTaskId, texture: string, label: string): void {
+    const { scene, ctx, interactions } = this.d;
+    const task = ctx.daily.task(id)!;
+    for (const objId of task.targets) {
+      if (task.doneTargets.includes(objId)) continue;
+      const obj = this.d.world.objects.get(objId);
       if (!obj) continue;
       const top = obj.sprite.y - obj.sprite.displayHeight;
-      const tag = scene.add.image(obj.sprite.x, top - 2, 'daily_tag').setOrigin(0.5, 1).setDepth(49000);
+      const tag = scene.add.image(obj.sprite.x, top - 2, texture).setOrigin(0.5, 1).setDepth(49000);
       scene.tweens.add({ targets: tag, y: top - 5, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.markers.push(tag);
-      const id = `daily_check_${shelfId}`;
-      this.markerIds.push(id);
+      const iid = `daily_${id}_${objId}`;
+      this.markerIds.push(iid);
       interactions.register({
-        id,
+        id: iid,
         area: obj.area,
-        label: () => 'Conferir validade',
+        label: () => label,
         anchor: () => ({ x: obj.sprite.x, y: top - 12 }),
         priority: 1,
-        enabled: () => !check!.doneTargets.includes(shelfId),
+        enabled: () => !task.doneTargets.includes(objId) && this.inShift(id),
         onInteract: () => {
-          const bad = check!.bad?.includes(shelfId);
-          const lines = pickOne(bad ? DAILY_LINES.expiryBad : DAILY_LINES.expiryOk);
-          sfx('paper');
-          void this.act('validade', lines, shelfId, () => {
+          let lines: readonly DialogueLine[];
+          let after: (() => void) | undefined;
+          if (id === 'validade') {
+            const bad = task.bad?.includes(objId);
+            lines = pickOne(bad ? DAILY_LINES.expiryBad : DAILY_LINES.expiryOk);
+            after = () => bad && sfx('error');
+          } else lines = pickOne(id === 'padaria' ? DAILY_LINES.bread : DAILY_LINES.price);
+          sfx(id === 'padaria' ? 'pickup' : 'paper');
+          void this.act(id, lines, objId, () => {
             tag.setVisible(false);
-            if (bad) sfx('error');
+            after?.();
           });
         },
       });
@@ -172,7 +273,7 @@ export class DailyTaskController {
         label: () => `Chamar a senha ${this.nextTicket()}`,
         anchor: () => ({ x: ticket.sprite.x, y: ticket.sprite.y - ticket.sprite.displayHeight }),
         priority: 1,
-        enabled: () => ctx.daily.isOpen('senhas_acougue'),
+        enabled: () => ctx.daily.isOpen('senhas_acougue') && this.inShift('senhas_acougue'),
         onInteract: () => {
           const n = this.nextTicket();
           ctx.world.flags.calledTicket = n;
@@ -183,26 +284,32 @@ export class DailyTaskController {
     }
     const checkout = world.objects.get('checkout_2');
     if (checkout) {
-      const win = DAILY_TASKS.caixa_pico.window!;
       interactions.register({
         id: 'daily_checkout',
         area: checkout.area,
-        label: () => {
-          const m = ctx.time.minutes;
-          if (m < win.from) return 'Caixa 2 (pico às 12:00)';
-          if (m >= win.to) return 'Caixa 2 (o pico já passou)';
-          return 'Passar compras no caixa 2';
-        },
+        label: () => 'Passar compras no caixa 2',
         anchor: () => ({ x: checkout.sprite.x, y: checkout.sprite.y - checkout.sprite.displayHeight }),
         priority: 1,
-        enabled: () => ctx.daily.isOpen('caixa_pico'),
+        enabled: () => ctx.daily.isOpen('caixa_pico') && this.inShift('caixa_pico'),
         onInteract: () => {
-          const m = ctx.time.minutes;
-          if (m < win.from) return void ctx.dialogue.play(DAILY_LINES.tooEarly);
-          if (m >= win.to) return void ctx.dialogue.play(DAILY_LINES.tooLate);
           sfx('beep3');
           this.d.onCheckoutServe?.();
           void this.act('caixa_pico', pickOne(DAILY_LINES.checkout));
+        },
+      });
+    }
+    const fruit = world.objects.get('fruit_stand');
+    if (fruit) {
+      interactions.register({
+        id: 'daily_fruit',
+        area: fruit.area,
+        label: () => 'Separar frutas machucadas',
+        anchor: () => ({ x: fruit.sprite.x, y: fruit.sprite.y - fruit.sprite.displayHeight }),
+        priority: 1,
+        enabled: () => ctx.daily.isOpen('hortifruti') && this.inShift('hortifruti'),
+        onInteract: () => {
+          sfx('pickup');
+          void this.act('hortifruti', pickOne(DAILY_LINES.fruit));
         },
       });
     }
@@ -221,6 +328,9 @@ export class DailyTaskController {
   private async act(id: DailyTaskId, lines: readonly DialogueLine[], target?: string, onDone?: () => void): Promise<void> {
     const { ctx, fx, player, scene } = this.d;
     if (this.busy || !ctx.daily.isOpen(id)) return;
+    const def0 = DAILY_TASKS[id];
+    if (ctx.time.minutes < def0.window.from) return void ctx.dialogue.play(DAILY_LINES.tooEarly(def0.shift, clockLabel(def0.window.from)));
+    if (ctx.time.minutes >= def0.window.to) return void ctx.dialogue.play(DAILY_LINES.tooLate);
     this.busy = true;
     try {
       await ctx.dialogue.play(lines);
@@ -245,6 +355,7 @@ export class DailyTaskController {
         scene.time.delayedCall(500, () => sfx('fanfare'));
         scene.time.delayedCall(900, () => toast(`Todas as tarefas do dia! Bônus +${formatMoney(DAILY_ALL_BONUS)}`, 'icon_coin'));
       }
+      if (finished) this.buildMarkers();
       this.d.requestSave();
     } finally {
       this.busy = false;
@@ -260,6 +371,46 @@ export class DailyTaskController {
       p.ellipse(9, 5, 6, 3, 'rgba(140,195,235,0.65)');
       p.rect(6, 3, 3, 1, 'rgba(235,248,255,0.9)');
       p.rect(14, 7, 2, 1, 'rgba(235,248,255,0.8)');
+    });
+    makeTexture(scene, 'daily_cart', 18, 16, (p) => {
+      // carrinho largado (de lado)
+      p.rect(1, 2, 3, 1, '#2a1a12');
+      p.rect(3, 3, 14, 1, '#2a1a12');
+      p.rect(4, 4, 12, 6, '#8a98a8');
+      for (let x = 5; x < 16; x += 2) p.rect(x, 4, 1, 6, '#c8d2dc');
+      p.rect(4, 10, 12, 1, '#2a1a12');
+      p.rect(5, 11, 1, 2, '#2a1a12');
+      p.rect(14, 11, 1, 2, '#2a1a12');
+      p.rect(4, 13, 3, 3, '#2a1a12');
+      p.rect(13, 13, 3, 3, '#2a1a12');
+      p.rect(5, 14, 1, 1, '#8a98a8');
+      p.rect(14, 14, 1, 1, '#8a98a8');
+    });
+    makeTexture(scene, 'daily_box', 18, 12, (p) => {
+      // caixa vazia aberta
+      p.rect(2, 3, 14, 9, '#2a1a12');
+      p.rect(3, 4, 12, 7, '#c08a52');
+      p.rect(3, 4, 12, 2, '#8a5a32');
+      p.rect(0, 1, 5, 3, '#d8a468');
+      p.rect(13, 1, 5, 3, '#d8a468');
+      p.rect(7, 7, 4, 1, '#8a5a32');
+    });
+    makeTexture(scene, 'daily_price', 9, 12, (p) => {
+      p.rect(1, 0, 7, 9, '#2a1a12');
+      p.rect(2, 1, 5, 7, '#f2c230');
+      p.rect(3, 3, 3, 1, '#8a2a1e');
+      p.rect(3, 5, 3, 1, '#8a2a1e');
+      p.rect(3, 9, 3, 1, '#2a1a12');
+      p.rect(4, 10, 1, 2, '#2a1a12');
+    });
+    makeTexture(scene, 'daily_bread', 12, 12, (p) => {
+      p.rect(1, 0, 10, 9, '#2a1a12');
+      p.rect(2, 1, 8, 7, '#fff8e6');
+      p.rect(3, 3, 6, 3, '#d08a3a');
+      p.rect(4, 3, 1, 1, '#f0c070');
+      p.rect(6, 3, 1, 1, '#f0c070');
+      p.rect(5, 9, 2, 1, '#2a1a12');
+      p.rect(5, 10, 1, 2, '#2a1a12');
     });
     makeTexture(scene, 'daily_tag', 9, 12, (p) => {
       p.rect(1, 0, 7, 9, '#2a1a12');

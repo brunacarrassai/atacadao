@@ -6,18 +6,20 @@ import { FRIEND_DEFS, FRIENDS, MAX_HEARTS } from '../data/friendship';
 import { ITEMS } from '../data/items';
 import type { GameContext } from '../GameContext';
 import { drawPanel, uiText } from './uiKit';
+import { protagonist, protagonistInfo } from '../protagonist';
 
 /** Painel em duas colunas para caber todos os colegas. */
 const COLS = 3;
 const CELL_W = 296;
-const CELL_H = 61;
+const CELL_H = 57;
 const PAD_X = 18;
 const W = PAD_X * 2 + COLS * CELL_W;
 const ROWS = Math.ceil(FRIENDS.length / COLS);
 /** Faixa do perfil da Vivi no topo. */
-const PROFILE_H = 66;
-const GRID_TOP = 50 + PROFILE_H + 10;
-const H = GRID_TOP + ROWS * CELL_H + 30;
+const PROFILE_H = 60;
+const PROFILE_TOP = 46;
+const GRID_TOP = PROFILE_TOP + PROFILE_H + 6;
+const H = GRID_TOP + ROWS * CELL_H + 24;
 const X = Math.round((GAME_WIDTH - W) / 2);
 const Y = Math.round((GAME_HEIGHT - H) / 2);
 
@@ -57,17 +59,17 @@ export class FriendsPanel {
     const s = this.scene;
     const fr = this.ctx.friendship;
     const px = X + PAD_X;
-    const py = Y + 50;
+    const py = Y + PROFILE_TOP;
     const g = s.add.graphics();
     g.fillStyle(hexToNumber('#ecd29c'), 1).fillRect(px, py, W - PAD_X * 2, PROFILE_H);
     g.fillStyle(hexToNumber(PAL.ui.paperDark), 1).fillRect(px, py + PROFILE_H - 2, W - PAD_X * 2, 2);
-    g.fillStyle(hexToNumber(PAL.ui.frameDark), 1).fillRect(px + 8, py + 5, 46, 56);
-    g.fillStyle(hexToNumber(PAL.ui.frame), 1).fillRect(px + 10, py + 7, 42, 52);
-    const vivi = CHARACTERS.vivi;
+    g.fillStyle(hexToNumber(PAL.ui.frameDark), 1).fillRect(px + 8, py + 4, 46, 52);
+    g.fillStyle(hexToNumber(PAL.ui.frame), 1).fillRect(px + 10, py + 6, 42, 48);
+    const vivi = CHARACTERS[protagonist()];
     const portrait = s.add
-      .image(px + 31, py + 9, vivi.portraits.key, EXPRESSION_FRAME.happy)
+      .image(px + 31, py + 8, vivi.portraits.key, EXPRESSION_FRAME.happy)
       .setOrigin(0.5, 0)
-      .setScale(1.15)
+      .setScale(1.1)
       .setCrop(3, 0, 33, 42);
 
     const totalHearts = FRIENDS.reduce((sum, id) => sum + fr.hearts(id), 0);
@@ -78,16 +80,16 @@ export class FriendsPanel {
     const bestName = fr.get(best).points > 0 ? CHARACTERS[best].name : 'ninguém ainda';
     const t = this.ctx.time;
 
-    const name = uiText(s, px + 66, py + 4, 'Vivi', { size: 22, bold: true, color: vivi.nameColor });
-    const role = uiText(s, px + 66, py + 30, `Repositora do Atacadão · ${t.weekday}, dia ${t.day} de trabalho`, {
+    const name = uiText(s, px + 66, py + 2, vivi.name, { size: 22, bold: true, color: vivi.nameColor });
+    const role = uiText(s, px + 66, py + 26, `${protagonistInfo().role} · ${t.weekday}, dia ${t.day} de trabalho`, {
       size: 13,
       color: PAL.ui.inkSoft,
     });
-    const heart = s.add.image(px + 470, py + 16, 'icon_heart').setScale(2).setOrigin(0, 0.5);
-    const stats1 = uiText(s, px + 494, py + 6, `${totalHearts} / ${maxHearts} corações`, { size: 15, bold: true });
-    const stats2 = uiText(s, px + 470, py + 30, `Histórias vistas: ${stories} / ${maxStories}`, { size: 13, color: PAL.ui.inkSoft });
-    const stats3 = uiText(s, px + 470, py + 45, `Mais próxima: ${bestName}`, { size: 13, color: PAL.ui.inkSoft });
-    const money = uiText(s, px + 66, py + 45, `Carteira: ${this.ctx.stats.moneyLabel}`, { size: 13, color: PAL.ui.inkSoft });
+    const heart = s.add.image(px + 470, py + 14, 'icon_heart').setScale(2).setOrigin(0, 0.5);
+    const stats1 = uiText(s, px + 494, py + 4, `${totalHearts} / ${maxHearts} corações`, { size: 15, bold: true });
+    const stats2 = uiText(s, px + 470, py + 26, `Histórias vistas: ${stories} / ${maxStories}`, { size: 13, color: PAL.ui.inkSoft });
+    const stats3 = uiText(s, px + 470, py + 40, `Mais próxima: ${bestName}`, { size: 13, color: PAL.ui.inkSoft });
+    const money = uiText(s, px + 66, py + 40, `Carteira: ${this.ctx.stats.moneyLabel}`, { size: 13, color: PAL.ui.inkSoft });
     this.content.add([g, portrait, name, role, money, heart, stats1, stats2, stats3]);
   }
 
@@ -100,7 +102,7 @@ export class FriendsPanel {
 
     const lines = s.add.graphics();
     lines.fillStyle(hexToNumber(PAL.ui.paperDark), 1);
-    for (let r = 1; r < ROWS; r++) lines.fillRect(X + PAD_X, Y + GRID_TOP + r * CELL_H - 5, W - PAD_X * 2, 2);
+    for (let r = 1; r < ROWS; r++) lines.fillRect(X + PAD_X, Y + GRID_TOP + r * CELL_H - 4, W - PAD_X * 2, 2);
     for (let c = 1; c < COLS; c++) lines.fillRect(X + PAD_X + c * CELL_W - 1, Y + GRID_TOP, 2, ROWS * CELL_H - 8);
     this.content.add(lines);
 
@@ -114,15 +116,15 @@ export class FriendsPanel {
 
       // retrato
       const g = s.add.graphics();
-      g.fillStyle(hexToNumber(PAL.ui.frameDark), 1).fillRect(cx, y, 46, 56);
-      g.fillStyle(hexToNumber(PAL.ui.frame), 1).fillRect(cx + 2, y + 2, 42, 52);
+      g.fillStyle(hexToNumber(PAL.ui.frameDark), 1).fillRect(cx, y, 46, 52);
+      g.fillStyle(hexToNumber(PAL.ui.frame), 1).fillRect(cx + 2, y + 2, 42, 48);
       parts.push(g);
       const expr = hearts >= 3 ? 'love' : hearts >= 1 ? 'happy' : 'neutral';
       parts.push(
         s.add
-          .image(cx + 23, y + 4, ch.portraits.key, EXPRESSION_FRAME[expr])
+          .image(cx + 23, y + 3, ch.portraits.key, EXPRESSION_FRAME[expr])
           .setOrigin(0.5, 0)
-          .setScale(1.15)
+          .setScale(1.1)
           .setCrop(3, 0, 33, 42),
       );
 
@@ -137,13 +139,13 @@ export class FriendsPanel {
         parts.push(s.add.image(fx + 11, y + 8, ITEMS[fav.item].icon).setOrigin(0, 0.5));
         parts.push(uiText(s, fx + 29, y + 1, 'ama', { size: 12, color: '#b02a4a' }));
       }
-      parts.push(uiText(s, tx, y + 15, FRIEND_DEFS[id].role, { size: 11, color: PAL.ui.inkSoft }));
+      parts.push(uiText(s, tx, y + 14, FRIEND_DEFS[id].role, { size: 11, color: PAL.ui.inkSoft }));
 
       // corações + barra até o próximo
       for (let h = 0; h < MAX_HEARTS; h++) {
         parts.push(
           s.add
-            .image(tx + h * 22, y + 37, h < hearts ? 'icon_heart' : 'icon_heart_empty')
+            .image(tx + h * 22, y + 34, h < hearts ? 'icon_heart' : 'icon_heart_empty')
             .setScale(2)
             .setOrigin(0, 0.5),
         );
@@ -151,8 +153,8 @@ export class FriendsPanel {
       const bx = tx + MAX_HEARTS * 22 + 4;
       const bw = 52;
       const pg = s.add.graphics();
-      pg.fillStyle(hexToNumber(PAL.ui.frameDark), 1).fillRect(bx, y + 33, bw, 8);
-      pg.fillStyle(hexToNumber('#e8436a'), 1).fillRect(bx + 1, y + 34, Math.round((bw - 2) * fr.heartProgress(id)), 6);
+      pg.fillStyle(hexToNumber(PAL.ui.frameDark), 1).fillRect(bx, y + 30, bw, 8);
+      pg.fillStyle(hexToNumber('#e8436a'), 1).fillRect(bx + 1, y + 31, Math.round((bw - 2) * fr.heartProgress(id)), 6);
       parts.push(pg);
 
       // próxima história + situação do dia
@@ -169,12 +171,12 @@ export class FriendsPanel {
         story = 'Todas as histórias vistas';
         color = '#3f8a33';
       }
-      parts.push(uiText(s, tx, y + 44, story, { size: 11, bold: !!pending, color }));
+      parts.push(uiText(s, tx, y + 40, story, { size: 11, bold: !!pending, color }));
       // situação do dia, no canto direito da mesma linha
       const talked = st.lastTalkDay === day;
       const gifted = st.lastGiftDay === day;
       parts.push(
-        uiText(s, cx + CELL_W - 22, y + 44, talked ? (gifted ? 'falou + café' : 'falou hoje') : 'não falou', {
+        uiText(s, cx + CELL_W - 22, y + 40, talked ? (gifted ? 'falou + café' : 'falou hoje') : 'não falou', {
           size: 11,
           bold: talked,
           color: talked ? '#3f8a33' : PAL.ui.inkSoft,
@@ -188,7 +190,7 @@ export class FriendsPanel {
       uiText(
         s,
         GAME_WIDTH / 2,
-        Y + H - 24,
+        Y + H - 21,
         'Converse todo dia, leve café da garrafa térmica (sala de descanso, no estoque) e ajude nas tarefas.',
         { size: 14, color: PAL.ui.inkSoft, align: 'center' },
       ).setOrigin(0.5, 0),

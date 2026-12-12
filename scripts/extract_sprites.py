@@ -39,6 +39,17 @@ PORTRAIT_CELLS = [(584, 120, 846, 402), (896, 120, 1158, 402), (584, 440, 846, 7
 
 SHADOW_MATHEUS = (175, 118, 92)
 
+# Folhas só de caminhada (sem retratos), usadas em situações específicas.
+WALK_ONLY = {
+    # Dorval quando ele é o jogador: folha 4x4 (baixo, direita, esquerda, cima) com fundo branco
+    "dorval_player": {
+        "file": "dorval_player_walk_ref.png",
+        "walk_rows": [0, 2, 1, 3],
+        "white_bg": True,
+        "stable_head": [0, 0, 0, 0],
+    },
+}
+
 CHARACTERS = {
     "vivi": {
         "file": "vivi_ref.png",
@@ -165,6 +176,70 @@ CHARACTERS = {
         "portrait_scale": 7.2,
         "full": (35, 15, 480, 1240),
     },
+    "alano": {
+        "file": "alano_ref.png",
+        "walk": [(522, 812, 673, 1190), (692, 812, 870, 1190), (888, 812, 1059, 1190), (1078, 812, 1231, 1190)],
+        "walk_scale": 7.0,
+        "portraits": [(572, 86, 868, 390), (900, 86, 1196, 390), (572, 416, 868, 716), (900, 416, 1196, 716)],
+        "portrait_scale": 7.1,
+        "full": (40, 20, 490, 1240),
+    },
+    "evelyn": {
+        "file": "evelyn_ref.png",
+        "no_trapped": True,
+        "walk": [(515, 820, 663, 1190), (690, 820, 865, 1190), (881, 820, 1049, 1190), (1068, 820, 1214, 1190)],
+        "walk_scale": 7.0,
+        "portraits": [(565, 87, 862, 371), (897, 87, 1189, 371), (565, 403, 862, 698), (897, 403, 1189, 698)],
+        "portrait_scale": 6.7,
+        "full": (45, 20, 490, 1240),
+    },
+    "luiz": {
+        "file": "luiz_ref.png",
+        "walk": [(507, 812, 667, 1190), (685, 812, 871, 1190), (882, 812, 1061, 1190), (1076, 812, 1228, 1190)],
+        "walk_scale": 7.0,
+        "portraits": [(571, 82, 868, 390), (891, 82, 1201, 390), (571, 421, 868, 720), (891, 421, 1201, 720)],
+        "portrait_scale": 7.1,
+        "full": (25, 10, 490, 1240),
+    },
+    # Matheus Fantasias: uma fantasia por dia (src/game/data/costumes.ts)
+    "fantasias_palhaco": {
+        "file": "fantasias_palhaco_ref.png",
+        "no_trapped": True,
+        "walk": [(474, 795, 645, 1195), (683, 795, 879, 1195), (887, 795, 1071, 1195), (1082, 795, 1238, 1195)],
+        "walk_scale": 7.0,
+        "portraits": [(567, 92, 873, 388), (903, 92, 1197, 388), (567, 410, 873, 718), (903, 410, 1197, 718)],
+        "portrait_scale": 7.0,
+        "full": (40, 30, 545, 1215),
+        # a arte grande encosta no primeiro boneco da caminhada: apaga ele só para a arte grande
+        "full_blank": [(470, 780, 545, 1215)],
+    },
+    "fantasias_terno": {
+        "file": "fantasias_terno_ref.png",
+        "walk": [(471, 815, 636, 1200), (646, 815, 838, 1200), (850, 815, 1044, 1200), (1057, 815, 1226, 1200)],
+        "walk_scale": 7.0,
+        "portraits": [(558, 76, 864, 388), (883, 76, 1191, 388), (558, 414, 864, 733), (883, 414, 1191, 733)],
+        "portrait_scale": 7.4,
+        "full": (30, 15, 470, 1235),
+    },
+    "fantasias_listrado": {
+        "file": "fantasias_listrado_ref.png",
+        "no_trapped": True,
+        "walk": [(474, 797, 643, 1195), (661, 797, 848, 1195), (859, 797, 1046, 1195), (1061, 797, 1222, 1195)],
+        "walk_scale": 7.0,
+        "portraits": [(563, 74, 868, 392), (885, 74, 1199, 392), (563, 411, 868, 729), (885, 411, 1199, 729)],
+        "portrait_scale": 7.6,
+        "full": (25, 10, 500, 1215),
+        "full_blank": [(476, 790, 505, 1215)],
+    },
+    "fantasias_aranha": {
+        # 5 bonecos na tira: frente, 3 de lado, costas (usa frente, 2 de lado e costas)
+        "file": "fantasias_aranha_ref.png",
+        "walk": [(474, 802, 615, 1195), (624, 802, 781, 1195), (780, 802, 937, 1195), (1088, 802, 1234, 1195)],
+        "walk_scale": 7.0,
+        "portraits": [(563, 80, 868, 372), (891, 80, 1194, 372), (563, 400, 868, 700), (891, 400, 1194, 700)],
+        "portrait_scale": 7.0,
+        "full": (35, 20, 455, 1215),
+    },
     "calebe": {
         # cachorro: tira inferior = 4 poses de lado + 1 de costas
         "file": "calebe_ref.png",
@@ -217,7 +292,8 @@ def big_components(mask: np.ndarray, min_size: int) -> np.ndarray:
 
 
 def cutout(
-    img: np.ndarray, bg: np.ndarray, shadow: tuple[int, int, int] = DEFAULT_SHADOW, bg_tol: int = 70
+    img: np.ndarray, bg: np.ndarray, shadow: tuple[int, int, int] = DEFAULT_SHADOW, bg_tol: int = 70,
+    no_trapped: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Máscaras (sem bolsões internos, com bolsões) via flood fill do fundo + sombra."""
     h, w, _ = img.shape
@@ -226,6 +302,9 @@ def cutout(
     trapped = np.zeros((h, w), bool)
     trapped[int(h * 0.6):] = np.abs(img - bg).sum(-1)[int(h * 0.6):] < min(40, int(bg_tol * 0.6))
     trapped = big_components(trapped, 200)
+    if no_trapped:
+        # roupa clara quase da cor do fundo (calça da Evelyn): não abrir buracos internos
+        trapped[:] = False
     outside = np.zeros((h, w), bool)
     q: deque[tuple[int, int]] = deque()
     for x in range(w):
@@ -359,6 +438,7 @@ def walk_from_sheet(
     target_h: int = 43,
     cycle: list[list[int]] | None = None,
     row_order: list[int] | None = None,
+    white_bg: bool = False,
 ) -> Image.Image:
     """Monta o spritesheet a partir de uma folha 4x4 (linhas: baixo, esquerda,
     direita, cima) desenhada sobre fundo de cor sólida.
@@ -368,7 +448,23 @@ def walk_from_sheet(
     """
     img = Image.open(os.path.join(REF, file))
     src = np.array(img.convert("RGB")).astype(int)
-    if img.mode == "RGBA" and np.array(img)[5, 5, 3] == 0:
+    if white_bg:
+        # fundo branco/quadriculado "desenhado": remove só o claro ligado às bordas
+        from scipy import ndimage
+
+        light = (src.min(-1) > 225) & ((src.max(-1) - src.min(-1)) < 18)
+        lab, _ = ndimage.label(light)
+        border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+        bgmask = np.isin(lab, list(border))
+        # franja do quadriculado: pixels claros e sem cor encostados no fundo
+        fringe = (src.min(-1) > 150) & ((src.max(-1) - src.min(-1)) < 30)
+        for _ in range(4):
+            grow = ndimage.binary_dilation(bgmask) & fringe & ~bgmask
+            if not grow.any():
+                break
+            bgmask |= grow
+        opaque = ~bgmask
+    elif img.mode == "RGBA" and np.array(img)[5, 5, 3] == 0:
         # folha com fundo transparente
         opaque = np.array(img)[..., 3] > 127
     else:
@@ -462,8 +558,12 @@ def save_portraits_and_full(name: str, cfg: dict, src: np.ndarray, bg: np.ndarra
 
     # Arte grande para o menu
     x0, y0, x1, y1 = cfg["full"]
+    if cfg.get("full_blank"):
+        src = src.copy()
+        for bx0, by0, bx1, by1 in cfg["full_blank"]:
+            src[by0:by1, bx0:bx1] = bg
     crop = src[y0:y1, x0:x1]
-    strict, loose = cutout(crop, bg)
+    strict, loose = cutout(crop, bg, no_trapped=cfg.get("no_trapped", False))
     full = trim(merge_small_holes(downsample(crop, strict, FULL_SCALE), downsample(crop, loose, FULL_SCALE), 12))
     full.save(os.path.join(OUT, f"{name}_full.png"))
 
@@ -477,7 +577,7 @@ def process(name: str, cfg: dict) -> None:
     for box in cfg["walk"]:
         x0, y0, x1, y1 = box
         crop = src[y0:y1, x0:x1]
-        strict, loose = cutout(crop, bg, tuple(cfg.get("shadow", DEFAULT_SHADOW)), cfg.get("bg_tol", 70))
+        strict, loose = cutout(crop, bg, tuple(cfg.get("shadow", DEFAULT_SHADOW)), cfg.get("bg_tol", 70), cfg.get("no_trapped", False))
         poses.append(trim(keep_largest(despeckle(merge_small_holes(
             downsample(crop, strict, ws), downsample(crop, loose, ws))))))
     if cfg.get("quadruped"):
@@ -525,6 +625,13 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     import sys
     only = set(sys.argv[1:])
+    for n, c in WALK_ONLY.items():
+        if not only or n in only:
+            sheet = walk_from_sheet(c["file"], row_order=c.get("walk_rows"), white_bg=c.get("white_bg", False))
+            if c.get("stable_head"):
+                sheet = stable_heads(sheet, c["stable_head"])
+            sheet.save(os.path.join(OUT, f"{n}_walk.png"))
+            print(f"{n}: walk {sheet.size}")
     for n, c in CHARACTERS.items():
         if not only or n in only:
             process(n, c)

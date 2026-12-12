@@ -16,6 +16,7 @@ import { SoundEngine } from '../audio/AudioEngine';
 import { SettingsMenu, type MenuKey } from '../ui/SettingsMenu';
 import { EndOfDayPanel } from '../ui/EndOfDayPanel';
 import type { DayReportData } from '../systems/DayReport';
+import { adaptText } from '../protagonist';
 
 
 /** Interface sobreposta ao mundo (câmera própria, sem zoom). */
@@ -59,7 +60,7 @@ export class UIScene extends Phaser.Scene {
     this.endPanel = new EndOfDayPanel(this);
     this.menu = new SettingsMenu(this, {
       title: 'PAUSADO',
-      subtitle: 'Vivi está fingindo que arruma uma etiqueta. O progresso é salvo sozinho.',
+      subtitle: adaptText('Vivi está fingindo que arruma uma etiqueta. O progresso é salvo sozinho.'),
       before: [{ label: 'Retomar', action: () => this.menu.close() }],
       after: [{ label: 'Salvar e voltar ao menu', action: () => EventBus.emit(GameEvents.BackToMenu), danger: true }],
       onClose: () => this.closePause(),

@@ -155,8 +155,12 @@ export class DialogBox {
     this.nameText
       .setText(ch.name)
       .setColor(ch.nameColor)
+      .setScale(1)
       .setPosition(sx + SIDE_W / 2, ny + nh / 2 - 1)
       .setVisible(true);
+    // nomes compridos (ex.: "Matheus Fantasias") encolhem para caber na plaquinha
+    const maxW = SIDE_W - 28;
+    if (this.nameText.width > maxW) this.nameText.setScale(maxW / this.nameText.width);
     this.nextArrow.setPosition(X + TEXT_W - 36, Y + H - 32);
   }
 

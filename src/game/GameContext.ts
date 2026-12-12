@@ -1,4 +1,5 @@
 import { DailyTaskSystem } from './systems/DailyTaskSystem';
+import { setProtagonist, type ProtagonistId } from './protagonist';
 import { DialogueSystem } from './systems/DialogueSystem';
 import { FriendshipSystem } from './systems/FriendshipSystem';
 import { InventorySystem } from './systems/InventorySystem';
@@ -31,7 +32,9 @@ export class GameContext {
   /** Dia encerrado (tela de resumo). */
   ended = false;
 
-  constructor(save: SaveData | null) {
+  constructor(save: SaveData | null, chosen?: ProtagonistId) {
+    // o protagonista vem do save (ou da seleção, num jogo novo) antes de tudo
+    setProtagonist(save?.protagonist ?? chosen ?? 'vivi');
     this.time = new TimeSystem(save?.minutes, save?.day);
     this.stats = new StatsSystem(save?.energy, save?.moneyCents);
     this.inventory = new InventorySystem(save?.inventory);

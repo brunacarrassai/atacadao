@@ -3,6 +3,7 @@ import { GAME_WIDTH } from '../constants';
 import { GameEvents, type ToastPayload } from '../events';
 import type { Listen } from './types';
 import { drawPanel, uiText } from './uiKit';
+import { adaptText } from '../protagonist';
 
 /** Avisos rápidos no topo da tela ("Pegou: caixa de arroz"). */
 export class Toasts {
@@ -15,7 +16,8 @@ export class Toasts {
     listen(GameEvents.Toast, (p: ToastPayload) => this.show(p));
   }
 
-  show({ text, icon }: ToastPayload): void {
+  show({ text: raw, icon }: ToastPayload): void {
+    const text = adaptText(raw);
     const s = this.scene;
     const label = uiText(s, 0, 0, text, { size: 17, bold: true }).setOrigin(0, 0.5);
     const iconW = icon ? 40 : 0;

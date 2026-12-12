@@ -10,6 +10,9 @@ import { drawPanel, uiText } from './uiKit';
 
 const SLOT = 48;
 /** Aparelho de toque (celular): sem dica flutuante, que não some sem mouse. */
+/** Itens que dá pra usar com F (verbo mostrado na dica). */
+const USABLE: Partial<Record<string, string>> = { cafe_viagem: 'tomar', maconha: 'usar' };
+
 const TOUCH = () => typeof document !== 'undefined' && document.body.classList.contains('touch');
 const GAP = 4;
 const PAD = 12;
@@ -81,7 +84,10 @@ export class InventoryBar {
     this.root = scene.add.container(0, 0, [g, ...this.numbers, ...this.icons, this.cursor, this.nameLabel]);
     listen(GameEvents.InventoryChanged, () => {
       this.render();
-      if (!this.ctx.inventory.selectedItem) this.nameLabel.setVisible(false);
+      const sel = this.ctx.inventory.selectedItem;
+      if (!sel) this.nameLabel.setVisible(false);
+      // item usável selecionado: a dica "F para usar" fica na tela
+      else if (USABLE[sel]) this.showName();
     });
     listen(GameEvents.InventorySelected, () => {
       this.drawCursor();
@@ -129,7 +135,8 @@ export class InventoryBar {
       return;
     }
     const item = ITEMS[id];
-    const hint = id === 'cafe_viagem' ? '  ·  F: tomar' : item.kind === 'gift' ? '  ·  fale com alguém para dar' : '';
+    const verb = USABLE[id];
+    const hint = verb ? `  ·  aperte F para ${verb}` : item.kind === 'gift' ? '  ·  fale com alguém para dar' : '';
     this.nameText.setText(item.name + hint);
     const w = this.nameText.width + 24;
     const h = 28;
@@ -140,7 +147,8 @@ export class InventoryBar {
     drawPanel(this.nameBg, cx - w / 2, cy - h / 2, w, h, { thin: true });
     this.nameText.setPosition(cx, cy - 1);
     this.nameLabel.setVisible(true);
-    this.nameTimer = this.scene.time.delayedCall(1800, () => this.nameLabel.setVisible(false));
+    // itens usáveis mantêm a dica enquanto estiverem selecionados
+    if (!verb) this.nameTimer = this.scene.time.delayedCall(1800, () => this.nameLabel.setVisible(false));
   }
 
   private showTip(slot: number, cx: number, top: number): void {

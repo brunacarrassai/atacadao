@@ -9,6 +9,7 @@ import { toast } from '../events';
 import type { GameContext } from '../GameContext';
 import { FriendshipSystem } from '../systems/FriendshipSystem';
 import { emitGiftGiven } from './GiftEffects';
+import { giveBouquet } from './Dating';
 
 /** Qualquer personagem com quem dá pra conversar (NPC parado ou que perambula). */
 export interface Talker {
@@ -19,6 +20,8 @@ export interface Talker {
   area: Phaser.Geom.Rectangle;
   startTalk(towards: { x: number; y: number }): void;
   endTalk(): void;
+  /** Fora do lugar de sempre (não dá pra conversar ali). */
+  away?: boolean;
 }
 
 /** Topo visível do personagem (o Calebe é baixinho dentro de um quadro alto). */
@@ -33,6 +36,7 @@ export function talkLabel(ctx: GameContext, id: CharacterId, fallback: string): 
   if (!sel) return fallback;
   const def = FRIEND_DEFS[id];
   const name = CHARACTERS[id].name;
+  if (sel === 'buque' && id === 'bruna') return `Entregar o buquê para ${name}`;
   if (def.favorite?.item === sel) return `Dar ${ITEMS[sel].name.toLowerCase()} para ${name}`;
   if (sel === 'cafe_viagem' && !def.noCoffee) return `Dar café para ${name}`;
   return fallback;
@@ -67,6 +71,12 @@ export async function socialTalk(d: SocialDeps, normal: () => Promise<void>, pri
     // o presente é o item SELECIONADO na barra (teclas 1-6 / rodinha do mouse)
     const sel = ctx.inventory.selectedItem;
     const fav = def.favorite;
+    // 0) buquê: com a Bruna pode começar o namoro; com os outros, só um sorriso
+    if (!priority && sel === 'buque' && id !== 'calebe') {
+      await giveBouquet(ctx, id);
+      fr.registerDailyTalk(id, day, FRIENDSHIP_GAIN.dailyTalk);
+      return;
+    }
     // 1) presente favorito (vale muito mais; um por dia, separado do café)
     if (!priority && fav && sel === fav.item) {
       if (fr.canGiftFavorite(id, day)) {

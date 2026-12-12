@@ -141,6 +141,54 @@ export const POKER_FRIENDS: PokerFriend[] = [
     },
   },
   {
+    id: 'vivi',
+    style: { tight: 0.55, aggro: 0.45, bluff: 0.2 },
+    lines: {
+      raise: ['Aumento. Com o rótulo pra frente.'],
+      call: ['Pago. Organizadinho.'],
+      fold: ['Desisto. Essa mão tá fora da ordem.'],
+      win: ['Primeiro pote da novata!'],
+      lose: ['Tudo bem, eu repunho.'],
+      bust: ['Acabaram as fichas. Volto pros corredores.'],
+    },
+  },
+  {
+    id: 'evelyn',
+    style: { tight: 0.6, aggro: 0.45, bluff: 0.15 },
+    lines: {
+      raise: ['Aumento. Conferido.'],
+      call: ['Pago. Troco certinho.'],
+      fold: ['Desisto. Essa mão deu diferença.'],
+      win: ['Caixa fechado sem diferença!'],
+      lose: ['Chama a fiscal... ah, sou eu.'],
+      bust: ['Sem fichas. Vou contar gaveta.'],
+    },
+  },
+  {
+    id: 'luiz',
+    style: { tight: 0.5, aggro: 0.55, bluff: 0.4 },
+    lines: {
+      raise: ['Aumento. Cara séria.'],
+      call: ['Pago.'],
+      fold: ['Desisto. Dando ré.'],
+      win: ['Essa é minha cara de feliz.'],
+      lose: ['Bip bip bip.'],
+      bust: ['Acabou. Volto pra paleteira.'],
+    },
+  },
+  {
+    id: 'alano',
+    style: { tight: 0.45, aggro: 0.35, bluff: 0.3 },
+    lines: {
+      raise: ['Aumento. Na calma.'],
+      call: ['Pago. Tranquilo.'],
+      fold: ['Desisto. Essa puxa pra esquerda.'],
+      win: ['Esse pote vai pro conserto do carrinho 7.'],
+      lose: ['Faz parte.'],
+      bust: ['Sem fichas. Vou alinhar os carrinhos.'],
+    },
+  },
+  {
     id: 'emi',
     style: { tight: 0.65, aggro: 0.35, bluff: 0.1 },
     lines: {

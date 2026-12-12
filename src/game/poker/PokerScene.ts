@@ -12,6 +12,7 @@ import { cardKey, evaluate } from './cards';
 import { makeCardTextures } from './cardArt';
 import { decide, friendLine, POKER_FRIENDS, type PokerFriend } from './opponents';
 import { PokerGame, type ActionEvent } from './PokerGame';
+import { protagonist, protagonistInfo } from '../protagonist';
 
 /** Entrada: R$ 5,00 = 100 fichas (5 centavos cada). */
 export const BUY_IN_CENTS = 500;
@@ -90,7 +91,7 @@ export class PokerScene extends Phaser.Scene {
     this.rebuys = 0;
 
     const players = [
-      { id: 'vivi', name: 'Vivi', chips: BUY_IN_CHIPS },
+      { id: protagonist(), name: protagonistInfo().name, chips: BUY_IN_CHIPS },
       ...data.opponents.map((id) => ({ id, name: CHARACTERS[id].name, chips: BUY_IN_CHIPS })),
     ];
     this.friends = [null, ...data.opponents.map((id) => POKER_FRIENDS.find((f) => f.id === id) ?? null)];
@@ -260,7 +261,7 @@ export class PokerScene extends Phaser.Scene {
     const old = this.friends[i];
     if (old) this.say(i, friendLine(old, 'bust'));
     const seated = new Set(this.poker.seats.map((s) => s.id));
-    const pool = POKER_FRIENDS.filter((f) => !seated.has(f.id));
+    const pool = POKER_FRIENDS.filter((f) => !seated.has(f.id) && f.id !== protagonist());
     const f = pool[Math.floor(Math.random() * pool.length)];
     if (!f) return;
     this.friends[i] = f;

@@ -1,7 +1,37 @@
 import type { DialogueLine } from './dialogues';
 
 /** Tarefas que podem ser sorteadas a partir do dia 2. */
-export type DailyTaskId = 'chao_molhado' | 'senhas_acougue' | 'validade' | 'caixa_pico';
+export type DailyTaskId =
+  | 'chao_molhado'
+  | 'validade'
+  | 'padaria'
+  | 'carrinhos'
+  | 'caixa_pico'
+  | 'senhas_acougue'
+  | 'etiquetas'
+  | 'hortifruti'
+  | 'caixas_vazias';
+
+/**
+ * Turnos do expediente. Cada tarefa pertence a um turno e só pode ser feita
+ * nele; quando o turno acaba, o que ficou para trás é "perdida".
+ */
+export type ShiftId = 'manha' | 'almoco' | 'tarde';
+
+export interface ShiftDef {
+  id: ShiftId;
+  label: string;
+  from: number;
+  to: number;
+  /** Quantas tarefas desse turno são sorteadas por dia. */
+  count: number;
+}
+
+export const SHIFTS: ShiftDef[] = [
+  { id: 'manha', label: 'Manhã', from: 8 * 60, to: 12 * 60, count: 2 },
+  { id: 'almoco', label: 'Almoço', from: 12 * 60, to: 14 * 60, count: 2 },
+  { id: 'tarde', label: 'Tarde', from: 14 * 60, to: 17 * 60, count: 2 },
+];
 
 export interface DailyTaskDef {
   id: DailyTaskId;
@@ -12,34 +42,56 @@ export interface DailyTaskDef {
   reward: number;
   /** Minutos do relógio gastos em cada ação. */
   minutes: number;
-  /** Janela de horário (minutos do dia) em que a tarefa pode ser feita. */
-  window?: { from: number; to: number };
+  shift: ShiftId;
+  /** Janela de horário (minutos do dia), igual à do turno. */
+  window: { from: number; to: number };
 }
 
-export const DAILY_TASKS: Record<DailyTaskId, DailyTaskDef> = {
-  chao_molhado: { id: 'chao_molhado', text: 'Secar as poças nos corredores', required: 3, reward: 500, minutes: 5 },
-  senhas_acougue: { id: 'senhas_acougue', text: 'Chamar senhas no açougue', required: 5, reward: 500, minutes: 3 },
-  validade: { id: 'validade', text: 'Conferir validade nas prateleiras marcadas', required: 4, reward: 500, minutes: 4 },
-  caixa_pico: {
-    id: 'caixa_pico',
-    text: 'Ajudar no caixa 2 na hora do pico (12:00-14:00)',
-    required: 3,
-    reward: 700,
-    minutes: 8,
-    window: { from: 12 * 60, to: 14 * 60 },
-  },
+const shiftWindow = (id: ShiftId) => {
+  const s = SHIFTS.find((x) => x.id === id)!;
+  return { from: s.from, to: s.to };
 };
 
-export const DAILY_TASK_COUNT = 3;
+const task = (d: Omit<DailyTaskDef, 'window'>): DailyTaskDef => ({ ...d, window: shiftWindow(d.shift) });
+
+export const DAILY_TASKS: Record<DailyTaskId, DailyTaskDef> = {
+  // manhã (08:00-12:00): sorteia 2
+  chao_molhado: task({ id: 'chao_molhado', text: 'Secar as poças nos corredores', required: 3, reward: 500, minutes: 5, shift: 'manha' }),
+  validade: task({ id: 'validade', text: 'Conferir validade nas prateleiras marcadas', required: 4, reward: 500, minutes: 4, shift: 'manha' }),
+  padaria: task({ id: 'padaria', text: 'Repor pão nas estantes da padaria', required: 3, reward: 500, minutes: 4, shift: 'manha' }),
+  carrinhos: task({ id: 'carrinhos', text: 'Recolher carrinhos largados na loja', required: 4, reward: 500, minutes: 3, shift: 'manha' }),
+  // almoço (12:00-14:00): as duas, todo dia
+  caixa_pico: task({ id: 'caixa_pico', text: 'Ajudar no caixa 2 na hora do pico', required: 3, reward: 700, minutes: 8, shift: 'almoco' }),
+  senhas_acougue: task({ id: 'senhas_acougue', text: 'Chamar senhas no açougue', required: 5, reward: 500, minutes: 3, shift: 'almoco' }),
+  // tarde (14:00-17:00): sorteia 2
+  etiquetas: task({ id: 'etiquetas', text: 'Trocar etiquetas das ofertas da tarde', required: 4, reward: 500, minutes: 4, shift: 'tarde' }),
+  hortifruti: task({ id: 'hortifruti', text: 'Separar frutas machucadas na banca da Lui', required: 3, reward: 500, minutes: 5, shift: 'tarde' }),
+  caixas_vazias: task({ id: 'caixas_vazias', text: 'Desmontar caixas vazias no estoque', required: 3, reward: 500, minutes: 4, shift: 'tarde' }),
+};
+
+export const DAILY_TASK_COUNT = SHIFTS.reduce((n, s) => n + s.count, 0);
 /** Bônus por concluir todas as tarefas do dia. */
-export const DAILY_ALL_BONUS = 1000;
+export const DAILY_ALL_BONUS = 1500;
+
+/** "da manhã", "do almoço", "da tarde". */
+export const SHIFT_OF: Record<ShiftId, string> = { manha: 'da manhã', almoco: 'do almoço', tarde: 'da tarde' };
+
+export function shiftAt(minutes: number): ShiftDef | undefined {
+  return SHIFTS.find((s) => minutes >= s.from && minutes < s.to);
+}
+
+export function shiftDef(id: ShiftId): ShiftDef {
+  return SHIFTS.find((s) => s.id === id)!;
+}
+
+export const clockLabel = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 const vivi = (text: string, expression: DialogueLine['expression'] = 'neutral'): DialogueLine => ({ speaker: 'vivi', text, expression });
 const narr = (text: string): DialogueLine => ({ speaker: 'narrador', text });
 
 export const DAILY_LINES = {
-  intro: (tasks: string[]): DialogueLine[] => [
-    narr(`Tarefas do dia no quadro: ${tasks.join(', ')}.`),
+  intro: (morning: string[], total: number): DialogueLine[] => [
+    narr(`Quadro de tarefas: ${total} tarefas hoje, divididas em manhã, almoço e tarde. Pra agora: ${morning.join(' e ')}.`),
     vivi('Bora. [Tab] mostra a lista.', 'happy'),
   ],
   puddle: [
@@ -72,6 +124,40 @@ export const DAILY_LINES = {
     [narr('Um senhor pergunta se o pão do Thiago é de hoje.'), vivi('É de hoje às cinco da manhã. Mais fresco impossível.', 'happy')],
     [narr('A Babi, do lado, passa 3 clientes enquanto a Vivi passa 1.'), vivi('Ela nem olha pro teclado!', 'surprised')],
   ] as DialogueLine[][],
-  tooEarly: [vivi('O pico do caixa é só a partir do meio-dia. Agora tá tranquilo.')],
-  tooLate: [vivi('O pico já passou. A Babi deu conta sozinha... de novo.')],
+  bread: [
+    [narr('Vivi enche a estante com pão francês quentinho.'), vivi('O cheiro disso devia ser proibido antes do almoço.', 'happy')],
+    [narr('Bisnaguinha, pão de forma, pão de leite. Tudo alinhado.'), vivi('O Thiago vai ficar orgulhoso. Ou nem vai perceber. Os dois.')],
+    [narr('Vivi repõe a estante.'), vivi('Um pãozinho caiu. Regra dos cinco segundos não vale no trabalho. Infelizmente.')],
+    [narr('A estante volta a ficar cheia.'), vivi('Três clientes já tão olhando. Eles sentem o cheiro de longe.', 'surprised')],
+  ] as DialogueLine[][],
+  cart: [
+    [narr('Vivi empurra o carrinho de volta pra entrada.'), vivi('Um carrinho com um único pacote de miojo dentro. De novo.', 'surprised')],
+    [narr('Carrinho recolhido.'), vivi('Esse puxa pra esquerda. Deve ser o famoso carrinho 7.')],
+    [narr('Vivi encaixa o carrinho na fila.'), vivi('O Alano vai aprovar esse alinhamento.', 'happy')],
+    [narr('Mais um carrinho de volta.'), vivi('Tinha uma lista de compras esquecida aqui. "Ovo, leite, coragem."')],
+  ] as DialogueLine[][],
+  price: [
+    [narr('Vivi troca a etiqueta: OFERTA DA TARDE.'), vivi('Ficou reto. Primeira vez que fica reto.', 'happy')],
+    [narr('Etiqueta nova no lugar.'), vivi('Desconto de 10 centavos. O povo vai enlouquecer.')],
+    [narr('Vivi cola a etiqueta amarela.'), vivi('A Ruiva vai dizer que a fonte tá errada. A fonte sempre tá errada.')],
+    [narr('Preço trocado.'), vivi('Leve 3, pague 3. Quem escreveu isso?', 'surprised')],
+  ] as DialogueLine[][],
+  fruit: [
+    [narr('Vivi separa as bananas mais pretinhas.'), vivi('Essas vão virar bolo. Na minha cabeça, pelo menos.')],
+    [narr('Três maçãs amassadas vão pra caixa de baixa.'), vivi('A Lui olhou de longe como se eu tivesse machucado um filho dela.', 'surprised')],
+    [narr('Vivi tira os tomates moles do fundo.'), vivi('Por que sempre fica o mole no fundo? É uma lei da natureza?')],
+    [narr('A banca fica bonita de novo.'), vivi('Kiwi tá perfeito. A Keila vai passar aqui daqui a pouco, certeza.', 'happy')],
+  ] as DialogueLine[][],
+  boxes: [
+    [narr('Vivi desmonta a caixa e empilha o papelão.'), vivi('O Tito vai querer esse pra soneca. Vou deixar separado.', 'happy')],
+    [narr('Fita, estilete, papelão achatado.'), vivi('Desmontar caixa é estranhamente satisfatório.')],
+    [narr('Mais uma caixa vazia a menos.'), vivi('Quem guarda caixa vazia de volta na prateleira? Quem?!', 'surprised')],
+    [narr('Papelão empilhado no canto.'), vivi('O Luiz passou com a paleteira e fez joinha. Acho que foi joinha.')],
+  ] as DialogueLine[][],
+  shiftStart: {
+    almoco: 'Hora do almoço: o pico começou! Caixa 2 e senhas do açougue.',
+    tarde: 'Tarefas da tarde liberadas!',
+  } as Partial<Record<ShiftId, string>>,
+  tooEarly: (shift: ShiftId, at: string): DialogueLine[] => [vivi(`Isso é tarefa ${SHIFT_OF[shift]}. Só a partir das ${at}.`)],
+  tooLate: [vivi('Essa já passou da hora. Fica pra amanhã.')],
 };

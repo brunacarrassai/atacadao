@@ -1,5 +1,5 @@
 import { seededRandom } from '../art/Painter';
-import { DAILY_TASK_COUNT, DAILY_TASKS, type DailyTaskDef, type DailyTaskId } from '../data/dailyTasks';
+import { DAILY_TASKS, SHIFTS, type DailyTaskDef, type DailyTaskId } from '../data/dailyTasks';
 import { EventBus, GameEvents } from '../events';
 
 export interface DailyTaskState {
@@ -25,6 +25,12 @@ export interface DailyTargets {
   floorTiles: string[];
   /** Prateleiras comuns (fora da missão). */
   shelves: string[];
+  /** Estantes da padaria. */
+  breadRacks: string[];
+  /** Tiles livres da frente da loja (carrinhos largados). */
+  frontTiles: string[];
+  /** Tiles livres do estoque (caixas vazias). */
+  stockTiles: string[];
 }
 
 /** Sorteia e acompanha as tarefas diárias (a partir do dia 2). */
@@ -82,14 +88,23 @@ export class DailyTaskSystem {
       while (out.length < n && copy.length) out.push(copy.splice(Math.floor(rnd() * copy.length), 1)[0]);
       return out;
     };
-    const ids = pick(Object.keys(DAILY_TASKS) as DailyTaskId[], DAILY_TASK_COUNT);
+    // cada turno sorteia as suas tarefas (manhã, almoço, tarde)
+    const all = Object.values(DAILY_TASKS);
+    const ids = SHIFTS.flatMap((s) => pick(all.filter((t) => t.shift === s.id).map((t) => t.id), s.count));
+    const shelves = [...pool.shelves];
     const tasks: DailyTaskState[] = ids.map((id) => {
       const st: DailyTaskState = { id, progress: 0, targets: [], doneTargets: [], rewarded: false };
-      if (id === 'chao_molhado') st.targets = pick(pool.floorTiles, DAILY_TASKS[id].required);
-      if (id === 'validade') {
-        st.targets = pick(pool.shelves, DAILY_TASKS[id].required);
-        st.bad = pick(st.targets, 1 + Math.floor(rnd() * 2));
+      const n = DAILY_TASKS[id].required;
+      if (id === 'chao_molhado') st.targets = pick(pool.floorTiles, n);
+      if (id === 'carrinhos') st.targets = pick(pool.frontTiles, n);
+      if (id === 'caixas_vazias') st.targets = pick(pool.stockTiles, n);
+      if (id === 'padaria') st.targets = pick(pool.breadRacks, n);
+      if (id === 'validade' || id === 'etiquetas') {
+        st.targets = pick(shelves, n);
+        // validade e etiquetas não marcam a mesma prateleira
+        for (const t of st.targets) shelves.splice(shelves.indexOf(t), 1);
       }
+      if (id === 'validade') st.bad = pick(st.targets, 1 + Math.floor(rnd() * 2));
       return st;
     });
     // ordem fixa no painel

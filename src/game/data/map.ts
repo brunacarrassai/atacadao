@@ -97,7 +97,10 @@ export type MapObjectType =
   | 'sofa'
   | 'lockers'
   | 'plant'
-  | 'waterCooler';
+  | 'waterCooler'
+  | 'flowerBucket'
+  | 'stockFridge'
+  | 'cardboard';
 
 export interface MapObject {
   id: string;
@@ -220,9 +223,13 @@ export const MAP_OBJECTS: MapObject[] = [
   { id: 'butcher_case_1', type: 'butcherCase', tx: 37, ty: 16, w: 3 },
   { id: 'butcher_case_2', type: 'butcherCase', tx: 40, ty: 16, w: 3, text: 'carnes' },
   { id: 'ticket_machine', type: 'ticketMachine', tx: 43, ty: 16 },
+  { id: 'flower_bucket', type: 'flowerBucket', tx: 36, ty: 20 },
   { id: 'fruit_stand', type: 'fruitStand', tx: 37, ty: 20, w: 2 },
   // estoque também ficou maior: mais paletes
   { id: 'pallet_5', type: 'pallet', tx: 31, ty: 4, w: 2 },
+  // geladeira do estoque e o papelão escondido atrás dela (soneca do Tito no almoço)
+  { id: 'cardboard', type: 'cardboard', tx: 10, ty: 2, w: 3, noCollision: true },
+  { id: 'stock_fridge', type: 'stockFridge', tx: 10, ty: 3 },
   { id: 'wall_clock', type: 'wallClock', tx: 11, ty: 9, noCollision: true },
   { id: 'wet_sign', type: 'wetSign', tx: 17, ty: 16 },
   { id: 'checkout_1', type: 'checkout', tx: 3, ty: 21, w: 3, text: '1' },
@@ -245,7 +252,7 @@ export const SPAWNS = {
   bruna: { tx: 14, ty: 21 },
   keila: { tx: 27, ty: 19 },
   gio: { tx: 32, ty: 11 },
-  matheus: { tx: 22, ty: 24 },
+  matheus: { tx: 20, ty: 22 },
   tito: { tx: 9, ty: 5 },
   calebe: { tx: 11, ty: 20 },
   alana: { tx: 24, ty: 23 },
@@ -255,7 +262,13 @@ export const SPAWNS = {
   lui: { tx: 40, ty: 20 },
   thiago: { tx: 39, ty: 12 },
   emi: { tx: 38, ty: 15 },
+  alano: { tx: 30, ty: 21 },
+  evelyn: { tx: 7, ty: 20 },
+  luiz: { tx: 25, ty: 6 },
 };
+
+/** Lugar da Vivi quando ela é NPC (corredor do meio, entre as prateleiras). */
+export const VIVI_NPC_SPOT = { tx: 18, ty: 13 };
 
 /** Faixa de linhas (tiles) que conta como "corredores" da loja. */
 export const STORE_AISLE_ROWS = { from: 10, to: 20 };

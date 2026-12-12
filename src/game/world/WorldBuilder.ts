@@ -50,6 +50,8 @@ const COLLISION: Partial<Record<MapObjectType, { h: number; inset: number }>> = 
   lockers: { h: 18, inset: 0 },
   plant: { h: 10, inset: 5 },
   waterCooler: { h: 12, inset: 5 },
+  flowerBucket: { h: 10, inset: 5 },
+  stockFridge: { h: 14, inset: 1 },
 };
 
 /** Ajuste vertical (px) de objetos presos à parede, a partir do topo do tile. */

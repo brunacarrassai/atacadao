@@ -6,6 +6,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../constants';
 import type { DayReportData } from '../systems/DayReport';
 import { formatMoney } from '../systems/StatsSystem';
 import { drawPanel, uiText } from './uiKit';
+import { adaptText } from '../protagonist';
 
 const W = 800;
 const H = 500;
@@ -126,7 +127,7 @@ export class EndOfDayPanel {
       const img = add(s.add.image(tx + 150 + i * 30, by + 19, i < r.stars ? 'ui_star' : 'ui_star_empty').setScale(0));
       starImgs.push(img);
     }
-    add(uiText(s, tx, by + 40, r.comment.join(' '), { size: 16, wrap: W - (tx - X) - 40 }).setLineSpacing(4));
+    add(uiText(s, tx, by + 40, adaptText(r.comment.join(' ')), { size: 16, wrap: W - (tx - X) - 40 }).setLineSpacing(4));
 
     // estrelas aparecem uma a uma
     starImgs.forEach((img, i) =>

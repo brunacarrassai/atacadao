@@ -11,6 +11,7 @@ import type { WorldFx } from './WorldFx';
 import type { GiftEffects } from './GiftEffects';
 import { sfx } from '../audio/AudioEngine';
 import { BREAK_LINES } from '../data/breakRoom';
+import { BOUQUET_PRICE } from '../data/dating';
 
 const COFFEE_PRICE = 250;
 const COFFEE_ENERGY = 35;
@@ -206,6 +207,28 @@ export function registerWorldInteractions(d: WorldInteractionDeps): void {
       continue;
     }
 
+    if (def.type === 'flowerBucket') {
+      d.interactions.register({
+        id: def.id,
+        area: obj.area,
+        label: () => `Comprar um buquê (${formatMoney(BOUQUET_PRICE)})`,
+        anchor,
+        onInteract: () =>
+          void buyGift(
+            d,
+            'buque',
+            BOUQUET_PRICE,
+            [
+              { speaker: 'lui', text: 'Buquê? Hum. Escolhi as mais bonitas. Boa sorte com quem for.', expression: 'happy' },
+              { speaker: 'narrador', text: 'Vivi pegou: Buquê de flores.' },
+            ],
+            [{ speaker: 'vivi', text: 'Já tô com um buquê. Dois seria exagero. Ou não?' }],
+            [{ speaker: 'vivi', text: 'O buquê custa ' + formatMoney(BOUQUET_PRICE) + '. Minha carteira disse não.', expression: 'surprised' }],
+          ),
+      });
+      continue;
+    }
+
     if (def.type === 'fruitStand') {
       d.interactions.register({
         id: def.id,
@@ -391,7 +414,7 @@ async function searchLostFound(d: WorldInteractionDeps): Promise<void> {
   ctx.world.flags.lostFoundDay = ctx.time.day;
   ctx.inventory.add('maconha');
   await ctx.dialogue.play(DIALOGUES.lostFoundFind);
-  toast(`Pegou: ${ITEMS.maconha.name}`, ITEMS.maconha.icon);
+  toast(`Pegou: ${ITEMS.maconha.name} · aperte F para usar (ou dê pro Dorval)`, ITEMS.maconha.icon);
 }
 
 async function eatBread(d: WorldInteractionDeps): Promise<void> {
@@ -444,7 +467,7 @@ async function takeCoffeeToGo(d: WorldInteractionDeps): Promise<void> {
     return;
   }
   ctx.inventory.add('cafe_viagem');
-  toast('Pegou: Café para viagem', 'icon_cafe');
+  toast('Pegou: Café para viagem · selecione e aperte F para tomar', 'icon_cafe');
 }
 
 async function useEntrance(d: WorldInteractionDeps): Promise<void> {

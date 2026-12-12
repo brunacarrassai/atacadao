@@ -6,6 +6,8 @@ export interface DialogueLine {
   speaker: Speaker;
   text: string;
   expression?: Expression;
+  /** Não adaptar ao protagonista (ex.: falas da Vivi quando ela é NPC). */
+  keep?: boolean;
 }
 
 const anna = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'anna', text, expression });
@@ -24,6 +26,10 @@ const babi = (text: string, expression: Expression = 'neutral'): DialogueLine =>
 const fulber = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'fulber', text, expression });
 const lui = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'lui', text, expression });
 const thiago = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'thiago', text, expression });
+const alano = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'alano', text, expression });
+const evelyn = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'evelyn', text, expression });
+const luiz = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'luiz', text, expression });
+const fant = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'fantasias', text, expression });
 const emi = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'emi', text, expression });
 const narr = (text: string): DialogueLine => ({ speaker: 'narrador', text });
 
@@ -386,6 +392,134 @@ export const DIALOGUES = {
       days <= 1 ? 'Hoje é o último dia dele aqui. Amanhã a Bruna leva ele pra casa.' : 'A Bruna disse que ele fica aqui mais uns dias. Ele leva o cargo a sério.',
       'love',
     ),
+  ],
+  alanoIntro: [
+    alano('E aí. Pode passar, esse carrinho aqui tá comigo.'),
+    alano('Sou o Alano. Cuido dos carrinhos. Junto, alinho, destravo roda emperrada.', 'happy'),
+    vivi('Tem tanto carrinho assim pra cuidar?', 'surprised'),
+    alano('Você não faz ideia. Já achei carrinho no estacionamento, no estoque do Tito e uma vez dentro da padaria.', 'surprised'),
+    alano('Ninguém nunca explicou o da padaria.'),
+  ],
+  alanoHint: [
+    alano('A lista da Anna? Fala das prateleiras vazias nos corredores. Se precisar de carrinho pra levar as caixas, é só pedir.'),
+  ],
+  alanoCongrats: [
+    alano('Corredor cheio no primeiro dia. Respeito. Vou alinhar um carrinho em sua homenagem.', 'happy'),
+  ],
+  alanoIdle: [
+    [alano('O carrinho 7 puxa pra esquerda. Não adianta brigar com ele. Tem que aceitar.')],
+    [alano('Fila de carrinho alinhada é a coisa mais bonita dessa loja. Depois do pão de queijo do Thiago.', 'happy')],
+    [alano('O Calebe dorme dentro do carrinho às vezes. Esse eu deixo separado.', 'happy')],
+    [alano('Alguém deixou um carrinho no meio do corredor 2 com um único pacote de miojo dentro. Ainda tô processando.', 'surprised')],
+    [alano('Preto não mostra mancha de graxa de roda. Pensa nisso.')],
+    [alano('Se o Gio anunciar "carrinho abandonado" no alto-falante, sou eu que vou buscar. Sempre sou eu.')],
+  ],
+  evelynIntro: [
+    evelyn('Oi! Você é a nova? Prazer, Evelyn. Fiscal de caixa.', 'happy'),
+    evelyn('Se ouvir alguém gritar "chama a fiscal!", sou eu. Troco, cancelamento, cupom travado, tudo cai aqui.'),
+    vivi('Gritam muito?', 'surprised'),
+    evelyn('Umas quarenta vezes por dia. Já reconheço a voz da Ana e da Babi de olho fechado.', 'happy'),
+  ],
+  evelynHint: [
+    evelyn('A lista da Anna é das prateleiras vazias nos corredores. Corre que ela confere tudo no fim, igual eu confiro o caixa.'),
+  ],
+  evelynCongrats: [
+    evelyn('Corredores cheios! Se fosse caixa, fechava sem diferença nenhuma. Parabéns.', 'love'),
+  ],
+  evelynIdle: [
+    [evelyn('Alguém pagou um chiclete com nota de cem. Às oito da manhã. Eu respeito a coragem.', 'surprised')],
+    [evelyn('A Babi cancela item e fala "desculpa" pro leitor de código de barras. Toda vez.', 'happy')],
+    [evelyn('O segredo de fiscal é andar rápido sem parecer que tá correndo.')],
+    [evelyn('Tenho uma moedinha de um centavo da sorte na gaveta do caixa 1. Ninguém pode usar de troco.', 'happy')],
+    [evelyn('Quando o sistema trava, eu respiro, conto até três e desligo da tomada. Funciona mais que qualquer manual.')],
+  ],
+  luizIntro: [
+    luiz('Opa. Cuidado, a paleteira não tem freio de mão. Quer dizer, tem. Mas não confio.', 'surprised'),
+    luiz('Luiz. Eu levo os paletes do estoque pra loja.'),
+    vivi('Você tava com uma cara tão séria, achei que tava bravo.', 'surprised'),
+    luiz('Essa é a minha cara normal. Eu tô ótimo. Pode perguntar pro Tito.', 'happy'),
+  ],
+  luizHint: [
+    luiz('As caixas da lista da Anna tão aqui no estoque. Pega e leva pros corredores. Se quiser, eu levo na paleteira. Brincadeira, é sua tarefa.'),
+  ],
+  luizCongrats: [
+    luiz('Três prateleiras no primeiro dia, sem paleteira. Tô impressionado. Essa é minha cara de impressionado.', 'happy'),
+  ],
+  luizIdle: [
+    [luiz('O palete do óleo é o mais pesado. Eu deixo ele por último pra criar suspense.')],
+    [luiz('Uma vez a paleteira ficou sem bateria no meio do corredor 2. Fiquei lá parado, fingindo que era de propósito.', 'surprised')],
+    [luiz('O Tito confere, eu carrego. Somos tipo uma dupla de filme. Só que mais devagar.', 'happy')],
+    [luiz('Não é que eu sou sério. É que eu tô concentrado. O tempo todo.')],
+    [luiz('Se você ouvir um "bip bip bip" de ré, sai da frente. Sou eu. Pode ser eu imitando, mas sai mesmo assim.', 'happy')],
+  ],
+  fantasiasIntro: [
+    narr('Às cinco da tarde a porta da frente abre sozinha. Tem alguém parado no meio da loja, sorrindo demais.'),
+    fant('Oiiii. Você é a novata. Eu sei. Eu sei de tudo.', 'happy'),
+    vivi('Quem é você?! O expediente já acabou!', 'surprised'),
+    fant('Matheus. Matheus Fantasias. Eu não trabalho aqui. Eu só... apareço.', 'happy'),
+    fant('Todo dia às cinco. Cada dia com uma roupa. Ninguém sabe de onde eu venho. Nem eu. Hehehe.', 'love'),
+    vivi('...Vou fingir que isso é normal.'),
+  ],
+  fantasiasIdle: [
+    [fant('Se ouvir uma risada no estoque depois que fechar, sou eu. Se não for eu... corre.')],
+    [fant('Amanhã eu venho de outra coisa. Você não vai adivinhar. Ninguém nunca adivinha.', 'happy')],
+    [fant('Você andou, eu andei. Você parou, eu parei. A gente combina muito.', 'love')],
+    [fant('Não olha pra trás. Brincadeira, pode olhar. Eu tô na frente.', 'happy')],
+  ],
+  fantasias_palhaco_first: [
+    fant('Gostou do balão? É vermelho. Combina com... tudo. Hehehe.', 'happy'),
+    fant('Quer um? Eu tenho um pra cada funcionário. Já escrevi o nome de todo mundo neles.'),
+    vivi('O meu também?', 'surprised'),
+    fant('O seu eu escrevi duas vezes.', 'love'),
+  ],
+  fantasias_palhaco_idle: [
+    [fant('Depois que a loja fecha eu fico no cesto de brinquedos. As pelúcias me contam coisas.')],
+    [fant('Hehehe. Hehe. He. Desculpa, lembrei de uma coisa.', 'happy')],
+    [fant('A bolsinha? Tem confete. E outras coisas. Não abre.', 'surprised')],
+    [fant('Você olhou pra trás agora há pouco? Eu tava lá. Agora eu tô aqui.', 'happy')],
+    [fant('Tô sempre segurando o balão. Se eu soltar, ele vai embora. Igual todo mundo quando me vê.')],
+  ],
+  fantasias_listrado_first: [
+    fant('Boa noite, boa noite! Chapéu de palha, bengala listrada e nenhum motivo.', 'happy'),
+    vivi('Isso é uma bengala de doce?', 'surprised'),
+    fant('É. Eu lambi ela inteira no caminho. Quer experimentar? Hehehe.', 'happy'),
+    vivi('Não, obrigada.'),
+    fant('Mais pra mim. E pro Calebe.', 'love'),
+  ],
+  fantasias_listrado_idle: [
+    [fant('Eu sapateio no corredor 3 depois que todo mundo vai embora. O eco é perfeito. Ninguém aplaude.')],
+    [fant('A bengala não é pra andar. É pra bater no chão três vezes quando eu quero que as luzes pisquem. Às vezes funciona.', 'happy')],
+    [fant('Listra vermelha, listra branca, listra vermelha. Eu contei as do seu uniforme também. Fica entre nós.', 'love')],
+    [fant('Tira o chapéu pra você. Pronto. Agora coloca de volta. Pronto. Agora tira de novo. Hehehe.', 'happy')],
+    [fant('Por que eu me vesto assim? Porque alguém tem que manter o Atacadão elegante depois das cinco.')],
+  ],
+  fantasias_aranha_first: [
+    fant('...', 'neutral'),
+    vivi('Matheus? É você aí dentro?', 'surprised'),
+    fant('Talvez. Talvez não. Com a máscara ninguém sabe. Esse é o ponto.', 'happy'),
+    fant('Eu desci do teto do estoque agora há pouco. O Tito nem piscou.', 'surprised'),
+    vivi('Ele tava dormindo.', 'happy'),
+    fant('Mesmo assim. Respeito o profissionalismo dele.', 'love'),
+  ],
+  fantasias_aranha_idle: [
+    [fant('O correntão pesa uns três quilos. Faz parte do personagem. Que personagem? Não sei ainda.', 'happy')],
+    [fant('Passei a tarde no forro do teto. Dá pra ver a loja inteira lá de cima. Você coça a orelha quando tá pensando.', 'love')],
+    [fant('Não consigo comer com a máscara. Nem tirar. Tô assim desde terça. Hehehe.', 'surprised')],
+    [fant('Tem teia nos cantos da prateleira do macarrão. Não fui eu. Mas podia ter sido.')],
+    [fant('Debaixo dessa máscara tem um sorriso. Você não vê, mas tá aqui. O tempo todo. Olhando.', 'happy')],
+  ],
+  fantasias_terno_first: [
+    fant('Roupa nova. Roxo é a cor de quem pensa demais depois das cinco.', 'happy'),
+    fant('Passei a tarde ensaiando esse sorriso no espelho do banheiro do estoque.'),
+    vivi('E o Tito?', 'surprised'),
+    fant('O Tito saiu correndo. Achei uma ótima avaliação.', 'happy'),
+  ],
+  fantasias_terno_idle: [
+    [fant('Sabe o que é engraçado? O preço do feijão. Hahaha. Não, sério, você viu o preço do feijão?', 'happy')],
+    [fant('Eu vi você repondo prateleira hoje. Da porta. A tarde toda.')],
+    [fant('Tenho um plano. Envolve o alto-falante do Gio, um carrinho do Alano e trezentos sacos de pipoca.', 'happy')],
+    [fant('Não precisa ter medo. Precisa? Hehe. Não precisa.', 'love')],
+    [fant('Um dia eu vou te contar por que eu sorrio tanto. Hoje não. Hoje eu só sorrio.', 'happy')],
   ],
   thiagoIntro: [
     thiago('Opa! Cuidado que a bandeja tá quente.', 'surprised'),

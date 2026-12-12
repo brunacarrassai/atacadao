@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { clockLabel, SHIFTS } from '../data/dailyTasks';
 import { hexToNumber, PAL } from '../art/palette';
 import { GameEvents } from '../events';
 import type { GameContext } from '../GameContext';
@@ -34,7 +35,8 @@ export class QuestPanel {
     listen(GameEvents.QuestUpdated, () => this.render());
     listen(GameEvents.DailyUpdated, () => this.render());
     listen(GameEvents.TimeChanged, () => {
-      if (this.ctx.time.day !== this.renderedDay || this.ctx.time.minutes === 14 * 60) this.render();
+      const m = this.ctx.time.minutes;
+      if (this.ctx.time.day !== this.renderedDay || SHIFTS.some((sh) => sh.from === m || sh.to === m)) this.render();
     });
     this.render();
   }
@@ -172,33 +174,58 @@ export class QuestPanel {
       const checks = this.scene.add.graphics();
       items.push(checks);
       const m = this.ctx.time.minutes;
-      for (const t of daily.tasks) {
-        const def = daily.def(t.id);
-        const done = daily.isDone(t.id);
-        const missed = !done && !!def.window && m >= def.window.to;
-        const counter = def.required > 1 ? ` (${Math.min(t.progress, def.required)}/${def.required})` : '';
-        const suffix = missed ? ' - perdida' : '';
-        const color = done || missed ? '#8a7356' : PAL.ui.ink;
-        const txt = uiText(this.scene, X + 42, y, def.text + counter + suffix, { size: 16, color, wrap: W - 62 });
-        checks.fillStyle(hexToNumber(PAL.ui.frameDark), 1).fillRect(X + 18, y + 2, 16, 16);
-        checks.fillStyle(hexToNumber(done ? '#cfe8b0' : missed ? '#e6cfc0' : '#fff8e6'), 1).fillRect(X + 20, y + 4, 12, 12);
-        if (done) {
-          checks.fillStyle(hexToNumber('#3f8a33'), 1);
-          checks.fillRect(X + 22, y + 9, 2, 2);
-          checks.fillRect(X + 24, y + 11, 2, 2);
-          checks.fillRect(X + 26, y + 9, 2, 2);
-          checks.fillRect(X + 28, y + 7, 2, 2);
-          checks.fillRect(X + 30, y + 5, 2, 2);
+      // agrupado por turno: o turno de agora aparece inteiro, os outros numa linha só
+      for (const shift of SHIFTS) {
+        const list = daily.tasks.filter((t) => daily.def(t.id).shift === shift.id);
+        if (!list.length) continue;
+        const done = list.filter((t) => daily.isDone(t.id)).length;
+        if (m < shift.from) {
+          const line = uiText(this.scene, X + 18, y, `${shift.label} (${clockLabel(shift.from)}): ${list.length} tarefa${list.length > 1 ? 's' : ''}`, {
+            size: 14,
+            color: PAL.ui.inkSoft,
+          });
+          items.push(line);
+          y += line.height + 4;
+          continue;
         }
-        if (missed) {
-          checks.fillStyle(hexToNumber('#a0432f'), 1);
-          for (let i = 0; i < 8; i++) {
-            checks.fillRect(X + 22 + i, y + 6 + i, 2, 2);
-            checks.fillRect(X + 29 - i, y + 6 + i, 2, 2);
+        if (m >= shift.to) {
+          const missed = list.length - done;
+          const parts = [`${done}/${list.length} feita${done === 1 ? '' : 's'}`];
+          if (missed) parts.push(`${missed} perdida${missed > 1 ? 's' : ''}`);
+          const line = uiText(this.scene, X + 18, y, `${shift.label}: ${parts.join(', ')}`, {
+            size: 14,
+            color: missed ? '#a0432f' : '#3f8a33',
+          });
+          items.push(line);
+          y += line.height + 4;
+          continue;
+        }
+        const head = uiText(this.scene, X + 18, y, `${shift.label.toUpperCase()} · até ${clockLabel(shift.to)}`, {
+          size: 12,
+          bold: true,
+          color: '#8a2a1e',
+        });
+        items.push(head);
+        y += head.height + 4;
+        for (const t of list) {
+          const def = daily.def(t.id);
+          const isDone = daily.isDone(t.id);
+          const counter = def.required > 1 ? ` (${Math.min(t.progress, def.required)}/${def.required})` : '';
+          const color = isDone ? '#8a7356' : PAL.ui.ink;
+          const txt = uiText(this.scene, X + 42, y, def.text + counter, { size: 16, color, wrap: W - 62 });
+          checks.fillStyle(hexToNumber(PAL.ui.frameDark), 1).fillRect(X + 18, y + 2, 16, 16);
+          checks.fillStyle(hexToNumber(isDone ? '#cfe8b0' : '#fff8e6'), 1).fillRect(X + 20, y + 4, 12, 12);
+          if (isDone) {
+            checks.fillStyle(hexToNumber('#3f8a33'), 1);
+            checks.fillRect(X + 22, y + 9, 2, 2);
+            checks.fillRect(X + 24, y + 11, 2, 2);
+            checks.fillRect(X + 26, y + 9, 2, 2);
+            checks.fillRect(X + 28, y + 7, 2, 2);
+            checks.fillRect(X + 30, y + 5, 2, 2);
           }
+          items.push(txt);
+          y += txt.height + 6;
         }
-        items.push(txt);
-        y += txt.height + 6;
       }
     }
     drawPanel(g, X, Y, W, y - Y + 12);

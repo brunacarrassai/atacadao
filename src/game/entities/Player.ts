@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
 import { PLAYER_SPEED } from '../constants';
-import type { Direction } from '../data/characters';
+import type { CharacterId, Direction } from '../data/characters';
 import { Character } from './Character';
+
+/** Folhas de caminhada usadas só quando o personagem é o jogador. */
+export const PLAYER_SKINS = { dorval: 'dorval_player' } as const;
 
 export interface MoveInput {
   x: number;
@@ -11,15 +14,16 @@ export interface MoveInput {
 const BODY_W = 12;
 const BODY_H = 7;
 
-/** Vivi, controlada pelo jogador. */
+/** Protagonista (Vivi ou Dorval), controlado pelo jogador. */
 export class Player extends Character {
   declare body: Phaser.Physics.Arcade.Body;
   speedMultiplier = 1;
   /** Caixa carregada (aparece nas mãos da Vivi). */
   private carried: Phaser.GameObjects.Image;
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
-    super(scene, x, y, 'vivi');
+  constructor(scene: Phaser.Scene, x: number, y: number, id: CharacterId = 'vivi') {
+    // o Dorval jogador usa uma folha própria; como NPC ele continua com a de sempre
+    super(scene, x, y, id, id === 'dorval' ? PLAYER_SKINS.dorval : id);
     scene.physics.add.existing(this);
     this.body.setSize(BODY_W, BODY_H);
     this.body.setOffset((this.width - BODY_W) / 2, this.height - BODY_H - 1);

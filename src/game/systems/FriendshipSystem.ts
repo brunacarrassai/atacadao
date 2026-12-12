@@ -1,4 +1,4 @@
-import { FRIENDS, MAX_POINTS, POINTS_PER_HEART, FRIEND_DEFS, type FriendId, type HeartEvent } from '../data/friendship';
+import { ALL_FRIENDS, FRIENDS, MAX_POINTS, POINTS_PER_HEART, FRIEND_DEFS, type FriendId, type HeartEvent } from '../data/friendship';
 import { EventBus, GameEvents } from '../events';
 
 export interface FriendState {
@@ -26,7 +26,7 @@ export class FriendshipSystem {
 
   constructor(save: FriendshipSave = {}) {
     this.state = Object.fromEntries(
-      FRIENDS.map((id) => [id, { points: 0, lastTalkDay: 0, lastGiftDay: 0, lastFavoriteDay: 0, seenEvents: [], ...save[id] }]),
+      ALL_FRIENDS.map((id) => [id, { points: 0, lastTalkDay: 0, lastGiftDay: 0, lastFavoriteDay: 0, seenEvents: [], ...save[id] }]),
     ) as Record<FriendId, FriendState>;
   }
 
