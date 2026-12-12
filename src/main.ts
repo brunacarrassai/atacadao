@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import './game/ui/fontFix';
 import { SoundEngine } from './game/audio/AudioEngine';
 import { createGameConfig } from './game/config';
+import { GAME_WIDTH, pickWidth } from './game/constants';
 import { setupTouchControls } from './touch/TouchControls';
 
 async function boot(): Promise<void> {
@@ -38,6 +39,40 @@ async function boot(): Promise<void> {
   window.addEventListener('orientationchange', refresh);
   window.visualViewport?.addEventListener('resize', refresh);
   document.addEventListener('fullscreenchange', refresh);
+
+  // A largura do jogo é escolhida quando a página abre. Se nesse instante a
+  // tela ainda estava mudando (ex.: o visualizador do Claude abrindo com
+  // animação, ou o celular em pé), a largura fica errada e sobram faixas dos
+  // lados. Enquanto estiver no menu, confere de novo e recarrega se precisar.
+  const RELOAD_KEY = 'atacadao-width-reload';
+  const checkWidth = () => {
+    const want = pickWidth();
+    if (Math.abs(want - GAME_WIDTH) < 40) return;
+    const inMenu = game.scene.isActive('MenuScene') && !game.scene.isActive('GameScene') && !game.scene.isActive('PokerScene');
+    if (!inMenu) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (h > w) return; // em pé: espera girar
+    let last = 0;
+    try {
+      last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
+      if (Date.now() - last < 8000) return; // evita recarregar em sequência
+      sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+    } catch {
+      return;
+    }
+    window.location.reload();
+  };
+  let widthTimer = 0;
+  const scheduleCheck = () => {
+    window.clearTimeout(widthTimer);
+    widthTimer = window.setTimeout(checkWidth, 500);
+  };
+  window.addEventListener('resize', scheduleCheck);
+  window.visualViewport?.addEventListener('resize', scheduleCheck);
+  window.addEventListener('orientationchange', scheduleCheck);
+  window.setTimeout(checkWidth, 700);
+  window.setTimeout(checkWidth, 1800);
 }
 
 void boot();

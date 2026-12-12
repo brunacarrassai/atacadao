@@ -33,6 +33,8 @@ export interface RomanceScene {
   /** Quem anda até onde, antes da conversa. */
   moves: SceneMove[];
   lines: DialogueLine[];
+  /** Depois de qual fala (índice em lines) os dois se dão um beijinho (opcional). */
+  kissAfter?: number;
   /** Fala depois que quem andou voltou pro lugar (opcional). */
   after?: DialogueLine[];
 }
@@ -167,14 +169,47 @@ export const ROMANCE_SCENES: RomanceScene[] = [
       L('bruna', 'É um sim. Pro churrasco. E pro resto também, se você quiser.', 'love'),
       L('dorval', 'Bruna, eu tomei café extraforte por três meses por você.', 'love'),
       L('bruna', 'Eu sei. Eu contei os copinhos.', 'love'),
-      N('Os dois ficam parados na porta, vermelhos, sem saber o que fazer com as mãos.'),
+      N('A Bruna fica na ponta dos pés e dá um beijinho rápido no Dorval.'),
+      L('dorval', '...a aura... da porra...', 'love'),
+      N('O Dorval trava. Completamente. Nem pisca.'),
       L('vivi', 'Finalmente! A loja inteira tava torcendo!', 'love'),
       L('dorval', 'A loja inteira SABIA?', 'surprised'),
       L('bruna', 'A placa sabia. Eu contei pra ela.', 'happy'),
     ],
+    kissAfter: 8,
     after: [N('Dorval e Bruna agora estão namorando. A placa de OFERTA parece mais orgulhosa que nunca.')],
   },
 ];
+
+/**
+ * Cena depois que os dois começam a namorar: a Vivi flagra um selinho
+ * escondido no estoque. A Bruna vai até o Dorval antes (dá pra ver os dois
+ * juntinhos de longe, com corações); quando a Vivi chega perto, a cena começa.
+ */
+export const COUPLE_SCENE = {
+  id: 'flagra_estoque',
+  title: 'Conferindo mercadoria',
+  /** Dias depois do começo do namoro. */
+  daysAfter: 1,
+  window: { from: 13 * 60, to: 16 * 60 + 30 },
+  /** Onde a Bruna se esconde (ao lado do Dorval, atrás das caixas). Tenta na ordem. */
+  hideouts: [
+    { x: 21, y: 5 },
+    { x: 19, y: 5 },
+    { x: 20, y: 6 },
+  ] as Tile[],
+  lines: [
+    N('Atrás das caixas do estoque, a Vivi pega o Dorval e a Bruna no meio de um selinho.'),
+    L('dorval', 'VIVI! A gente tava... conferindo mercadoria.', 'surprised'),
+    L('bruna', 'Isso. Conferindo. A validade.', 'surprised'),
+    L('vivi', 'A validade de quê, exatamente?', 'happy'),
+    L('dorval', 'Da... Cláudia.', 'surprised'),
+    L('bruna', 'Ela vence em 2027. Tá ótima. Super dentro do prazo.', 'happy'),
+    L('vivi', 'Uhum. Continuem conferindo. Eu não vi nada.', 'happy'),
+    L('dorval', 'Que aura da porra... de vergonha.', 'love'),
+    L('bruna', 'Volto pra degustação. Agora. Normalmente. Tchau, Cláudia.', 'love'),
+  ] as DialogueLine[],
+};
 
 /** Novos papéis depois do fim da história. */
 export const COUPLE_ROLES = {

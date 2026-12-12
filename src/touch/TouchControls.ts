@@ -37,6 +37,38 @@ export function isTouchDevice(): boolean {
   );
 }
 
+/** O navegador deixa pôr a página em tela cheia? (no iPhone, não) */
+export function canFullscreen(): boolean {
+  return !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false;
+}
+
+/** iPhone/iPad no Safari, fora do modo "Tela de Início". */
+export function isIosBrowser(): boolean {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
+  return ios && !standalone;
+}
+
+/**
+ * Liga/desliga a tela cheia. O navegador só aceita isso logo depois de um
+ * toque, então o pedido é feito quando o dedo sai da tela.
+ */
+export function toggleFullscreen(): void {
+  if (!canFullscreen()) return;
+  const run = () => {
+    window.removeEventListener('pointerup', run, true);
+    window.removeEventListener('touchend', run, true);
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else
+      void document.documentElement
+        .requestFullscreen({ navigationUI: 'hide' })
+        .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+        .catch(() => undefined);
+  };
+  window.addEventListener('pointerup', run, true);
+  window.addEventListener('touchend', run, true);
+}
+
 export function setupTouchControls(): void {
   if (!isTouchDevice()) return;
   document.body.classList.add('touch');
@@ -44,13 +76,11 @@ export function setupTouchControls(): void {
   const root = document.createElement('div');
   root.className = 'touch-ui';
   root.innerHTML = `
+    <div class="stick-zone"></div>
     <div class="stick" aria-label="Direcional"><div class="stick-knob"></div></div>
     <div class="buttons">
       <button class="btn btn-e" data-k="e" aria-label="Interagir">E</button>
       <button class="btn btn-f" data-k="f" aria-label="Usar item">F</button>
-    </div>
-    <div class="top-buttons">
-      <button class="pill pill-full" data-full>Tela cheia</button>
     </div>
     <div class="rotate">
       <div class="rotate-phone"></div>
@@ -86,25 +116,9 @@ export function setupTouchControls(): void {
     b.addEventListener('pointerdown', down);
     b.addEventListener('pointerup', up);
     b.addEventListener('pointercancel', up);
+    // o navegador "perdeu" o dedo (acontece no iPhone): solta a tecla mesmo assim
+    b.addEventListener('lostpointercapture', up);
     b.addEventListener('contextmenu', (e) => e.preventDefault());
-  });
-
-  // ---- tela cheia (onde o navegador permite; no iPhone não existe)
-  const full = root.querySelector<HTMLButtonElement>('[data-full]')!;
-  const canFull = !!document.documentElement.requestFullscreen;
-  if (!canFull) full.remove();
-  full?.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else
-      void document.documentElement
-        .requestFullscreen()
-        .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-        .catch(() => undefined);
-  });
-  document.addEventListener('fullscreenchange', () => {
-    if (full) full.textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
   });
 
   // ---- direcional
@@ -124,6 +138,10 @@ export function setupTouchControls(): void {
     pointer = null;
     knob.style.transform = 'translate(-50%, -50%)';
     stick.classList.remove('on');
+    // volta pro lugar de sempre
+    stick.style.left = '';
+    stick.style.top = '';
+    stick.style.bottom = '';
     (Object.keys(pressed) as (keyof typeof pressed)[]).forEach((d) => setDir(d, false));
   };
   const move = (x: number, y: number) => {
@@ -150,24 +168,55 @@ export function setupTouchControls(): void {
     setDir('up', ny < -0.38);
   };
 
-  stick.addEventListener('pointerdown', (e) => {
+  // O direcional "flutua": encostar em qualquer lugar do canto de baixo à
+  // esquerda (a zona) põe o direcional embaixo do dedo. Solto, ele volta pro lugar.
+  const zone = root.querySelector<HTMLDivElement>('.stick-zone')!;
+  const start = (e: PointerEvent, el: HTMLElement) => {
     e.preventDefault();
     e.stopPropagation();
+    if (pointer !== null) release();
     pointer = e.pointerId;
-    stick.setPointerCapture?.(e.pointerId);
-    const rect = stick.getBoundingClientRect();
-    cx = rect.left + rect.width / 2;
-    cy = rect.top + rect.height / 2;
+    el.setPointerCapture?.(e.pointerId);
+    const size = stick.offsetWidth || 132;
+    const half = size / 2;
+    if (el === zone) {
+      // centraliza embaixo do dedo, sem sair da tela
+      const x = Math.min(Math.max(e.clientX, half + 4), window.innerWidth - half - 4);
+      const y = Math.min(Math.max(e.clientY, half + 4), window.innerHeight - half - 4);
+      stick.style.left = `${x - half}px`;
+      stick.style.top = `${y - half}px`;
+      stick.style.bottom = 'auto';
+      cx = x;
+      cy = y;
+    } else {
+      const rect = stick.getBoundingClientRect();
+      cx = rect.left + rect.width / 2;
+      cy = rect.top + rect.height / 2;
+    }
     stick.classList.add('on');
     move(e.clientX, e.clientY);
-  });
-  stick.addEventListener('pointermove', (e) => {
+  };
+  const onMove = (e: PointerEvent) => {
     if (e.pointerId !== pointer) return;
     e.preventDefault();
     move(e.clientX, e.clientY);
-  });
-  stick.addEventListener('pointerup', (e) => e.pointerId === pointer && release());
-  stick.addEventListener('pointercancel', (e) => e.pointerId === pointer && release());
+  };
+  const onUp = (e: PointerEvent) => {
+    if (e.pointerId === pointer) release();
+  };
+  for (const el of [stick, zone]) {
+    el.addEventListener('pointerdown', (e) => start(e, el));
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+    el.addEventListener('lostpointercapture', onUp);
+  }
+  // rede de segurança: qualquer dedo que saia da tela em qualquer lugar solta o direcional
+  window.addEventListener('pointerup', onUp, true);
+  window.addEventListener('pointercancel', onUp, true);
+  window.addEventListener('touchend', (e) => {
+    if (pointer !== null && e.touches.length === 0) release();
+  }, true);
 
   // se a aba perder o foco no meio do movimento, solta tudo
   window.addEventListener('blur', release);

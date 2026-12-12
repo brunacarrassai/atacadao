@@ -10,6 +10,17 @@ import { drawPanel, uiText } from './uiKit';
 const M = 12;
 
 /** Relógio, dinheiro, barra de energia e aviso de interação. */
+/**
+ * Onde fica a barra de energia. No computador, no canto de baixo à direita;
+ * no celular os botões E/F ficam nesse canto, então ela sobe para debaixo do dinheiro.
+ */
+function energyRect(): { x: number; y: number; w: number; h: number } {
+  const touch = document.body.classList.contains('touch');
+  const w = 34;
+  const h = touch ? 118 : 150;
+  return { x: GAME_WIDTH - M - w, y: touch ? M + 88 + 40 + 30 : GAME_HEIGHT - M - h, w, h };
+}
+
 export class HUD {
   private clockText: Phaser.GameObjects.Text;
   private dayText: Phaser.GameObjects.Text;
@@ -48,10 +59,7 @@ export class HUD {
     this.moneyText = uiText(scene, cx + cw - 14, M + 97, '', { size: 18, bold: true }).setOrigin(1, 0);
 
     // ---- energia (vertical, canto inferior direito)
-    const ew = 34;
-    const eh = 150;
-    const ex = GAME_WIDTH - M - ew;
-    const ey = GAME_HEIGHT - M - eh;
+    const { x: ex, y: ey, w: ew, h: eh } = energyRect();
     const eg = scene.add.graphics();
     drawPanel(eg, ex, ey, ew, eh, { thin: true, fill: hexToNumber('#3b2416') });
     const bolt = scene.add.image(ex + ew / 2, ey - 2, 'icon_bolt').setScale(2).setOrigin(0.5, 1);
@@ -90,10 +98,7 @@ export class HUD {
     const s = this.ctx.stats;
     this.moneyText.setText(s.moneyLabel);
 
-    const ew = 34;
-    const eh = 150;
-    const ex = GAME_WIDTH - M - ew;
-    const ey = GAME_HEIGHT - M - eh;
+    const { x: ex, y: ey, w: ew, h: eh } = energyRect();
     const inner = { x: ex + 7, y: ey + 7, w: ew - 14, h: eh - 14 };
     const ratio = s.energy / MAX_ENERGY;
     const fillH = Math.round(inner.h * ratio);

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { isIosBrowser } from '../../touch/TouchControls';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES } from '../constants';
 import { SaveSystem } from '../systems/SaveSystem';
 import { drawPanel, uiText } from '../ui/uiKit';
@@ -67,6 +68,13 @@ export class MenuScene extends Phaser.Scene {
     this.tweens.add({ targets: this.cursor, scaleX: 2.6, yoyo: true, repeat: -1, duration: 300 });
     this.select(this.selected);
 
+    if (isIosBrowser()) {
+      uiText(this, GAME_WIDTH / 2, 488, 'iPhone: para jogar em tela cheia, toque em Compartilhar e "Adicionar à Tela de Início"', {
+        size: 14,
+        color: '#f0c43a',
+        align: 'center',
+      }).setOrigin(0.5, 0);
+    }
     uiText(this, GAME_WIDTH / 2, 442, document.body.classList.contains('touch')
       ? 'Direcional: andar    E: interagir e avançar    F: usar item\nToque na barra de itens para escolher    Menu: pausar e configurações'
       : 'WASD / setas: andar    E: interagir    1-6 / rodinha: item\nF: usar item    Tab: tarefas    C: colegas    N: som    Esc: menu', {

@@ -25,6 +25,13 @@ export interface DailyDeps {
   onCheckoutServe?: () => void;
 }
 
+/** Objeto de cada tarefa fixa (para a seta-guia). */
+const FIXED_TARGET: Partial<Record<DailyTaskId, string>> = {
+  caixa_pico: 'checkout_2',
+  senhas_acougue: 'ticketMachine',
+  hortifruti: 'fruit_stand',
+};
+
 /** Linhas de chão entre as gôndolas onde podem aparecer poças. */
 const PUDDLE_ROWS = [13, 16, 19];
 const PUDDLE_COLS = { from: 4, to: 33 };
@@ -41,6 +48,10 @@ const pickOne = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * l
 export class DailyTaskController {
   private markers: Phaser.GameObjects.GameObject[] = [];
   private markerIds: string[] = [];
+  /** Alvos do turno de agora, para a seta-guia (posição em px + se já foi feito). */
+  private guideTargets: { x: number; y: number; done: () => boolean }[] = [];
+  private guide: Phaser.GameObjects.Image | null = null;
+  private guideT = 0;
   private busy = false;
   private shownShift: ShiftId | null = null;
 
@@ -61,7 +72,6 @@ export class DailyTaskController {
         floorTiles: this.floorTiles(),
         shelves: this.commonShelves(),
         breadRacks: [...this.d.world.objects.values()].filter((o) => o.def.type === 'breadRack').map((o) => o.def.id),
-        frontTiles: this.tilesIn([20, 21, 22, 23], { from: 12, to: 33 }, '.'),
         stockTiles: this.tilesIn([3, 4, 5, 6, 7], { from: 2, to: 32 }, ',').filter((k) => {
           const [x, y] = k.split(',').map(Number);
           return !(x >= 9 && x <= 13 && y <= 4); // geladeira e papelão do Tito
@@ -69,8 +79,29 @@ export class DailyTaskController {
       });
       this.d.requestSave();
     }
+    this.moveHiddenCarts();
     this.shownShift = shiftAt(ctx.time.minutes)?.id ?? null;
     this.buildMarkers();
+  }
+
+  /**
+   * Saves antigos sorteavam os carrinhos largados na frente da loja, do lado
+   * da fila de carrinhos de verdade, onde quase não dava pra ver. Os que
+   * ainda faltam vão para os corredores.
+   */
+  private moveHiddenCarts(): void {
+    const task = this.d.ctx.daily.task('carrinhos');
+    if (!task) return;
+    const used = new Set<string>(this.d.ctx.daily.tasks.flatMap((t) => t.targets));
+    const free = this.floorTiles().filter((k) => !used.has(k));
+    let changed = false;
+    task.targets = task.targets.map((k) => {
+      const y = Number(k.split(',')[1]);
+      if (task.doneTargets.includes(k) || PUDDLE_ROWS.includes(y) || !free.length) return k;
+      changed = true;
+      return free.splice(Math.floor(Math.random() * free.length), 1)[0];
+    });
+    if (changed) this.d.requestSave();
   }
 
   /** Abertura do dia: quantas tarefas e quais são as da manhã. */
@@ -82,9 +113,13 @@ export class DailyTaskController {
   }
 
   /** Troca de turno: libera os alvos do turno novo e tira os do anterior. */
-  update(): void {
+  update(delta = 16): void {
     const { ctx } = this.d;
-    if (ctx.time.day < 2 || ctx.daily.day !== ctx.time.day) return;
+    if (ctx.time.day < 2 || ctx.daily.day !== ctx.time.day) {
+      this.guide?.setVisible(false);
+      return;
+    }
+    this.updateGuide(delta);
     const now = shiftAt(ctx.time.minutes)?.id ?? null;
     if (now === this.shownShift) return;
     this.shownShift = now;
@@ -151,6 +186,7 @@ export class DailyTaskController {
     this.markers = [];
     this.markerIds.forEach((id) => this.d.interactions.unregister(id));
     this.markerIds = [];
+    this.guideTargets = [];
   }
 
   private buildMarkers(): void {
@@ -177,10 +213,54 @@ export class DailyTaskController {
         case 'padaria':
           this.objectMarkers('padaria', 'daily_bread', 'Repor pão');
           break;
-        default:
+        default: {
+          // tarefas fixas (caixa 2, senhas, frutas): a seta-guia aponta pro objeto
+          const objType = FIXED_TARGET[t.id];
+          const obj = objType ? this.findFixed(objType) : null;
+          if (obj) this.guideTargets.push({ x: obj.sprite.x, y: obj.sprite.y - 8, done: () => ctx.daily.isDone(t.id) });
           break;
+        }
       }
     }
+  }
+
+  private findFixed(idOrType: string) {
+    const byId = this.d.world.objects.get(idOrType);
+    if (byId) return byId;
+    return [...this.d.world.objects.values()].find((o) => o.def.type === idOrType) ?? null;
+  }
+
+  /**
+   * Seta-guia: quando o alvo mais perto do turno está longe, uma setinha gira
+   * em volta da Vivi apontando pra ele.
+   */
+  private updateGuide(delta: number): void {
+    const { scene, player, ctx } = this.d;
+    const blocked = ctx.dialogue.isOpen || ctx.cutscene || ctx.paused || ctx.friendsOpen;
+    let best: { x: number; y: number } | null = null;
+    let bestD = Infinity;
+    for (const t of this.guideTargets) {
+      if (t.done()) continue;
+      const dist = Phaser.Math.Distance.Between(player.x, player.y, t.x, t.y);
+      if (dist < bestD) {
+        bestD = dist;
+        best = t;
+      }
+    }
+    const show = !!best && !blocked && bestD > TILE * 6;
+    if (!show) {
+      this.guide?.setVisible(false);
+      return;
+    }
+    if (!this.guide) this.guide = scene.add.image(0, 0, 'daily_guide').setDepth(97000).setScale(1.5);
+    this.guideT += delta;
+    const ang = Phaser.Math.Angle.Between(player.x, player.y - 16, best!.x, best!.y);
+    const r = 26 + Math.sin(this.guideT / 160) * 3;
+    this.guide
+      .setVisible(true)
+      .setPosition(player.x + Math.cos(ang) * r, player.y - 16 + Math.sin(ang) * r)
+      .setRotation(ang)
+      .setAlpha(0.9);
   }
 
   /** Alvos no chão (poças, carrinhos, caixas): somem quando resolvidos. */
@@ -204,6 +284,15 @@ export class DailyTaskController {
         : scene.add.image(cx, (ty + 1) * TILE - 2, texture).setOrigin(0.5, 1).setDepth((ty + 1) * TILE - 3);
       if (flat) scene.tweens.add({ targets: img, alpha: 0.75, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.markers.push(img);
+      // setinha pulando em cima (carrinhos e caixas ficam fáceis de ver de longe)
+      let arrow: Phaser.GameObjects.Image | null = null;
+      if (!flat) {
+        const top = (ty + 1) * TILE - 2 - img.displayHeight - 3;
+        arrow = scene.add.image(cx, top, 'daily_arrow').setOrigin(0.5, 1).setDepth(49000);
+        scene.tweens.add({ targets: arrow, y: top - 4, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.markers.push(arrow);
+      }
+      this.guideTargets.push({ x: cx, y: cy, done: () => task.doneTargets.includes(key) });
       const iid = `daily_${id}_${key}`;
       this.markerIds.push(iid);
       interactions.register({
@@ -218,6 +307,10 @@ export class DailyTaskController {
             sfx(sound);
             scene.tweens.killTweensOf(img);
             scene.tweens.add({ targets: img, alpha: 0, scale: 0.4, duration: 300, onComplete: () => img.setVisible(false) });
+            if (arrow) {
+              scene.tweens.killTweensOf(arrow);
+              arrow.setVisible(false);
+            }
           }),
       });
     }
@@ -235,6 +328,7 @@ export class DailyTaskController {
       const tag = scene.add.image(obj.sprite.x, top - 2, texture).setOrigin(0.5, 1).setDepth(49000);
       scene.tweens.add({ targets: tag, y: top - 5, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.markers.push(tag);
+      this.guideTargets.push({ x: obj.sprite.x, y: obj.sprite.y - 8, done: () => task.doneTargets.includes(objId) });
       const iid = `daily_${id}_${objId}`;
       this.markerIds.push(iid);
       interactions.register({
@@ -372,12 +466,39 @@ export class DailyTaskController {
       p.rect(6, 3, 3, 1, 'rgba(235,248,255,0.9)');
       p.rect(14, 7, 2, 1, 'rgba(235,248,255,0.8)');
     });
+    makeTexture(scene, 'daily_arrow', 11, 10, (p) => {
+      // setinha amarela apontando pra baixo
+      const o = '#2a1a12';
+      p.rect(0, 0, 11, 5, o);
+      p.rect(2, 5, 7, 2, o);
+      p.rect(4, 7, 3, 2, o);
+      p.rect(5, 9, 1, 1, o);
+      p.rect(1, 1, 9, 3, '#f2c230');
+      p.rect(3, 4, 5, 2, '#f2c230');
+      p.rect(5, 6, 1, 2, '#f2c230');
+      p.rect(1, 1, 9, 1, '#fff1a8');
+    });
+    makeTexture(scene, 'daily_guide', 10, 9, (p) => {
+      // seta-guia apontando pra direita (gira na direção do alvo)
+      const o = '#2a1a12';
+      p.rect(0, 3, 6, 3, o);
+      p.rect(5, 0, 2, 9, o);
+      p.rect(7, 1, 1, 7, o);
+      p.rect(8, 2, 1, 5, o);
+      p.rect(9, 3, 1, 3, o);
+      p.rect(1, 4, 6, 1, '#f2c230');
+      p.rect(6, 1, 1, 7, '#f2c230');
+      p.rect(7, 2, 1, 5, '#f2c230');
+      p.rect(8, 3, 1, 3, '#f2c230');
+    });
     makeTexture(scene, 'daily_cart', 18, 16, (p) => {
-      // carrinho largado (de lado)
+      // carrinho largado: vermelho (os da loja são cinza) e com um miojo esquecido dentro
       p.rect(1, 2, 3, 1, '#2a1a12');
       p.rect(3, 3, 14, 1, '#2a1a12');
-      p.rect(4, 4, 12, 6, '#8a98a8');
-      for (let x = 5; x < 16; x += 2) p.rect(x, 4, 1, 6, '#c8d2dc');
+      p.rect(4, 4, 12, 6, '#c8443a');
+      for (let x = 5; x < 16; x += 2) p.rect(x, 4, 1, 6, '#f08a6a');
+      p.rect(8, 2, 5, 3, '#2a1a12');
+      p.rect(9, 2, 3, 2, '#f2c230');
       p.rect(4, 10, 12, 1, '#2a1a12');
       p.rect(5, 11, 1, 2, '#2a1a12');
       p.rect(14, 11, 1, 2, '#2a1a12');

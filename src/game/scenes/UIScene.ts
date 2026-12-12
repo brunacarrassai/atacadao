@@ -157,9 +157,17 @@ export class UIScene extends Phaser.Scene {
       return;
     }
     if (this.overlayMode || this.dialog.isOpen) return;
+    try {
+      this.friends.open();
+    } catch (err) {
+      // se o painel falhar ao montar, não deixa o jogo travado achando que ele está aberto
+      console.error('[Colegas] falha ao abrir o painel', err);
+      this.friends.close();
+      this.ctx.friendsOpen = false;
+      return;
+    }
     this.ctx.friendsOpen = true;
     this.friendsOpenedAt = performance.now();
-    this.friends.open();
   }
 
   private onFriendship(c: FriendshipChange): void {

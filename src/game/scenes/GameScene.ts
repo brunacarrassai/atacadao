@@ -274,6 +274,7 @@ export class GameScene extends Phaser.Scene {
             dorval: this.swapNpc,
             bruna: this.bruna,
             requestSave: () => (this.dirty = true),
+            fx: this.fx,
           })
         : null;
     applyRoles(this.ctx);
@@ -412,7 +413,7 @@ export class GameScene extends Phaser.Scene {
     if (!blocked && Phaser.Input.Keyboard.JustDown(this.keys.use)) this.useSelectedItem();
 
     this.quest.update(delta);
-    this.daily.update();
+    this.daily.update(delta);
     this.calebe.updateWander(delta, blocked);
     this.customers.update(delta, blocked);
     this.light.update(ctx.time.minutes);

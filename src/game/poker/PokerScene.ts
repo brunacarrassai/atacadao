@@ -1,7 +1,11 @@
 import Phaser from 'phaser';
 import { hexToNumber, PAL } from '../art/palette';
 import { sfx } from '../audio/AudioEngine';
-import { GAME_HEIGHT, GAME_WIDTH } from '../constants';
+import { BASE_WIDTH, GAME_HEIGHT, GAME_WIDTH } from '../constants';
+
+/** A mesa foi desenhada para 960 de largura; em tela mais larga (celular), fica centralizada. */
+const DX = (GAME_WIDTH - BASE_WIDTH) / 2;
+const CX = GAME_WIDTH / 2;
 import { CHARACTERS, type CharacterId } from '../data/characters';
 import { EventBus, GameEvents, toast } from '../events';
 import type { GameContext } from '../GameContext';
@@ -55,10 +59,10 @@ interface SeatView {
 
 /** Lugares na mesa: 0 = Vivi (embaixo), 1 = esquerda, 2 = em cima, 3 = direita. */
 const SEAT_POS = [
-  { x: 340, y: 448 },
-  { x: 110, y: 228 },
-  { x: 480, y: 50 },
-  { x: 850, y: 228 },
+  { x: 340 + DX, y: 448 },
+  { x: 110 + DX, y: 228 },
+  { x: CX, y: 50 },
+  { x: 850 + DX, y: 228 },
 ];
 
 export class PokerScene extends Phaser.Scene {
@@ -100,11 +104,11 @@ export class PokerScene extends Phaser.Scene {
     this.drawTable();
     players.forEach((p, i) => this.seats.push(this.makeSeat(i, p.id as CharacterId)));
     for (let i = 0; i < 5; i++) {
-      this.board.push(this.add.image(480 - 2 * 52 + i * 52, 236, 'card_slot').setScale(1.5));
+      this.board.push(this.add.image(CX - 2 * 52 + i * 52, 236, 'card_slot').setScale(1.5));
     }
-    this.potText = uiText(this, 480, 170, '', { size: 18, bold: true, color: '#fff2cf', stroke: true }).setOrigin(0.5);
-    this.status = uiText(this, 480, 296, '', { size: 16, color: '#fff2cf', stroke: true, align: 'center', wrap: 520 }).setOrigin(0.5, 0);
-    this.handName = uiText(this, 480, 345, '', { size: 14, bold: true, color: '#f0c43a', stroke: true }).setOrigin(0.5);
+    this.potText = uiText(this, CX, 170, '', { size: 18, bold: true, color: '#fff2cf', stroke: true }).setOrigin(0.5);
+    this.status = uiText(this, CX, 296, '', { size: 16, color: '#fff2cf', stroke: true, align: 'center', wrap: 520 }).setOrigin(0.5, 0);
+    this.handName = uiText(this, CX, 345, '', { size: 14, bold: true, color: '#f0c43a', stroke: true }).setOrigin(0.5);
     this.wallet = uiText(this, 16, 14, '', { size: 15, bold: true, color: '#fff2cf', stroke: true });
     uiText(this, 16, 36, 'Limite fixo · blinds 2/4 · ficha = R$ 0,05', { size: 12, color: '#d8c49a', stroke: true });
     this.makeButtons();
@@ -123,13 +127,13 @@ export class PokerScene extends Phaser.Scene {
     for (let y = 0; y < GAME_HEIGHT; y += 18) {
       g.fillStyle(y % 36 === 0 ? 0x3b2416 : 0x352014, 1).fillRect(0, y, GAME_WIDTH, 17);
     }
-    g.fillStyle(0x000000, 0.3).fillEllipse(480, 258, 760, 330);
-    g.fillStyle(0x5a3420, 1).fillEllipse(480, 250, 760, 320);
-    g.fillStyle(0x7a4a2a, 1).fillEllipse(480, 246, 740, 300);
-    g.fillStyle(0x24603a, 1).fillEllipse(480, 248, 690, 262);
-    g.fillStyle(0x2f7a4a, 1).fillEllipse(480, 244, 660, 236);
-    g.lineStyle(2, 0x3a8a56, 1).strokeEllipse(480, 244, 560, 170);
-    uiText(this, 480, 322, 'ATACADÃO · COPA', { size: 12, bold: true, color: '#3a8a56' }).setOrigin(0.5).setAlpha(0.9);
+    g.fillStyle(0x000000, 0.3).fillEllipse(CX, 258, 760, 330);
+    g.fillStyle(0x5a3420, 1).fillEllipse(CX, 250, 760, 320);
+    g.fillStyle(0x7a4a2a, 1).fillEllipse(CX, 246, 740, 300);
+    g.fillStyle(0x24603a, 1).fillEllipse(CX, 248, 690, 262);
+    g.fillStyle(0x2f7a4a, 1).fillEllipse(CX, 244, 660, 236);
+    g.lineStyle(2, 0x3a8a56, 1).strokeEllipse(CX, 244, 560, 170);
+    uiText(this, CX, 322, 'ATACADÃO · COPA', { size: 12, bold: true, color: '#3a8a56' }).setOrigin(0.5).setAlpha(0.9);
   }
 
   private makeSeat(i: number, id: CharacterId): SeatView {

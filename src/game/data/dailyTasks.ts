@@ -59,7 +59,7 @@ export const DAILY_TASKS: Record<DailyTaskId, DailyTaskDef> = {
   chao_molhado: task({ id: 'chao_molhado', text: 'Secar as poças nos corredores', required: 3, reward: 500, minutes: 5, shift: 'manha' }),
   validade: task({ id: 'validade', text: 'Conferir validade nas prateleiras marcadas', required: 4, reward: 500, minutes: 4, shift: 'manha' }),
   padaria: task({ id: 'padaria', text: 'Repor pão nas estantes da padaria', required: 3, reward: 500, minutes: 4, shift: 'manha' }),
-  carrinhos: task({ id: 'carrinhos', text: 'Recolher carrinhos largados na loja', required: 4, reward: 500, minutes: 3, shift: 'manha' }),
+  carrinhos: task({ id: 'carrinhos', text: 'Recolher carrinhos largados nos corredores', required: 4, reward: 500, minutes: 3, shift: 'manha' }),
   // almoço (12:00-14:00): as duas, todo dia
   caixa_pico: task({ id: 'caixa_pico', text: 'Ajudar no caixa 2 na hora do pico', required: 3, reward: 700, minutes: 8, shift: 'almoco' }),
   senhas_acougue: task({ id: 'senhas_acougue', text: 'Chamar senhas no açougue', required: 5, reward: 500, minutes: 3, shift: 'almoco' }),

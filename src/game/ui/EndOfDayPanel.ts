@@ -63,6 +63,7 @@ export class EndOfDayPanel {
     g.fillStyle(hexToNumber('#d9bd86'), 1).fillRect(X + W / 2 + 4, Y + 92, 2, 222);
 
     // ---- coluna esquerda: tarefas, dinheiro, conversas
+    const compact = r.tasks.length > 3;
     let y = Y + 92;
     label(COL_L, y, 'TAREFAS');
     y += 20;
@@ -79,19 +80,32 @@ export class EndOfDayPanel {
           [12, 5],
         ].forEach(([dx, dy]) => g.fillRect(COL_L + dx, y + dy, 2, 2));
       }
-      const txt = add(uiText(s, COL_L + 24, y, t.text, { size: 16, wrap: 330, color: t.done ? PAL.ui.ink : '#8a2a1e' }));
-      y += Math.max(22, txt.height + 4);
+      // com 6 tarefas (dia 2 em diante) a lista fica mais compacta para caber
+      const txt = add(uiText(s, COL_L + 24, y + (compact ? 1 : 0), t.text, { size: compact ? 14 : 16, wrap: compact ? 360 : 330, color: t.done ? PAL.ui.ink : '#8a2a1e' }));
+      y += compact ? Math.max(20, txt.height + 3) : Math.max(22, txt.height + 4);
     }
-    y += 8;
-    label(COL_L, y, 'DINHEIRO');
-    y += 20;
-    add(uiText(s, COL_L, y, `Ganhou ${formatMoney(r.earned)}   ·   Gastou ${formatMoney(r.spent)}`, { size: 16 }));
-    y += 22;
-    add(uiText(s, COL_L, y, `Na carteira: ${r.wallet}`, { size: 16, bold: true }));
-    y += 30;
-    label(COL_L, y, 'EQUIPE');
-    y += 20;
-    add(uiText(s, COL_L, y, r.talked === 0 ? 'Não conversou com ninguém' : r.talked === 1 ? 'Conversou com 1 colega' : `Conversou com ${r.talked} colegas`, { size: 16 }));
+    const talked = r.talked === 0 ? 'Não conversou com ninguém' : r.talked === 1 ? 'Conversou com 1 colega' : `Conversou com ${r.talked} colegas`;
+    if (compact) {
+      y += 6;
+      label(COL_L, y, 'DINHEIRO E EQUIPE');
+      y += 19;
+      add(uiText(s, COL_L, y, `Ganhou ${formatMoney(r.earned)}  ·  Gastou ${formatMoney(r.spent)}`, { size: 15 }));
+      y += 20;
+      add(uiText(s, COL_L, y, `Na carteira: ${r.wallet}`, { size: 15, bold: true }));
+      y += 20;
+      add(uiText(s, COL_L, y, talked, { size: 15 }));
+    } else {
+      y += 8;
+      label(COL_L, y, 'DINHEIRO');
+      y += 20;
+      add(uiText(s, COL_L, y, `Ganhou ${formatMoney(r.earned)}   ·   Gastou ${formatMoney(r.spent)}`, { size: 16 }));
+      y += 22;
+      add(uiText(s, COL_L, y, `Na carteira: ${r.wallet}`, { size: 16, bold: true }));
+      y += 30;
+      label(COL_L, y, 'EQUIPE');
+      y += 20;
+      add(uiText(s, COL_L, y, talked, { size: 16 }));
+    }
 
     // ---- coluna direita: corações
     y = Y + 92;

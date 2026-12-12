@@ -63,7 +63,7 @@ Abra o endereço que aparecer no terminal (normalmente **http://localhost:5173**
 | **Esc** | Menu: retomar, volume, comandos, voltar ao menu |
 | Espaço / Enter / clique | Avançar diálogo |
 
-> 📱 **No celular:** direcional na esquerda, botões **E** e **F** na direita e os botões Colegas e Menu embaixo do painel de tarefas. Tocar na tela avança os diálogos, e a barra de itens funciona com toque. No iPhone, o melhor é "Adicionar à Tela de Início" pelo Safari.
+> 📱 **No celular:** o jogo se ajusta ao formato da tela deitada e ocupa a largura toda (no computador continua 16:9). Direcional na esquerda (encoste em qualquer lugar do canto de baixo à esquerda e ele aparece embaixo do dedo) e botões **E** e **F** na direita, todos quase transparentes e um pouco mais visíveis enquanto você toca; barra de energia embaixo do dinheiro e os botões Colegas, Menu e Tela cheia embaixo do painel de tarefas. Tocar na tela avança os diálogos, e a barra de itens funciona com toque. No iPhone o Safari não deixa usar tela cheia, então o jogo mostra a dica de "Compartilhar → Adicionar à Tela de Início", que abre o jogo sem as barras do navegador.
 
 ---
 
@@ -75,11 +75,11 @@ O expediente vai das **08:00 às 17:00**. Cada minuto do jogo dura 1 segundo.
 Fale com a Anna, receba a lista, pegue as caixas no estoque (até 2 por vez), abasteça 3 prateleiras nos corredores, volte pra Anna e saia pela porta da frente.
 
 **A partir do dia 2: tarefas por turno**
-São 6 tarefas por dia, divididas em três turnos. Os alvos de cada turno só aparecem no mapa quando o turno começa, e o que sobrar no fim dele vira *perdida*.
+São 6 tarefas por dia, divididas em três turnos. Os alvos de cada turno só aparecem no mapa quando o turno começa (com setinha amarela em cima), e o que sobrar no fim dele vira *perdida*. Quando o alvo mais perto está longe, uma **seta-guia** gira em volta da Vivi apontando pra ele.
 
 | Turno | Horário | Tarefas |
 | --- | --- | --- |
-| 🌅 Manhã | 08:00–12:00 | 2 sorteadas: secar poças · conferir validade · repor pão na padaria · recolher carrinhos largados |
+| 🌅 Manhã | 08:00–12:00 | 2 sorteadas: secar poças · conferir validade · repor pão na padaria · recolher carrinhos largados (vermelhos, nos corredores) |
 | 🍽️ Almoço | 12:00–14:00 | Ajudar no caixa 2 · chamar senhas no açougue |
 | 🌇 Tarde | 14:00–17:00 | 2 sorteadas: trocar etiquetas das ofertas · separar frutas machucadas · desmontar caixas vazias |
 
@@ -138,7 +138,8 @@ Escolha jogar com a **Vivi** ou com o **Dorval**. Quem não for escolhido contin
 <details>
 <summary><b>💘 Romance: "Oferta do dia" e namoro com a Bruna</b></summary>
 
-- **Oferta do dia** (a partir do dia 2): 5 cenas, uma por dia, da história do Dorval e da Bruna, que gostam um do outro e não têm coragem de falar. Um balão de coração aparece em cima de um dos dois quando tem cena esperando. No fim, eles começam a namorar.
+- **Oferta do dia** (a partir do dia 2): 5 cenas, uma por dia, da história do Dorval e da Bruna, que gostam um do outro e não têm coragem de falar. Um balão de coração aparece em cima de um dos dois quando tem cena esperando. No fim, a Bruna dá um beijinho no Dorval (ele trava: "...a aura... da porra...") e os dois começam a namorar.
+- **Conferindo mercadoria** (a partir do dia seguinte ao começo do namoro, das 13:00 às 16:30): a Bruna some da degustação e vai se esconder com o Dorval no estoque. De longe dá pra ver os dois juntinhos, com coraçõezinhos. Chegando perto, a Vivi flagra um selinho, e os dois juram que estavam conferindo a validade da Cláudia.
 - **Namoro com a Bruna:** compre um buquê (R$ 8,00) no balde de flores ao lado da banca da Lui e entregue pra ela com 5 corações. Namorando, o cargo e as falas dela mudam, e no dia seguinte tem o primeiro encontro na copa.
 
 </details>
@@ -172,7 +173,7 @@ Ele **segue você pela loja, mas só anda quando você está de costas**. Se voc
 <summary><b>😴 Pequenos acontecimentos</b></summary>
 
 - **Soneca do Tito:** das 12:00 às 13:00 ele dorme num papelão atrás da geladeira do estoque. Dá pra tentar acordar.
-- **Maconha:** selecione e aperte **F**. A tela fica esquisita por uns 14 segundos (cores girando, imagem ondulando, câmera balançando, pensamentos soltos).
+- **Maconha:** selecione e aperte **F**. A tela fica esquisita por uns 14 segundos (cores girando, borda escura pulsando, câmera balançando, pensamentos soltos).
 - **Bordões:** personagens soltam o bordão num balão quando você passa perto.
 - **Luz do dia:** a loja muda de cor com o relógio, com o sol alaranjado entrando pela porta no fim da tarde.
 - **Clientes:** existem, mas estão desligados por enquanto (`CUSTOMERS_ENABLED` em `src/game/world/Customers.ts`).

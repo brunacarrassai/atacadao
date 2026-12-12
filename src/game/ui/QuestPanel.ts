@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { canFullscreen, toggleFullscreen } from '../../touch/TouchControls';
 import { clockLabel, SHIFTS } from '../data/dailyTasks';
 import { hexToNumber, PAL } from '../art/palette';
 import { GameEvents } from '../events';
@@ -147,6 +148,7 @@ export class QuestPanel {
     };
     pill(X, 'Colegas', this.buttons.onFriends);
     pill(X + 112, 'Menu', this.buttons.onMenu);
+    if (canFullscreen()) pill(X + 224, 'Tela cheia', () => toggleFullscreen());
   }
 
   /** Lista das tarefas sorteadas do dia. */
