@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import type { CheckoutResult } from '../minigames/CheckoutScene';
+import { COFFEE_BOOST_SPEED } from '../constants';
 import { SCENES, TILE, WORLD_ZOOM } from '../constants';
 import type { DialogueLine } from '../data/dialogues';
 import { DIALOGUES } from '../data/dialogues';
@@ -39,6 +41,8 @@ import { AmbientChatter } from '../world/AmbientChatter';
 import { GiftEffects } from '../world/GiftEffects';
 import { anaLines, brunaLines, dorvalLines, gioLines, keilaLines, matheusLines, registerTalkingNpc, titoLines, calebeLines, alanaLines, ruivaLines, babiLines, fulberLines, luiLines, thiagoLines, emiLines, alanoLines, evelynLines, luizLines, viviNpcLines } from '../world/NpcTalk';
 import { sfx } from '../audio/AudioEngine';
+import { Javas } from '../world/Javas';
+import { isFriday, JAVAS_LINES } from '../data/javas';
 
 interface Keys {
   up: Phaser.Input.Keyboard.Key[];
@@ -100,6 +104,7 @@ export class GameScene extends Phaser.Scene {
   private evelyn!: NPC;
   private luiz!: NPC;
   private interactions!: InteractionSystem;
+  private javas!: Javas;
   private quest!: FirstDayController;
   private keys!: Keys;
   private loadSave = false;
@@ -262,7 +267,21 @@ export class GameScene extends Phaser.Scene {
       onEndDay: () => this.endDay(),
       gifts: this.gifts,
       onPoker: () => void this.openPoker(),
+      onJavas: () => this.enterJavas(),
     });
+    // Javas: o bar da sexta, no mesmo mundo, à direita da loja (fora da câmera)
+    this.javas = new Javas({
+      scene: this,
+      ctx: this.ctx,
+      player: this.player,
+      interactions: this.interactions,
+      fx,
+      originX: this.world.widthPx + TILE * 10,
+      originY: 0,
+      onLeave: () => this.endDay(),
+      requestSave: () => (this.dirty = true),
+    });
+    this.physics.world.setBounds(0, 0, this.world.widthPx + TILE * 10 + this.javas.widthPx, Math.max(this.world.heightPx, this.javas.heightPx));
 
     // a história "Oferta do dia" (Dorval e Bruna) só existe quando o Dorval é NPC
     this.romance =
@@ -298,6 +317,7 @@ export class GameScene extends Phaser.Scene {
       fx,
       requestSave: () => (this.dirty = true),
       onCheckoutServe: () => this.customers.serveHead(2),
+      onCheckoutGame: (n: number) => this.openCheckout(n),
     });
     this.daily.ensureToday();
 
@@ -342,6 +362,13 @@ export class GameScene extends Phaser.Scene {
       if (minutes % ENERGY_DECAY_EVERY === 0) this.ctx.stats.changeEnergy(-1);
     });
     this.report = new DayReport(this.ctx);
+    on(GameEvents.CheckoutClosed, (res: CheckoutResult) => {
+      document.body.classList.remove('minigame');
+      this.scene.resume();
+      this.scene.resume('UIScene');
+      this.ctx.dialogue.lockedUntil = performance.now() + 300;
+      void this.daily.serveCheckout(res);
+    });
     on(GameEvents.PokerClosed, (p: { message: string }) => {
       document.body.classList.remove('minigame');
       this.scene.resume();
@@ -356,7 +383,7 @@ export class GameScene extends Phaser.Scene {
       if (cents >= 500) this.playerQuip(0.5);
     });
     on(GameEvents.FriendshipChanged, (c: FriendshipChange) => this.report.onFriendship(c));
-    on(GameEvents.WorkdayOver, () => toast('17:00 - Fim do expediente!'));
+    on(GameEvents.WorkdayOver, () => toast(isFriday(this.ctx.time.day) ? '17:00 - Sextou! Saia pela porta da frente pro Javas.' : '17:00 - Fim do expediente!'));
     on(GameEvents.QuestUpdated, () => (this.dirty = true));
     on(GameEvents.InventoryChanged, () => {
       this.dirty = true;
@@ -382,7 +409,7 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     const ctx = this.ctx;
-    const blocked = ctx.dialogue.isOpen || ctx.paused || ctx.ended || ctx.friendsOpen || ctx.cutscene;
+    const blocked = ctx.dialogue.isOpen || ctx.paused || ctx.ended || ctx.friendsOpen || ctx.cutscene || ctx.boardOpen;
 
     if (blocked) {
       ctx.time.pause('ui');
@@ -390,7 +417,13 @@ export class GameScene extends Phaser.Scene {
     } else {
       ctx.time.resume('ui');
       const s = ctx.stats;
-      this.player.speedMultiplier = (s.energy <= 0 ? 0.5 : s.isTired ? 0.72 : 1) * this.high.speedFactor;
+      // embalo do café: conta só com o jogo rodando (pausa e conversas não gastam)
+      if (this.ctx.coffeeBoostMs > 0 && !blocked) {
+        this.ctx.coffeeBoostMs -= delta;
+        if (this.ctx.coffeeBoostMs <= 0) toast('O efeito do café passou.', 'icon_cafe');
+      }
+      const boost = this.ctx.coffeeBoostMs > 0 ? COFFEE_BOOST_SPEED : 1;
+      this.player.speedMultiplier = (s.energy <= 0 ? 0.5 : s.isTired ? 0.72 : 1) * this.high.speedFactor * boost;
       const mv = this.readMovement();
       this.player.move(mv);
       if (mv.x || mv.y) {
@@ -419,7 +452,8 @@ export class GameScene extends Phaser.Scene {
     this.light.update(ctx.time.minutes);
     this.titoNap.update(delta, blocked);
     this.high.update(delta);
-    this.fantasias.update(delta, blocked);
+    this.fantasias.update(delta, blocked || this.javas.isActive);
+    this.javas.update(blocked);
     this.romance?.update(delta, blocked);
     this.chatter.update(delta, this.player, blocked);
     this.gifts.refresh();
@@ -430,7 +464,32 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** Sexta depois das 17h: a porta da frente leva pro Javas. */
+  private enterJavas(): void {
+    const cam = this.cameras.main;
+    this.ctx.cutscene = true;
+    this.player.halt();
+    cam.fadeOut(400, 10, 8, 16);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.javas.enter();
+      this.ctx.cutscene = false;
+      cam.fadeIn(500, 10, 8, 16);
+      this.time.delayedCall(550, () => void this.ctx.dialogue.play(JAVAS_LINES.arrive));
+      this.dirty = true;
+    });
+  }
+
   /** Mesa de pôquer da sala de descanso: entrada de R$ 5,00, três colegas sorteados. */
+  /** Minijogo do caixa 2 (tarefa da hora do pico). */
+  private openCheckout(customers: number): void {
+    this.player.halt();
+    this.scene.pause();
+    this.scene.pause('UIScene');
+    document.body.classList.add('minigame');
+    this.scene.launch('CheckoutScene', { customers });
+    this.scene.bringToTop('CheckoutScene');
+  }
+
   private async openPoker(): Promise<void> {
     const ctx = this.ctx;
     await ctx.dialogue.play(BREAK_LINES.pokerIntro);
@@ -460,15 +519,12 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     if (item === 'cafe_viagem') {
-      if (ctx.stats.energy >= MAX_ENERGY) {
-        toast('Energia já está cheia.');
-        return;
-      }
       ctx.inventory.remove('cafe_viagem');
+      const full = ctx.stats.energy >= MAX_ENERGY;
       ctx.stats.changeEnergy(COFFEE_TO_GO_ENERGY);
       sfx('slurp');
-      this.fx.floatText(this.player.x, this.player.y - 46, `+${COFFEE_TO_GO_ENERGY} energia`, '#c6f28a');
-      toast('Tomou o café para viagem', 'icon_cafe');
+      this.fx.floatText(this.player.x, this.player.y - 46, full ? '+velocidade!' : `+${COFFEE_TO_GO_ENERGY} energia`, '#c6f28a');
+      ctx.coffeeBoost();
       return;
     }
     if (item === 'maconha') {
@@ -487,6 +543,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     ctx.inventory.remove('maconha');
+    ctx.world.flags.smokedDay = ctx.time.day; // o mural de fofocas fica sabendo
     const lines: DialogueLine[] = [
       { speaker: 'narrador', text: 'Vivi se esconde atrás da prateleira e dá um tapinha rápido.' },
       { speaker: 'vivi', text: 'Ninguém viu. Ninguém viu. Ninguém...', expression: 'surprised' },
@@ -527,7 +584,7 @@ export class GameScene extends Phaser.Scene {
       friendship: c.friendship.serialize(),
       daily: c.daily.serialize(),
       world: structuredClone(c.world),
-      player: { x: Math.round(this.player.x), y: Math.round(this.player.y), facing: this.player.facing },
+      player: this.javas?.isActive ? this.spawnPoint() : { x: Math.round(this.player.x), y: Math.round(this.player.y), facing: this.player.facing },
     };
   }
 
@@ -565,6 +622,10 @@ export class GameScene extends Phaser.Scene {
       this.daily.ensureToday();
       this.customers.reset();
       this.report.ensureDay();
+      if (this.javas.isActive) {
+        this.javas.leave();
+        cam.setBounds(0, 0, this.world.widthPx, this.world.heightPx);
+      }
       const sp = this.spawnPoint();
       this.player.setPosition(sp.x, sp.y);
       this.player.body.reset(sp.x, sp.y);
@@ -593,6 +654,7 @@ export class GameScene extends Phaser.Scene {
     ]);
     const intro = this.daily.introLines();
     if (intro) await c.dialogue.play(intro);
+    if (isFriday(c.time.day)) await c.dialogue.play(JAVAS_LINES.fridayIntro);
   }
 
   /** Coração flutuante sobre o colega quando a amizade sobe. */
@@ -601,7 +663,7 @@ export class GameScene extends Phaser.Scene {
     if (c.gained <= 0) return;
     if (c.id === 'bruna') maybeHintBouquet(this.ctx);
     if (c.heartUp) this.playerQuip();
-    const npc = this.npcs.get(c.id);
+    const npc = this.javas.isActive ? this.javas.npc(c.id) : this.npcs.get(c.id);
     if (!npc) return;
     this.fx.heart(npc.x, talkerTop(npc) - 2, c.heartUp);
     sfx(c.heartUp ? 'heartUp' : 'heart');

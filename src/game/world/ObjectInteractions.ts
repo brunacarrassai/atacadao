@@ -1,3 +1,8 @@
+import { isFriday, JAVAS_LINES } from '../data/javas';
+import { gossipFor } from '../data/gossip';
+import { makeTexture } from '../art/Painter';
+import { EventBus, GameEvents } from '../events';
+import Phaser from 'phaser';
 import { DIALOGUES, type DialogueLine } from '../data/dialogues';
 import { ITEMS, PRODUCTS, type ItemId, type ProductId } from '../data/items';
 import type { MapObjectType } from '../data/map';
@@ -63,6 +68,8 @@ export interface WorldInteractionDeps {
   interactions: InteractionSystem;
   fx: WorldFx;
   onEndDay: () => void;
+  /** Sexta depois das 17h: vai pro Javas em vez de ir pra casa. */
+  onJavas?: () => void;
   gifts: GiftEffects;
   /** Sentar na mesa de pôquer da sala de descanso. */
   onPoker: () => void;
@@ -73,6 +80,42 @@ export function registerWorldInteractions(d: WorldInteractionDeps): void {
   for (const obj of d.world.objects.values()) {
     const def = obj.def;
     const anchor = () => anchorOf(obj);
+
+    // mural de fofocas: bilhetes novos todo dia, com "!" enquanto não for lido
+    if (def.type === 'noticeBoard') {
+      const scene = obj.sprite.scene;
+      makeTexture(scene, 'notice_new', 14, 12, (p) => {
+        // balãozinho de fofoca com "..."
+        p.rect(0, 0, 14, 9, '#2a1a12');
+        p.rect(1, 1, 12, 7, '#ffd6e8');
+        p.rect(3, 4, 2, 2, '#8a2a1e');
+        p.rect(6, 4, 2, 2, '#8a2a1e');
+        p.rect(9, 4, 2, 2, '#8a2a1e');
+        p.rect(3, 9, 3, 1, '#2a1a12');
+        p.rect(3, 10, 2, 1, '#2a1a12');
+        p.rect(3, 11, 1, 1, '#2a1a12');
+        p.rect(4, 9, 1, 1, '#ffd6e8');
+      });
+      const top = obj.sprite.y - obj.sprite.displayHeight;
+      const badge = scene.add.image(obj.sprite.x, top + 2, 'notice_new').setOrigin(0.5, 1).setDepth(49000);
+      scene.tweens.add({ targets: badge, y: top - 1, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      const sync = () => badge.setVisible(d.ctx.world.flags.gossipReadDay !== d.ctx.time.day);
+      sync();
+      scene.events.on(Phaser.Scenes.Events.UPDATE, sync);
+      scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, sync));
+      d.interactions.register({
+        id: def.id,
+        area: obj.area,
+        label: () => (d.ctx.world.flags.gossipReadDay === d.ctx.time.day ? 'Ler mural de avisos' : 'Ler mural de avisos (novo!)'),
+        anchor,
+        onInteract: () => {
+          d.ctx.world.flags.gossipReadDay = d.ctx.time.day;
+          sfx('paper');
+          EventBus.emit(GameEvents.OpenNotice, { notes: gossipFor(d.ctx), day: d.ctx.time.day });
+        },
+      });
+      continue;
+    }
 
     if (def.type === 'shelf' && !def.questTarget) {
       const product = def.product as ProductId;
@@ -307,7 +350,12 @@ export function registerWorldInteractions(d: WorldInteractionDeps): void {
       d.interactions.register({
         id: def.id,
         area: obj.area,
-        label: () => (d.ctx.quests.status('primeiro_dia') === 'completed' ? 'Ir para casa' : 'Porta de entrada'),
+        label: () =>
+          d.ctx.quests.status('primeiro_dia') !== 'completed'
+            ? 'Porta de entrada'
+            : isFriday(d.ctx.time.day) && d.ctx.time.minutes >= 17 * 60
+              ? 'Ir pro Javas'
+              : 'Ir para casa',
         anchor: () => ({ x: obj.area.centerX, y: obj.area.top - 26 }),
         onInteract: () => void useEntrance(d),
       });
@@ -355,18 +403,17 @@ async function restOnSofa(d: WorldInteractionDeps): Promise<void> {
 
 async function drinkCoffee(d: WorldInteractionDeps): Promise<void> {
   const { ctx, player, fx } = d;
-  if (ctx.stats.energy >= MAX_ENERGY - 5) {
-    await ctx.dialogue.play(DIALOGUES.coffeeFull);
-    return;
-  }
   if (!ctx.stats.trySpend(COFFEE_PRICE)) {
     await ctx.dialogue.play(DIALOGUES.coffeeNoMoney);
     return;
   }
+  // com energia cheia ainda vale a pena: o café dá o embalo de velocidade
+  const full = ctx.stats.energy >= MAX_ENERGY - 5;
   ctx.stats.changeEnergy(COFFEE_ENERGY);
   sfx('slurp');
-  fx.floatText(player.x, player.y - 46, `+${COFFEE_ENERGY} energia`, '#c6f28a');
-  await ctx.dialogue.play(DIALOGUES.coffeeDrink);
+  fx.floatText(player.x, player.y - 46, full ? '+velocidade!' : `+${COFFEE_ENERGY} energia`, '#c6f28a');
+  await ctx.dialogue.play(full ? DIALOGUES.coffeeFull : DIALOGUES.coffeeDrink);
+  ctx.coffeeBoost();
 }
 
 /** Compra genérica de um item de presente (um de cada por vez). */
@@ -474,6 +521,16 @@ async function useEntrance(d: WorldInteractionDeps): Promise<void> {
   const { ctx } = d;
   if (ctx.quests.status('primeiro_dia') !== 'completed') {
     await ctx.dialogue.play(DIALOGUES.entranceEarly);
+    return;
+  }
+  if (isFriday(ctx.time.day) && d.onJavas) {
+    if (ctx.time.minutes < 17 * 60) {
+      await ctx.dialogue.play(JAVAS_LINES.fridayDoorEarly);
+      return;
+    }
+    await ctx.dialogue.play(JAVAS_LINES.fridayDoorGo);
+    sfx('door');
+    d.onJavas();
     return;
   }
   await ctx.dialogue.play(DIALOGUES.entranceDone);

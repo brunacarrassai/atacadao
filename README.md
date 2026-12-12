@@ -80,13 +80,34 @@ São 6 tarefas por dia, divididas em três turnos. Os alvos de cada turno só ap
 | Turno | Horário | Tarefas |
 | --- | --- | --- |
 | 🌅 Manhã | 08:00–12:00 | 2 sorteadas: secar poças · conferir validade · repor pão na padaria · recolher carrinhos largados (vermelhos, nos corredores) |
-| 🍽️ Almoço | 12:00–14:00 | Ajudar no caixa 2 · chamar senhas no açougue |
+| 🍽️ Almoço | 12:00–14:00 | Ajudar no caixa 2 (minijogo) · chamar senhas no açougue |
 | 🌇 Tarde | 14:00–17:00 | 2 sorteadas: trocar etiquetas das ofertas · separar frutas machucadas · desmontar caixas vazias |
+
+🧾 **Minijogo do caixa 2:** cada cliente passa pela esteira. Compare a etiqueta da prateleira com o preço que o sistema bipou e escolha **Passar** ou **Preço errado**; depois o cliente paga e você escolhe o **troco certo**. Todo pico tem um cliente difícil: a das **moedinhas de 10 centavos** (conte se deu o valor; ficam em fileiras de 10) ou o do **cupom vencido de 2018**. Cliente atendido sem erro deixa R$ 1,00 na caixinha. Setas/A-D e E, teclas 1-3 ou toque; Esc (ou "Sair" no celular) sai, e os clientes já atendidos contam. Código em `src/game/minigames/CheckoutScene.ts`.
 
 💰 Cada tarefa paga **R$ 5,00** (o caixa paga R$ 7,00), e fazer todas rende um **bônus de R$ 15,00**.
 
+☕ **Café dá embalo:** qualquer café (máquina da copa, café para viagem ou o copinho da Bruna) deixa a Vivi uns 30% mais rápida por **3 minutos** de jogo rodando (pausa e conversas não contam). Tomar outro renova o tempo. Dá pra tomar até com a energia cheia, só pelo embalo.
+
 **No fim do dia**
 Sair pela porta mostra o resumo do expediente: tarefas, dinheiro, conversas, quem subiu de coração e a **nota da Anna, de 1 a 5 estrelas**, com um comentário.
+
+### 🍺 Sexta é dia de Javas
+
+Toda **sexta-feira**, depois das **17:00**, a porta da frente vira **"Ir pro Javas"**: a galera atravessa a rua e a noite continua no barzinho (antes das 17:00 a porta avisa pra terminar o expediente primeiro).
+
+<p align="center"><img src="docs/javas.png" alt="O Javas" width="720"></p>
+
+| Onde | O que fazer |
+| --- | --- |
+| 🍺 Balcão (esquerda) | Pedir um **chope** (R$ 8,00, +12 energia). Do 4º em diante a Vivi fica alegrinha. |
+| 🍟 Balcão (direita) | Pedir **porção de fritas** (R$ 15,00, +25 energia). |
+| 🎱 Sinucas | Uma partida por mesa por noite, valendo R$ 5,00 contra a Keila ou o Luiz. Sem grana, vale só a honra. |
+| 🏖️ Cadeiras de praia | Sentar um pouco (+8 energia). |
+| 💬 A galera | Fulber, Lui, Tito, Thiago, Evelyn, Alano, Dorval, Bruna, Keila, Ana, Luiz e o Matheus Fantasias (claro). A primeira conversa da noite com cada um rende **amizade extra**. |
+| 🚶 Calçada | **Ir pra casa** encerra a noite e mostra o resumo. Às **23:00** o Javas fecha sozinho. |
+
+A arte é gerada por `scripts/javas_art.py` (fundo, luz quente e varal de lâmpadas em `public/assets/tilesets/javas_*.png`; o logo vem de `reference/javas_logo_ref.png`). O código fica em `src/game/world/Javas.ts` e `src/game/data/javas.ts`.
 
 ---
 
@@ -172,9 +193,10 @@ Ele **segue você pela loja, mas só anda quando você está de costas**. Se voc
 <details>
 <summary><b>😴 Pequenos acontecimentos</b></summary>
 
+- **Mural de fofocas:** o mural de avisos do estoque (perto do Tito) troca os 4 bilhetes todo dia. Alguns dependem do que aconteceu no jogo: o flagra do Dorval e da Bruna, o namoro, o sujeito fantasiado depois das 17h, o cheiro estranho atrás da prateleira, a guitarra da Ana, o sapinho, o caixa sem erro de troco. Os outros são do dia a dia (o Civic da Ana, o iogurte do Matheus, o carrinho 7...). Um balãozinho "..." em cima do mural avisa quando tem fofoca nova. Bilhetes em `src/game/data/gossip.ts`.
 - **Soneca do Tito:** das 12:00 às 13:00 ele dorme num papelão atrás da geladeira do estoque. Dá pra tentar acordar.
 - **Maconha:** selecione e aperte **F**. A tela fica esquisita por uns 14 segundos (cores girando, borda escura pulsando, câmera balançando, pensamentos soltos).
-- **Bordões:** personagens soltam o bordão num balão quando você passa perto.
+- **Bordões:** personagens soltam o bordão num balão quando você passa perto (Dorval: "Que aura da porra"; Ana: "Me empresta 30 mil"). Para adicionar, edite `src/game/data/catchphrases.ts`.
 - **Luz do dia:** a loja muda de cor com o relógio, com o sol alaranjado entrando pela porta no fim da tarde.
 - **Clientes:** existem, mas estão desligados por enquanto (`CUSTOMERS_ENABLED` em `src/game/world/Customers.ts`).
 
@@ -257,6 +279,8 @@ Os personagens usam as **imagens de referência** em `reference/`. O script `scr
 
 **Para adicionar alguém novo:** coloque a imagem em `reference/`, crie a entrada dela no script e rode `npm run sprites`.
 
+**Para redesenhar alguém por cima da prévia** (o formato com arte inteira, 4 retratos e caminhada 4x4, como o Fulber com a camisa nova): salve a imagem em `reference/` e rode `python scripts/import_sheet.py <nome> reference/<arquivo>.png`. Inclua o nome em `SHEET_IMPORTED` no `extract_sprites.py` para o `npm run sprites` não voltar a arte antiga.
+
 O **cenário e os objetos** são desenhados por código em `src/game/art/TextureFactory.ts`.
 
 ---
@@ -271,6 +295,9 @@ window.__game.scene.getScene('GameScene').ctx.time.minutes = 17 * 60
 
 // trocar o dia (muda a fantasia e as tarefas)
 window.__game.scene.getScene('GameScene').ctx.time.day = 3
+
+// virar sexta (dia 5, 12, 19...) pra testar o Javas
+window.__game.scene.getScene('GameScene').ctx.time.day = 5
 ```
 
 <div align="center">

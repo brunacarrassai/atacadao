@@ -55,7 +55,11 @@ export const WORLD_ZOOM = 2;
 export const FONT = '"Pixelify Sans", monospace';
 
 /** Velocidade da Vivi em px do mundo por segundo. */
-export const PLAYER_SPEED = 92;
+export const PLAYER_SPEED = 104;
+
+/** Café: quanto tempo (ms de jogo rodando) a Vivi fica mais rápida e quanto mais rápida. */
+export const COFFEE_BOOST_MS = 3 * 60 * 1000;
+export const COFFEE_BOOST_SPEED = 1.3;
 
 /** Segundos reais por minuto do relógio do jogo. */
 export const SECONDS_PER_GAME_MINUTE = 1;

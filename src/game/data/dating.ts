@@ -36,6 +36,11 @@ export const VIVI_NPC = {
     [VV('Você sabia que as caixas do estoque têm nome agora? Foi você, né? A Cláudia ficou famosa.', 'happy')],
     [VV('O Calebe passa por esse corredor umas vinte vezes por dia. Ele confere o meu trabalho. É exigente.')],
     [VV('Quando a loja tá vazia, dá pra ouvir a música do alto-falante direitinho. É o melhor momento do dia.', 'love')],
+    // falas novas inspiradas no grupo "Qual próxima resenha"
+    [VV('Mano, tu é de escorpião? Dá pra ver pelo jeito que tu empilha as caixas.', 'surprised')],
+    [VV('Eba! Chegou sorvete no freezer. Rumo a todo sorvete do mundo.', 'happy')],
+    [VV('No fim, todos seremos eternas crianças repondo prateleira. Mds, que filosofia.', 'love')],
+    [VV('Uou. Acabou tudo do corredor 2. Tudo. Bah.', 'surprised')],
   ] as DialogueLine[][],
 };
 

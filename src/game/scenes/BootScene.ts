@@ -40,6 +40,8 @@ export class BootScene extends Phaser.Scene {
       this.load.spritesheet(`${c.key}_portraits`, `assets/sprites/${c.key}_portraits.png`, { frameWidth: 39, frameHeight: 42 });
       this.load.image(`${c.key}_full`, `assets/sprites/${c.key}_full.png`);
     }
+    // Javas (bar da sexta): fundo, luz quente e varal de lâmpadas
+    for (const k of ['javas_bg', 'javas_glow', 'javas_lights']) this.load.image(k, `assets/tilesets/${k}.png`);
     // folhas de caminhada só do jogador
     this.load.spritesheet('dorval_player', 'assets/sprites/dorval_player_walk.png', { frameWidth: 24, frameHeight: 48 });
   }

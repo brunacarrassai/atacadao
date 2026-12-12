@@ -23,6 +23,8 @@ export interface DailyDeps {
   requestSave: () => void;
   /** A Vivi atendeu alguém no caixa 2 (o primeiro da fila vai embora). */
   onCheckoutServe?: () => void;
+  /** Abre o minijogo do caixa com quantos clientes faltam. */
+  onCheckoutGame?: (customers: number) => void;
 }
 
 /** Objeto de cada tarefa fixa (para a seta-guia). */
@@ -386,9 +388,14 @@ export class DailyTaskController {
         priority: 1,
         enabled: () => ctx.daily.isOpen('caixa_pico') && this.inShift('caixa_pico'),
         onInteract: () => {
-          sfx('beep3');
-          this.d.onCheckoutServe?.();
-          void this.act('caixa_pico', pickOne(DAILY_LINES.checkout));
+          const t = ctx.daily.task('caixa_pico');
+          const left = t ? DAILY_TASKS.caixa_pico.required - t.progress : 1;
+          if (this.d.onCheckoutGame) this.d.onCheckoutGame(Math.max(1, left));
+          else {
+            sfx('beep3');
+            this.d.onCheckoutServe?.();
+            void this.act('caixa_pico', pickOne(DAILY_LINES.checkout));
+          }
         },
       });
     }
@@ -454,6 +461,42 @@ export class DailyTaskController {
     } finally {
       this.busy = false;
     }
+  }
+
+  /** Volta do minijogo do caixa: cada cliente atendido conta 1 na tarefa. */
+  async serveCheckout(res: { served: number; mistakes: number; tips: number }): Promise<void> {
+    const { ctx, fx, player, scene } = this.d;
+    if (res.served <= 0 || !ctx.daily.isOpen('caixa_pico')) return;
+    const def = DAILY_TASKS.caixa_pico;
+    let finished = false;
+    for (let i = 0; i < res.served && ctx.daily.isOpen('caixa_pico'); i++) {
+      finished = ctx.daily.advance('caixa_pico') || finished;
+      ctx.time.advance(def.minutes);
+      ctx.stats.changeEnergy(-TASK_ENERGY);
+      this.d.onCheckoutServe?.();
+    }
+    if (res.tips > 0) ctx.stats.addMoney(res.tips);
+    const t = ctx.daily.task('caixa_pico')!;
+    fx.floatText(player.x, player.y - 46, `${t.progress}/${def.required}`, '#fff2b0');
+    if (finished && res.mistakes === 0) ctx.world.flags.checkoutPerfect = ctx.time.day;
+    const lines = DAILY_LINES.checkoutResult(res.served, res.mistakes, res.tips);
+    if (finished && !t.rewarded) {
+      ctx.daily.markRewarded('caixa_pico');
+      ctx.stats.addMoney(def.reward);
+      fx.sparkles(player.x, player.y - 24, 10);
+      sfx('coin');
+      toast(`Tarefa concluída! +${formatMoney(def.reward)}`, 'icon_coin');
+    }
+    if (ctx.daily.allDone && !ctx.daily.bonusPaid) {
+      ctx.daily.markBonusPaid();
+      ctx.stats.addMoney(DAILY_ALL_BONUS);
+      scene.cameras.main.flash(250, 255, 240, 200);
+      scene.time.delayedCall(500, () => sfx('fanfare'));
+      scene.time.delayedCall(900, () => toast(`Todas as tarefas do dia! Bônus +${formatMoney(DAILY_ALL_BONUS)}`, 'icon_coin'));
+    }
+    if (finished) this.buildMarkers();
+    this.d.requestSave();
+    await ctx.dialogue.play(lines);
   }
 
   // ------------------------------------------------------------ texturas

@@ -1,3 +1,5 @@
+import { COFFEE_BOOST_MS } from './constants';
+import { toast } from './events';
 import { DailyTaskSystem } from './systems/DailyTaskSystem';
 import { setProtagonist, type ProtagonistId } from './protagonist';
 import { DialogueSystem } from './systems/DialogueSystem';
@@ -25,6 +27,17 @@ export class GameContext {
   readonly world: SaveData['world'];
   /** Menu de pausa aberto. */
   paused = false;
+  /** Mural de fofocas aberto. */
+  boardOpen = false;
+  /** Tempo (ms) que ainda falta do embalo do café (anda mais rápido). */
+  coffeeBoostMs = 0;
+
+  /** Tomou café: 3 minutos andando mais rápido (renova se tomar outro). */
+  coffeeBoost(): void {
+    const fresh = this.coffeeBoostMs <= 0;
+    this.coffeeBoostMs = COFFEE_BOOST_MS;
+    toast(fresh ? 'Cafeína! Andando mais rápido por 3 minutos' : 'Mais café! Embalo renovado por 3 minutos', 'icon_cafe');
+  }
   /** Painel de colegas aberto. */
   friendsOpen = false;
   /** Cena entre colegas rodando (a Vivi não anda). */

@@ -18,6 +18,7 @@ src/game/data/characters.ts.
 from __future__ import annotations
 
 import os
+import subprocess
 from collections import deque
 
 import numpy as np
@@ -621,6 +622,13 @@ def process(name: str, cfg: dict) -> None:
     print(f"{name}: walk {sheet.size}")
 
 
+# Personagens redesenhados por cima da prévia (formato montado): vêm de
+# scripts/import_sheet.py com a referência abaixo, e não da referência antiga.
+SHEET_IMPORTED = {
+    "fulber": "reference/fulber_sheet_ref.png",
+}
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     import sys
@@ -633,5 +641,10 @@ if __name__ == "__main__":
             sheet.save(os.path.join(OUT, f"{n}_walk.png"))
             print(f"{n}: walk {sheet.size}")
     for n, c in CHARACTERS.items():
+        if n in SHEET_IMPORTED:
+            # arte nova importada com scripts/import_sheet.py: não sobrescrever
+            if not only or n in only:
+                subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "import_sheet.py"), n, SHEET_IMPORTED[n]], check=True)
+            continue
         if not only or n in only:
             process(n, c)

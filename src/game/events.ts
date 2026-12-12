@@ -18,6 +18,10 @@ export const GameEvents = {
   QuestUpdated: 'quest:updated',
   DailyUpdated: 'daily:updated',
   PokerClosed: 'poker:closed',
+  /** Abrir o mural de fofocas (payload: { notes, day }). */
+  OpenNotice: 'notice:open',
+  /** Minijogo do caixa fechou (payload: CheckoutResult). */
+  CheckoutClosed: 'checkout:closed',
   QuestCompleted: 'quest:completed',
   ObjectiveCompleted: 'quest:objective-completed',
   InteractionFocus: 'interaction:focus',

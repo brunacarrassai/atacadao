@@ -154,6 +154,14 @@ export const DAILY_LINES = {
     [narr('Mais uma caixa vazia a menos.'), vivi('Quem guarda caixa vazia de volta na prateleira? Quem?!', 'surprised')],
     [narr('Papelão empilhado no canto.'), vivi('O Luiz passou com a paleteira e fez joinha. Acho que foi joinha.')],
   ] as DialogueLine[][],
+  checkoutResult: (served: number, mistakes: number, tips: number): DialogueLine[] => {
+    const caixinha = tips > 0 ? ` A caixinha rendeu R$ ${(tips / 100).toFixed(2).replace('.', ',')}.` : '';
+    if (mistakes === 0)
+      return [vivi(`${served === 1 ? 'Um cliente' : `${served} clientes`} sem nenhum erro de troco. A Babi olhou pra mim com respeito.${caixinha}`, 'happy')];
+    if (mistakes <= 2)
+      return [vivi(`${served === 1 ? 'Um cliente atendido' : `${served} clientes atendidos`}. Errei ${mistakes === 1 ? 'uma coisinha' : 'duas coisinhas'}, mas ninguém chamou a fiscal.${caixinha}`)];
+    return [vivi(`${served === 1 ? 'Um cliente' : `${served} clientes`}... e ${mistakes} erros. A Evelyn veio três vezes. Caixa não é pra qualquer um.`, 'surprised')];
+  },
   shiftStart: {
     almoco: 'Hora do almoço: o pico começou! Caixa 2 e senhas do açougue.',
     tarde: 'Tarefas da tarde liberadas!',

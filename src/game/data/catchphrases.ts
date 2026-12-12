@@ -13,6 +13,7 @@ export interface Catchphrase {
  */
 export const CATCHPHRASES: Partial<Record<CharacterId, Catchphrase[]>> = {
   dorval: [{ text: 'Que aura da porra', expression: 'happy' }],
+  ana: [{ text: 'Me empresta 30 mil', expression: 'happy' }],
 };
 
 /** Chance de o bordão fechar uma conversa (0..1). */

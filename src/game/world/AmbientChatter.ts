@@ -63,7 +63,8 @@ export class AmbientChatter {
     const s = this.scene;
     // texto em 2x reduzido pela metade: fica nítido com o zoom 2 da câmera
     const label = s.add
-      .text(0, 0, text, { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: PAL.ui.ink })
+      // bordões compridos quebram em mais de uma linha
+      .text(0, 0, text, { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: PAL.ui.ink, align: 'center', wordWrap: { width: 260 } })
       .setOrigin(0.5, 1)
       .setScale(0.5);
     const w = Math.ceil(label.displayWidth) + 10;

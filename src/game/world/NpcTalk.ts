@@ -120,6 +120,7 @@ export function brunaLines(ctx: GameContext): DialogueLine[] {
     flags.brunaMet = true;
     flags.brunaSample = true;
     ctx.stats.changeEnergy(SAMPLE_ENERGY);
+    ctx.coffeeBoost();
     return [...DIALOGUES.brunaIntro, ...DIALOGUES.brunaSample];
   }
   if (q.status(QUEST) === 'completed' && !flags.brunaCongrats) {

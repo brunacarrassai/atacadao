@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import type { Gossip } from '../data/gossip';
+import { NoticePanel } from '../ui/NoticePanel';
 import { SCENES } from '../constants';
 import { EventBus, GameEvents, type DialogOpenPayload } from '../events';
 import { CONTEXT_KEY, type GameContext } from '../GameContext';
@@ -27,6 +29,7 @@ export class UIScene extends Phaser.Scene {
   private inventory!: InventoryBar;
   private dialog!: DialogBox;
   private friends!: FriendsPanel;
+  private notice!: NoticePanel;
   private menu!: SettingsMenu;
   private endPanel!: EndOfDayPanel;
   private friendsOpenedAt = 0;
@@ -57,6 +60,7 @@ export class UIScene extends Phaser.Scene {
     new Toasts(this, listen);
     this.dialog = new DialogBox(this);
     this.friends = new FriendsPanel(this, this.ctx);
+    this.notice = new NoticePanel(this);
     this.endPanel = new EndOfDayPanel(this);
     this.menu = new SettingsMenu(this, {
       title: 'PAUSADO',
@@ -67,13 +71,26 @@ export class UIScene extends Phaser.Scene {
     });
 
     listen(GameEvents.DialogOpen, (p: DialogOpenPayload) => this.openDialog(p));
+    listen(GameEvents.OpenNotice, (p: { notes: Gossip[]; day: number }) => {
+      this.notice.open(p.notes, p.day);
+      this.ctx.boardOpen = true;
+    });
     listen(GameEvents.EndOfDay, (p: DayReportData) => this.showEndOfDay(p));
     listen(GameEvents.FriendshipChanged, (c: FriendshipChange) => this.onFriendship(c));
 
     const kb = this.input.keyboard!;
     const routed = (key: MenuKey) => this.menu.isOpen && this.menu.handle(key);
+    const closeNotice = () => {
+      if (!this.notice.isOpen || this.notice.justOpened) return false;
+      this.notice.close();
+      this.ctx.boardOpen = false;
+      // a mesma tecla não deve virar interação logo em seguida
+      this.ctx.dialogue.lockedUntil = performance.now() + 250;
+      return true;
+    };
     const advance = () => {
       if (routed('confirm')) return;
+      if (this.notice.isOpen) return void closeNotice();
       if (this.overlayMode === 'end') {
         this.endPanel.hide();
         this.overlayMode = null;
@@ -89,6 +106,7 @@ export class UIScene extends Phaser.Scene {
     kb.on('keydown-ENTER', advance);
     this.input.on('pointerdown', () => {
       if (this.menu.isOpen) return;
+      if (this.notice.isOpen) return void closeNotice();
       // celular: tocar em qualquer lugar fecha o painel de colegas
       if (this.friends.isOpen && document.body.classList.contains('touch') && performance.now() - this.friendsOpenedAt > 250) {
         this.toggleFriends();
@@ -110,11 +128,12 @@ export class UIScene extends Phaser.Scene {
     ] as const) kb.on(`keydown-${k}`, () => routed(m));
     kb.on('keydown-ESC', () => {
       if (routed('back')) return;
+      if (this.notice.isOpen) return void closeNotice();
       if (this.overlayMode === 'end') return void EventBus.emit(GameEvents.BackToMenu);
       if (this.friends.isOpen) this.toggleFriends();
       else this.togglePause();
     });
-    kb.on('keydown-C', () => !this.menu.isOpen && this.toggleFriends());
+    kb.on('keydown-C', () => !this.menu.isOpen && !this.notice.isOpen && this.toggleFriends());
     kb.on('keydown-N', () => toast(SoundEngine.toggleMute() ? 'Som desligado (N)' : 'Som ligado (N)'));
     // seleção de item: 1-6 e rodinha do mouse
     ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'].forEach((k, i) => kb.on(`keydown-${k}`, () => !this.menu.isOpen && this.ctx.inventory.select(i)));
