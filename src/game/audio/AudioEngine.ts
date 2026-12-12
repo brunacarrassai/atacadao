@@ -59,6 +59,10 @@ const MELODY: number[][] = [
 ];
 const BARS = MELODY.length;
 
+/** 0,1 s de silêncio (usado só no truque do iPhone no silencioso). */
+const SILENT_WAV =
+  'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+
 class Engine {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
@@ -92,13 +96,33 @@ class Engine {
       /* ignore */
     }
     if (typeof window !== 'undefined') {
+      // O navegador só libera o som depois de um gesto. No iPhone o gesto que
+      // vale é o fim do toque (touchend/click), não o começo; por isso escuta
+      // todos. Também volta a ligar o som depois de trocar de app.
       const unlock = () => {
-        this.ensure();
-        void this.ctx?.resume();
-        if (this.ctx?.state === 'running' || this.ctx) this.startMusic();
+        const ctx = this.ensure();
+        if (!ctx) return;
+        this.iosPlaybackMode();
+        if (ctx.state !== 'running') {
+          void ctx.resume().catch(() => undefined);
+          // iPhone: tocar um som vazio dentro do gesto "acorda" o áudio
+          try {
+            const b = ctx.createBufferSource();
+            b.buffer = ctx.createBuffer(1, 1, 22050);
+            b.connect(ctx.destination);
+            b.start(0);
+          } catch {
+            /* ignore */
+          }
+        }
+        this.startMusic();
       };
-      window.addEventListener('keydown', unlock, { once: false, capture: true });
-      window.addEventListener('pointerdown', unlock, { once: false, capture: true });
+      for (const ev of ['keydown', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'click']) {
+        window.addEventListener(ev, unlock, { capture: true, passive: true });
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && this.ctx && this.ctx.state !== 'running') void this.ctx.resume().catch(() => undefined);
+      });
     }
   }
 
@@ -157,6 +181,38 @@ class Engine {
   setDuck(level: number): void {
     this.duck = level;
     if (this.ctx) this.musicBus.gain.setTargetAtTime(MUSIC_VOL * this.musicVol * level, this.ctx.currentTime, 0.15);
+  }
+
+  private playbackSet = false;
+
+  /**
+   * No iPhone com a chave de silencioso ligada, o som de sites (Web Audio)
+   * fica mudo. Pedir o modo "reprodução" (como um vídeo ou música) faz o jogo
+   * tocar mesmo assim. Safari 17+ tem navigator.audioSession; nos mais
+   * antigos, um <audio> mudo em loop tem o mesmo efeito.
+   */
+  private iosPlaybackMode(): void {
+    if (this.playbackSet) return;
+    this.playbackSet = true;
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    try {
+      if (nav.audioSession) nav.audioSession.type = 'playback';
+    } catch {
+      /* ignore */
+    }
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!ios || nav.audioSession) return;
+    try {
+      const a = document.createElement('audio');
+      a.setAttribute('x-webkit-airplay', 'deny');
+      a.preload = 'auto';
+      a.loop = true;
+      a.volume = 0.01;
+      a.src = SILENT_WAV;
+      void a.play().catch(() => undefined);
+    } catch {
+      /* ignore */
+    }
   }
 
   private ensure(): AudioContext | null {

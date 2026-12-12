@@ -185,6 +185,7 @@ Ele **segue você pela loja, mas só anda quando você está de costas**. Se voc
 
 - Música de fundo e efeitos feitos na hora com Web Audio, sem arquivos de áudio: bipe do caixa, "dim-dom" da senha, rodo no chão, moedinha, fanfarra, latido do Calebe, passos e mais.
 - Menu **Esc**: volume da música e dos efeitos em 10 níveis, som liga/desliga, lista de comandos e salvar e voltar ao menu.
+- No celular o som liga no primeiro toque. No iPhone o jogo toca mesmo com a chave de silencioso ligada (pede ao Safari o modo "reprodução", como um vídeo), e o som volta sozinho depois de trocar de app.
 - O jogo salva sozinho no navegador (LocalStorage).
 
 </details>
