@@ -1,3 +1,4 @@
+import { clockLabel } from '../data/dailyTasks';
 import Phaser from 'phaser';
 import { hexToNumber, PAL } from '../art/palette';
 import { sfx } from '../audio/AudioEngine';
@@ -85,8 +86,21 @@ export class PokerScene extends Phaser.Scene {
     super('PokerScene');
   }
 
+  private clock!: Phaser.GameObjects.Text;
+
+  update(_time: number, delta: number): void {
+    this.ctx.time.update(delta);
+    this.updateClock();
+  }
+
+  private updateClock(): void {
+    this.clock.setText(clockLabel(this.ctx.time.minutes));
+  }
+
   create(data: PokerSceneData): void {
     this.ctx = this.registry.get('ctx') as GameContext;
+    // a conversa de entrada pausou o relógio; na mesa ele volta a andar
+    this.ctx.time.resume('ui');
     makeCardTextures(this);
     this.seats = [];
     this.board = [];
@@ -110,6 +124,9 @@ export class PokerScene extends Phaser.Scene {
     this.status = uiText(this, CX, 296, '', { size: 16, color: '#fff2cf', stroke: true, align: 'center', wrap: 520 }).setOrigin(0.5, 0);
     this.handName = uiText(this, CX, 345, '', { size: 14, bold: true, color: '#f0c43a', stroke: true }).setOrigin(0.5);
     this.wallet = uiText(this, 16, 14, '', { size: 15, bold: true, color: '#fff2cf', stroke: true });
+    // o relógio da loja continua andando durante o pôquer
+    this.clock = uiText(this, GAME_WIDTH - 16, 14, '', { size: 18, bold: true, color: '#fff2cf', stroke: true }).setOrigin(1, 0);
+    this.updateClock();
     uiText(this, 16, 36, 'Limite fixo · blinds 2/4 · ficha = R$ 0,05', { size: 12, color: '#d8c49a', stroke: true });
     this.makeButtons();
     this.setupKeys();
@@ -147,7 +164,7 @@ export class PokerScene extends Phaser.Scene {
     const ph = 42 * scale;
     frame.fillStyle(hexToNumber(PAL.ui.frameDark), 1).fillRect(px - pw / 2 - 3, py - ph / 2 - 3, pw + 6, ph + 6);
     frame.fillStyle(hexToNumber('#f3e2bd'), 1).fillRect(px - pw / 2, py - ph / 2, pw, ph);
-    const portrait = this.add.image(px, py, `${id}_portraits`, 0).setScale(scale);
+    const portrait = this.add.image(px, py, CHARACTERS[id].portraits.key, 0).setScale(scale);
     const name = uiText(this, px, py + ph / 2 + 6, CHARACTERS[id].name, { size: 15, bold: true, color: '#fff2cf', stroke: true }).setOrigin(0.5, 0);
     const chips = uiText(this, px, py + ph / 2 + 24, '', { size: 14, color: '#f0c43a', stroke: true }).setOrigin(0.5, 0);
 
@@ -275,7 +292,7 @@ export class PokerScene extends Phaser.Scene {
     s.chips = BUY_IN_CHIPS;
     s.out = false;
     const sv = this.seats[i];
-    sv.portrait.setTexture(`${f.id}_portraits`, 0);
+    sv.portrait.setTexture(CHARACTERS[f.id].portraits.key, 0);
     sv.name.setText(s.name);
     toast(`${s.name} sentou na mesa.`);
   }

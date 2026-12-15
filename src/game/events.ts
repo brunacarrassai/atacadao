@@ -22,6 +22,8 @@ export const GameEvents = {
   OpenNotice: 'notice:open',
   /** Minijogo do caixa fechou (payload: CheckoutResult). */
   CheckoutClosed: 'checkout:closed',
+  PoolClosed: 'pool:closed',
+  KaraokeClosed: 'karaoke:closed',
   QuestCompleted: 'quest:completed',
   ObjectiveCompleted: 'quest:objective-completed',
   InteractionFocus: 'interaction:focus',

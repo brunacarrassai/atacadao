@@ -1,4 +1,4 @@
-export type CharacterId = 'vivi' | 'anna' | 'dorval' | 'ana' | 'bruna' | 'keila' | 'gio' | 'matheus' | 'tito' | 'calebe' | 'alana' | 'ruiva' | 'babi' | 'fulber' | 'lui' | 'thiago' | 'emi' | 'alano' | 'evelyn' | 'luiz' | 'fantasias';
+export type CharacterId = 'vivi' | 'anna' | 'dorval' | 'ana' | 'bruna' | 'keila' | 'gio' | 'matheus' | 'tito' | 'calebe' | 'alana' | 'ruiva' | 'babi' | 'fulber' | 'lui' | 'thiago' | 'emi' | 'alano' | 'evelyn' | 'luiz' | 'fantasias' | 'brayan';
 export type Direction = 'down' | 'left' | 'right' | 'up';
 export type Expression = 'neutral' | 'happy' | 'surprised' | 'love';
 
@@ -200,6 +200,15 @@ export const CHARACTERS: Record<CharacterId, CharacterDef> = {
     fullArt: { key: 'evelyn_full', url: 'assets/sprites/evelyn_full.png' },
     nameColor: '#5a3424',
     bio: 'Fiscal de caixa. Resolve troco, cancelamento e cupom travado. Quando alguém grita "chama a fiscal!", é ela que aparece.',
+  },
+  brayan: {
+    id: 'brayan',
+    name: 'Brayan',
+    walkSheet: { key: 'brayan', url: 'assets/sprites/brayan_walk.png', frameWidth: 24, frameHeight: 48 },
+    portraits: { key: 'brayan_portraits', url: 'assets/sprites/brayan_portraits.png', frameWidth: 39, frameHeight: 42 },
+    fullArt: { key: 'brayan_full', url: 'assets/sprites/brayan_full.png' },
+    nameColor: '#3a2418',
+    bio: 'Promotor da Nestlé. Não é funcionário do Atacadão, mas passa o dia na loja arrumando a gôndola da marca e oferecendo degustação.',
   },
   fantasias: {
     id: 'fantasias',

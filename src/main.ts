@@ -14,6 +14,9 @@ async function boot(): Promise<void> {
     await Promise.all([
       document.fonts.load('16px "Pixelify Sans"'),
       document.fonts.load('bold 16px "Pixelify Sans"'),
+      // o 2 e o 5 vêm de outra fonte (ver main.css): carrega antes também
+      document.fonts.load('16px "Pixelify Sans"', '25'),
+      document.fonts.load('bold 16px "Pixelify Sans"', '25'),
     ]);
   } catch {
     /* segue com a fonte reserva */
@@ -44,6 +47,9 @@ async function boot(): Promise<void> {
   // tela ainda estava mudando (ex.: o visualizador do Claude abrindo com
   // animação, ou o celular em pé), a largura fica errada e sobram faixas dos
   // lados. Enquanto estiver no menu, confere de novo e recarrega se precisar.
+  // pede pro navegador não apagar o save sozinho quando faltar espaço
+  void navigator.storage?.persist?.().catch(() => false);
+
   const RELOAD_KEY = 'atacadao-width-reload';
   const checkWidth = () => {
     const want = pickWidth();

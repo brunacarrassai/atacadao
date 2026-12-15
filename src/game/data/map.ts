@@ -265,6 +265,7 @@ export const SPAWNS = {
   alano: { tx: 30, ty: 21 },
   evelyn: { tx: 7, ty: 20 },
   luiz: { tx: 25, ty: 6 },
+  brayan: { tx: 10, ty: 16 },
 };
 
 /** Lugar da Vivi quando ela é NPC (corredor do meio, entre as prateleiras). */

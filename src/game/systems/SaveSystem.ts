@@ -7,6 +7,7 @@ import type { ProtagonistId } from '../protagonist';
 
 // v2: nomes Anna/Vivi trocados (saves antigos não são compatíveis)
 const KEY = 'atacadao-save-v2';
+const CODE_PREFIX = 'ATACADAO1:';
 
 export interface SaveData {
   version: 1;
@@ -54,6 +55,32 @@ export const SaveSystem = {
 
   hasSave(): boolean {
     return this.load() !== null;
+  },
+
+  /** Código de texto do save (pra guardar no WhatsApp ou passar pra outro aparelho). */
+  exportCode(): string | null {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      return CODE_PREFIX + btoa(unescape(encodeURIComponent(raw)));
+    } catch {
+      return null;
+    }
+  },
+
+  /** Restaura um save a partir do código. Retorna false se o código não vale. */
+  importCode(code: string): boolean {
+    try {
+      const clean = code.trim().replace(/\s+/g, '');
+      if (!clean.startsWith(CODE_PREFIX)) return false;
+      const raw = decodeURIComponent(escape(atob(clean.slice(CODE_PREFIX.length))));
+      const data = JSON.parse(raw) as SaveData;
+      if (data.version !== 1 || typeof data.day !== 'number') return false;
+      localStorage.setItem(KEY, raw);
+      return true;
+    } catch {
+      return false;
+    }
   },
 
   clear(): void {

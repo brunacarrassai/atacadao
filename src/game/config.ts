@@ -1,3 +1,5 @@
+import { PoolScene } from './minigames/PoolScene';
+import { KaraokeScene } from './minigames/KaraokeScene';
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
@@ -28,6 +30,6 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       // evitando engasgos em monitores de 120/144 Hz
       arcade: { debug: false, gravity: { x: 0, y: 0 }, fixedStep: false },
     },
-    scene: [BootScene, MenuScene, GameScene, UIScene, PokerScene, CheckoutScene],
+    scene: [BootScene, MenuScene, GameScene, UIScene, PokerScene, CheckoutScene, PoolScene, KaraokeScene],
   };
 }

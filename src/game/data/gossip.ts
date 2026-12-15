@@ -1,3 +1,4 @@
+import { grenalWinner, isGrenalDay, scoreLabel } from './grenal';
 import type { GameContext } from '../GameContext';
 
 /**
@@ -19,6 +20,21 @@ interface Conditional extends Gossip {
 
 /** Bilhetes que só aparecem depois de certas coisas acontecerem. */
 const CONDITIONAL: Conditional[] = [
+  {
+    when: (_f, day) => isGrenalDay(day),
+    text: 'HOJE TEM GRE-NAL. Apostas no caixa 1 (não oficial). Quem perder paga o café da copa.',
+    by: 'Gio',
+  },
+  {
+    when: (_f, day) => isGrenalDay(day - 1) && grenalWinner(day - 1) !== 'empate',
+    text: 'Resultado de ontem: PLACAR. Os perdedores pedem respeito. Os vencedores não vão dar.',
+    by: 'Fofoca anônima',
+  },
+  {
+    when: (_f, day) => isGrenalDay(day - 1) && grenalWinner(day - 1) === 'empate',
+    text: 'Gre-Nal de ontem: PLACAR. Empate. Ninguém pode provocar ninguém. Que tristeza.',
+    by: 'Gio',
+  },
   {
     when: (f) => !!f.coupleSceneSeen,
     text: 'Alguém viu o Dorval e a Bruna no estoque? "Conferindo a validade da Cláudia". Sei.',
@@ -94,7 +110,7 @@ export function gossipFor(ctx: GameContext): Gossip[] {
   const f = ctx.world.flags as Flags;
   const day = ctx.time.day;
   const special = CONDITIONAL.filter((g) => g.when(f, day)).slice(0, 2);
-  const out: Gossip[] = special.map(({ text, by }) => ({ text, by }));
+  const out: Gossip[] = special.map(({ text, by }) => ({ text: text.replace('PLACAR', scoreLabel(day - 1)), by }));
   // sorteio fixo por dia: sempre os mesmos bilhetes no mesmo dia
   let seed = Math.imul(day + 7, 0x9e3779b1);
   const rnd = () => {

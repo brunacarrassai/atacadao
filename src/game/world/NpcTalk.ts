@@ -26,6 +26,9 @@ export interface NpcTalkDeps {
 }
 
 /** Registra a conversa de um NPC secundário (Dorval, Ana, Bruna...). */
+/** Falas especiais do dia (ex.: Gre-Nal) passam na frente das normais. */
+export const talkHooks: { override: ((id: CharacterId) => DialogueLine[] | null) | null } = { override: null };
+
 export function registerTalkingNpc(d: NpcTalkDeps): void {
   const name = CHARACTERS[d.npc.characterId].name;
   const verb = d.npc.characterId === 'calebe' ? 'Fazer carinho no' : 'Conversar com';
@@ -43,7 +46,8 @@ export function registerTalkingNpc(d: NpcTalkDeps): void {
 async function talk(d: NpcTalkDeps): Promise<void> {
   if (d.npc.characterId === 'calebe') sfx('bark');
   await socialTalk(d, async () => {
-    await d.ctx.dialogue.play(withCatchphrase(d.npc.characterId, d.pickLines(d.ctx)));
+    const special = talkHooks.override?.(d.npc.characterId) ?? null;
+    await d.ctx.dialogue.play(special ?? withCatchphrase(d.npc.characterId, d.pickLines(d.ctx)));
   });
 }
 
@@ -349,7 +353,7 @@ export function alanoLines(ctx: GameContext): DialogueLine[] {
   return cycle(ctx, 'alanoIdle', DIALOGUES.alanoIdle);
 }
 
-function simpleLines(key: 'evelyn' | 'luiz') {
+function simpleLines(key: 'evelyn' | 'luiz' | 'brayan') {
   return (ctx: GameContext): DialogueLine[] => {
     const flags = ctx.world.flags;
     const q = ctx.quests;
@@ -372,6 +376,8 @@ function simpleLines(key: 'evelyn' | 'luiz') {
 export const evelynLines = simpleLines('evelyn');
 /** Luiz, operador de paleteira no estoque. */
 export const luizLines = simpleLines('luiz');
+/** Brayan, promotor da Nestlé. */
+export const brayanLines = simpleLines('brayan');
 
 /** Emi, açougueira. */
 export function emiLines(ctx: GameContext): DialogueLine[] {

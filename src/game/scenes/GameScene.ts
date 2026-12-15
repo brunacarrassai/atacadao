@@ -39,9 +39,13 @@ import { WorldFx } from '../world/WorldFx';
 import { talkerTop } from '../world/SocialTalk';
 import { AmbientChatter } from '../world/AmbientChatter';
 import { GiftEffects } from '../world/GiftEffects';
-import { anaLines, brunaLines, dorvalLines, gioLines, keilaLines, matheusLines, registerTalkingNpc, titoLines, calebeLines, alanaLines, ruivaLines, babiLines, fulberLines, luiLines, thiagoLines, emiLines, alanoLines, evelynLines, luizLines, viviNpcLines } from '../world/NpcTalk';
+import { anaLines, brunaLines, dorvalLines, gioLines, keilaLines, matheusLines, registerTalkingNpc, talkHooks, titoLines, calebeLines, alanaLines, ruivaLines, babiLines, fulberLines, luiLines, thiagoLines, emiLines, alanoLines, evelynLines, luizLines, brayanLines, viviNpcLines } from '../world/NpcTalk';
 import { sfx } from '../audio/AudioEngine';
 import { Javas } from '../world/Javas';
+import type { PoolResult } from '../minigames/PoolScene';
+import type { KaraokeResult } from '../minigames/KaraokeScene';
+import { GrenalDay } from '../world/GrenalDay';
+import { GRENAL_LINES, isGrenalDay } from '../data/grenal';
 import { isFriday, JAVAS_LINES } from '../data/javas';
 
 interface Keys {
@@ -102,9 +106,11 @@ export class GameScene extends Phaser.Scene {
   private emi!: NPC;
   private alano!: NPC;
   private evelyn!: NPC;
+  private brayan!: NPC;
   private luiz!: NPC;
   private interactions!: InteractionSystem;
   private javas!: Javas;
+  private grenal!: GrenalDay;
   private quest!: FirstDayController;
   private keys!: Keys;
   private loadSave = false;
@@ -180,6 +186,9 @@ export class GameScene extends Phaser.Scene {
     this.luiz = new NPC(this, SPAWNS.luiz.tx * TILE + TILE / 2, (SPAWNS.luiz.ty + 1) * TILE - 2, 'luiz');
     this.luiz.face('down');
     this.physics.add.collider(this.player, this.luiz.collider);
+    this.brayan = new NPC(this, SPAWNS.brayan.tx * TILE + TILE / 2, (SPAWNS.brayan.ty + 1) * TILE - 2, 'brayan');
+    this.brayan.face('up');
+    this.physics.add.collider(this.player, this.brayan.collider);
 
     // Calebe perambula pela loja (não bloqueia a Vivi, mas desvia de tudo o resto)
     this.calebe = new Wanderer(this, SPAWNS.calebe.tx * TILE + TILE / 2, (SPAWNS.calebe.ty + 1) * TILE - 2, 'calebe', {
@@ -188,7 +197,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.physics.add.collider(this.calebe, this.world.layer);
     this.physics.add.collider(this.calebe, this.world.solids);
-    for (const n of [this.anna, this.swapNpc, this.ana, this.bruna, this.keila, this.gio, this.matheus, this.tito, this.alana, this.ruiva, this.babi, this.fulber, this.lui, this.thiago, this.emi, this.alano, this.evelyn, this.luiz]) {
+    for (const n of [this.anna, this.swapNpc, this.ana, this.bruna, this.keila, this.gio, this.matheus, this.tito, this.alana, this.ruiva, this.babi, this.fulber, this.lui, this.thiago, this.emi, this.alano, this.evelyn, this.luiz, this.brayan]) {
       this.physics.add.collider(this.calebe, n.collider);
     }
 
@@ -224,6 +233,7 @@ export class GameScene extends Phaser.Scene {
       ['alano', this.alano],
       ['evelyn', this.evelyn],
       ['luiz', this.luiz],
+      ['brayan', this.brayan],
     ]);
     this.quest = new FirstDayController({
       scene: this,
@@ -254,6 +264,7 @@ export class GameScene extends Phaser.Scene {
     registerTalkingNpc({ ...npcBase, npc: this.alano, pickLines: alanoLines, priority: 0.5 });
     registerTalkingNpc({ ...npcBase, npc: this.evelyn, pickLines: evelynLines, priority: 0.5 });
     registerTalkingNpc({ ...npcBase, npc: this.luiz, pickLines: luizLines, priority: 0.5 });
+    registerTalkingNpc({ ...npcBase, npc: this.brayan, pickLines: brayanLines, priority: 0.5 });
     this.gifts = new GiftEffects(this, this.ctx, this.world, this.interactions, (event, fn) => {
       EventBus.on(event, fn, this);
       this.unsubscribers.push(() => EventBus.off(event, fn, this));
@@ -279,6 +290,7 @@ export class GameScene extends Phaser.Scene {
       originX: this.world.widthPx + TILE * 10,
       originY: 0,
       onLeave: () => this.endDay(),
+      openMinigame: (key, data) => this.openMinigame(key, data),
       requestSave: () => (this.dirty = true),
     });
     this.physics.world.setBounds(0, 0, this.world.widthPx + TILE * 10 + this.javas.widthPx, Math.max(this.world.heightPx, this.javas.heightPx));
@@ -322,6 +334,14 @@ export class GameScene extends Phaser.Scene {
     this.daily.ensureToday();
 
     this.chatter = new AmbientChatter(this, [...this.npcs.values()]);
+    // Gre-Nal: bandeirinhas, provocações e placar às 17h
+    this.grenal = new GrenalDay(this, this.ctx, () => [...this.npcs.values(), this.player]);
+    this.chatter.chant = (id) => this.grenal.chant(id);
+    talkHooks.override = (id) => this.grenal.talkOverride(id);
+    this.unsubscribers.push(() => {
+      talkHooks.override = null;
+      this.grenal.destroy();
+    });
     this.setupInput();
     this.setupEvents();
     this.refreshCarry();
@@ -336,6 +356,20 @@ export class GameScene extends Phaser.Scene {
       this.time.delayedCall(400, () => toast('Progresso carregado'));
       this.time.delayedCall(700, () => void this.playDayIntro());
     }
+
+    // celular fecha a aba sem avisar: salva ao trocar de app ou sair da página
+    const saveNow = () => {
+      if (document.visibilityState === 'hidden' && !this.ctx.ended) this.save();
+    };
+    const saveOnHide = () => {
+      if (!this.ctx.ended) this.save();
+    };
+    document.addEventListener('visibilitychange', saveNow);
+    window.addEventListener('pagehide', saveOnHide);
+    this.unsubscribers.push(() => {
+      document.removeEventListener('visibilitychange', saveNow);
+      window.removeEventListener('pagehide', saveOnHide);
+    });
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
   }
@@ -369,6 +403,14 @@ export class GameScene extends Phaser.Scene {
       this.ctx.dialogue.lockedUntil = performance.now() + 300;
       void this.daily.serveCheckout(res);
     });
+    on(GameEvents.PoolClosed, (res: PoolResult) => {
+      this.closeMinigame();
+      void this.javas.poolResult(res);
+    });
+    on(GameEvents.KaraokeClosed, (res: KaraokeResult) => {
+      this.closeMinigame();
+      void this.javas.karaokeResult(res);
+    });
     on(GameEvents.PokerClosed, (p: { message: string }) => {
       document.body.classList.remove('minigame');
       this.scene.resume();
@@ -383,6 +425,7 @@ export class GameScene extends Phaser.Scene {
       if (cents >= 500) this.playerQuip(0.5);
     });
     on(GameEvents.FriendshipChanged, (c: FriendshipChange) => this.report.onFriendship(c));
+    on(GameEvents.WorkdayOver, () => this.grenal.announce());
     on(GameEvents.WorkdayOver, () => toast(isFriday(this.ctx.time.day) ? '17:00 - Sextou! Saia pela porta da frente pro Javas.' : '17:00 - Fim do expediente!'));
     on(GameEvents.QuestUpdated, () => (this.dirty = true));
     on(GameEvents.InventoryChanged, () => {
@@ -456,12 +499,32 @@ export class GameScene extends Phaser.Scene {
     this.javas.update(blocked);
     this.romance?.update(delta, blocked);
     this.chatter.update(delta, this.player, blocked);
+    this.grenal.update();
     this.gifts.refresh();
 
     this.saveTimer += delta;
-    if (this.dirty && (this.saveTimer > AUTOSAVE_MS || !blocked)) {
+    // salva quando algo muda e, de qualquer jeito, a cada 20 s (relógio, posição)
+    if ((this.dirty && !blocked) || (this.saveTimer > AUTOSAVE_MS && !ctx.ended)) {
       this.save();
     }
+  }
+
+  /** Minijogo por cima da loja (sinuca, karaokê): pausa tudo até ele fechar. */
+  private openMinigame(key: string, data: object): void {
+    this.player.halt();
+    this.scene.pause();
+    this.scene.pause('UIScene');
+    document.body.classList.add('minigame');
+    this.scene.launch(key, data);
+    this.scene.bringToTop(key);
+  }
+
+  private closeMinigame(): void {
+    document.body.classList.remove('minigame');
+    this.scene.resume();
+    this.scene.resume('UIScene');
+    this.ctx.dialogue.lockedUntil = performance.now() + 300;
+    this.dirty = true;
   }
 
   /** Sexta depois das 17h: a porta da frente leva pro Javas. */
@@ -655,6 +718,7 @@ export class GameScene extends Phaser.Scene {
     const intro = this.daily.introLines();
     if (intro) await c.dialogue.play(intro);
     if (isFriday(c.time.day)) await c.dialogue.play(JAVAS_LINES.fridayIntro);
+    if (isGrenalDay(c.time.day)) await c.dialogue.play(GRENAL_LINES.intro(c.time.day));
   }
 
   /** Coração flutuante sobre o colega quando a amizade sobe. */

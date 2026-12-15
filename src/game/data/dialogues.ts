@@ -29,6 +29,7 @@ const thiago = (text: string, expression: Expression = 'neutral'): DialogueLine 
 const alano = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'alano', text, expression });
 const evelyn = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'evelyn', text, expression });
 const luiz = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'luiz', text, expression });
+const brayan = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'brayan', text, expression });
 const fant = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'fantasias', text, expression });
 const emi = (text: string, expression: Expression = 'neutral'): DialogueLine => ({ speaker: 'emi', text, expression });
 const narr = (text: string): DialogueLine => ({ speaker: 'narrador', text });
@@ -86,6 +87,13 @@ export const DIALOGUES = {
     [anna('Eu sei dos meus princípios. E um deles é não lavar louça na copa. Aliás, nem em casa.', 'happy')],
     [anna('Esse fim de semana eu dormi 12 horas por dia. Todo dia. E ainda tô cansada. :3', 'love')],
     [anna('Parece que eu tô sempre no lugar errado. Tipo, sempre tem um corredor mais popular que o meu.')],
+    // mais falas do grupo "Qual próxima resenha"
+    [anna('Bruna, faça isso. Não cometa erros. É o lema da entrada.')],
+    [anna('Meio-dia, 80 graus, e vocês falando das maldades do mundo. Vai repor, gente.', 'surprised')],
+    [anna('Eu quero ser uma chefe bem ruim. Mas aí alguém traz café e eu amoleço.', 'happy')],
+    [anna('Quem não pagar a vaquinha da resenha vai ter grupo separado só pra brigar.')],
+    [anna('Quero dormir no sol. Mas com ventilador. É pedir demais?', 'love')],
+    [anna('Ninguém vai jogar pôquer antes de me ajudar a fechar a entrada. Ninguém.')],
   ] as DialogueLine[][],
 
   dorvalIntro: [
@@ -134,6 +142,13 @@ export const DIALOGUES = {
     [dorval('Mentira que o processador tá esse preço no encarte. Cacete. Vou levar dois.', 'surprised')],
     [dorval('Compra tudo aí e me manda teu pix. Depois eu vejo como te cobro, rsrs.', 'happy')],
     [dorval('Uma barulheira no estoque e ninguém entendendo nada. Meu ambiente natural.', 'happy')],
+    // mais falas do grupo "Qual próxima resenha"
+    [dorval('Desculpa, amigos, precisa fechar o carro pra resenha. Não vou gastar mil reais de gasolina sozinho.', 'surprised')],
+    [dorval('Para de me ragebaitar, vou ficar triste, man.', 'surprised')],
+    [dorval('Descer a escada do estoque depois de treinar perna. Ninguém merece.', 'surprised')],
+    [dorval('Não devem existir segredos entre amigos. Por isso eu sei o que tem em todas as caixas.', 'happy')],
+    [dorval('Vai ter resenha sim, seu Jerri. Pode avisar o grupo.', 'happy')],
+    [dorval('Pensa num louco que gosta de chimarrão. Agora pensa num louco que gosta de chimarrão no estoque às sete da manhã.', 'happy')],
   ] as DialogueLine[][],
 
   anaIntro: [
@@ -173,6 +188,13 @@ export const DIALOGUES = {
     [ana('Eu odeio Excel com todas as minhas forças. O fechamento do caixa é em Excel. Ah não.', 'surprised')],
     [ana('Se o Inter ganhar, a Anna leva todo mundo pra comer sushi. É vdd, ela que disse.', 'happy')],
     [ana('Dois dias de folga e eu me sinto uma pessoa normal de novo. Aí eu volto pra cá.')],
+    // mais falas do grupo "Qual próxima resenha"
+    [ana('Eu não aguento mais os homens desse grupo. Os do estoque, principalmente.', 'surprised')],
+    [ana('Meu pesadelo é usar furadeira. O segundo pesadelo é o Excel.', 'surprised')],
+    [ana('Aprendi a dirigir num Voyage 90 rebaixado. Depois disso nenhuma fila de caixa me assusta.', 'happy')],
+    [ana('Com o freio do carro do Dorval nada para mesmo. Nem a resenha.', 'happy')],
+    [ana('Ano que vem eu quero ir num evento chique de vinícola. Duzentos conto, vinho e queijo à vontade. Quem vem?', 'love')],
+    [ana('Ninguém tem espaço no carro pra levar as compras da resenha? Nem uma sacolinha?', 'surprised')],
   ] as DialogueLine[][],
 
   brunaIntro: [
@@ -211,6 +233,12 @@ export const DIALOGUES = {
     [bruna('Ontem eu botei um cara fantasiado no jogo. Hoje ele apareceu aqui às cinco. Coincidência?', 'surprised')],
     [bruna('O difícil é fazer os desenhos. O povo leva até violão pra resenha, como é que eu desenho isso?')],
     [bruna('Tenho que atualizar tudo, mudou muita coisa. É O FULBER KKKKK. Desculpa, lembrei de uma coisa.', 'happy')],
+    // mais falas do grupo "Qual próxima resenha"
+    [bruna('O GTA 7 vai ser no Atacadão. Escreve o que eu tô dizendo.', 'happy')],
+    [bruna('Vou botar todo mundo pra usar camisa do Grêmio no jogo. Menos quem pedir com jeitinho.', 'happy')],
+    [bruna('Tô fazendo uma mesa de pôquer no jogo. Quem perder repõe o arroz.', 'happy')],
+    [bruna('Logo vou botar pra celular, pra quem quiser jogar. Tô melhorando o mobile.')],
+    [bruna('Brincar de esconde-esconde no estoque depois do expediente. Ideia minha. Aprovada por mim.', 'happy')],
   ] as DialogueLine[][],
 
   keilaIntro: [
@@ -249,6 +277,13 @@ export const DIALOGUES = {
     [keila('Algm tem biquíni pra me emprestar? Pfv. Pergunta séria.', 'happy')],
     [keila('Para de querer manchar minha imagem. Minha imagem é alinhada, igual minhas etiquetas.')],
     [keila('Eu tenho shampoo de cachorro. É pro Calebe. Ele ainda não sabe.', 'happy')],
+    // mais falas do grupo "Qual próxima resenha"
+    [keila('Querem que a gente passe no mercado ou não? Ah. A gente tá no mercado.', 'surprised')],
+    [keila('Pra cada processo meu eu crio uma planilha. Inclusive pra etiqueta.', 'happy')],
+    [keila('Por que a gente não organiza o que cada um vai levar? Eu faço a planilha.')],
+    [keila('Faz uma estimativa e todo mundo manda o pix antes. Assim ninguém foge.')],
+    [keila('Ele disse que não aceita "oi" como pagamento. Affff.', 'surprised')],
+    [keila('Ver corrida das blogueiras no Javas deve ser uma experiência.', 'happy')],
   ] as DialogueLine[][],
 
   gioIntro: [
@@ -303,6 +338,13 @@ export const DIALOGUES = {
     [matheus('Em 2027 eu não quero ninguém se atrasando, hein. Nem pro turno, nem pra praia.', 'surprised')],
     [matheus('JAVDKAHDKADH eu amo esse bgl. Desculpa. É o alarme novo da porta.', 'happy')],
     [matheus('Eu sou da galera da possível praia. Possível. Depende da escala.')],
+    // mais falas do grupo "Qual próxima resenha"
+    [matheus('Se depender da organização, a gente vai morrer de fome na resenha.', 'surprised')],
+    [matheus('Crie um grupo. Não cometa erros.')],
+    [matheus('"Daqui a pouco", ele disse. Faltam quatro meses e dez dias.', 'surprised')],
+    [matheus('Meu segredo é igual o do Hulk: eu tô sempre pensando em resenha.', 'happy')],
+    [matheus('Não. Advérbio de negação. Sei. Verbo saber, primeira pessoa do presente. Não sei.')],
+    [matheus('Achei uma caixinha de fósforo no estoque. Tô guardando pros fumantes não gastarem com isqueiro.', 'happy')],
   ] as DialogueLine[][],
 
   titoIntro: [
@@ -335,6 +377,13 @@ export const DIALOGUES = {
     [tito('Tô levando lenços indecifráveis pra próxima resenha. Não pergunta.')],
     [tito('Pôquer na copa depois do expediente? Sim.', 'happy')],
     [tito('Vocês trocam as informações de cinco em cinco minutos. Eu só confiro as caixas.')],
+    // mais falas do grupo "Qual próxima resenha"
+    [tito('Rolê em casa de praia é o mais normal.')],
+    [tito('Muda o nome do grupo pra "praia concluída".')],
+    [tito('Vou levar minha comida e comer na tua frente enquanto você trabalha.', 'happy')],
+    [tito('Faz a votação pra melhor playlist dirigindo. Aí a gente vê.')],
+    [tito('Acendeu tanto erro no painel do carro que pareceu uma árvore de Natal.', 'surprised')],
+    [tito('Vou restaurar meu clã. E conferir as caixas.')],
   ] as DialogueLine[][],
 
   calebeIntro: [
@@ -390,6 +439,13 @@ export const DIALOGUES = {
     [alana('Mano, o Alano quer experimentar tudo que tem na degustação. Até o que não é pra comer.', 'surprised')],
     [alana('Infelizmente desse tópico eu não faço parte. Mas o cartão da loja faz.', 'happy')],
     [alana('Vamo no Joel depois do expediente? Lá é tudo barato. Igual aqui, mas sem o cartão.', 'happy')],
+    // mais falas do grupo "Qual próxima resenha"
+    [alana('Compra uma casa que caiba todo mundo, então. Aí resolve a resenha.', 'happy')],
+    [alana('Enquete: onde? Praia, Ferrabraz ou Javas. Eu já sei qual vai ganhar.', 'happy')],
+    [alana('Vai fazer sol, 30 graus, sábado e domingo. E eu aqui oferecendo cartão.', 'surprised')],
+    [alana('Tem três carros, cada um volta quando quiser. Logística da Alana.')],
+    [alana('Eu chamei o cara de "seu meca"... Ele tinha cara de mecânico, gente.', 'surprised')],
+    [alana('Leva garrafa de cinco litros no carro. Confia.')],
   ] as DialogueLine[][],
 
   cardBoothFlavor: [
@@ -424,6 +480,13 @@ export const DIALOGUES = {
     [ruiva('Meu deus, irmão. Escreveram OFERTA com dois F. JDKDJDKS eu vou refazer.', 'surprised')],
     [ruiva('Tô fazendo cartaz de pastel pra feira de sábado. Aonde eu boto o preço sem estragar o desenho?', 'happy')],
     [ruiva('Era a quantidade de espeto que tava errada no cartaz do açougue. Não o preço. Corrigi.')],
+    // mais falas do grupo "Qual próxima resenha"
+    [ruiva('Mil mensagens no grupo. Isso não é de Deus.', 'surprised')],
+    [ruiva('Miojo eu tenho três pacotes. Se a resenha der errado, tá garantido.', 'happy')],
+    [ruiva('Fiquei com as coisas de todo mundo que esqueceu. Só não esqueceram a cabeça porque tá colada.', 'surprised')],
+    [ruiva('O de strogonoff com quatro queijos é o meu favorito. Vou fazer cartaz pra ele.', 'love')],
+    [ruiva('Nossa senhora, aquela praça é tenebrosa. Nem cartaz salva.', 'surprised')],
+    [ruiva('Se querem gastar pra ir pra praia, beleza. Eu faço o cartaz da vaquinha.')],
   ] as DialogueLine[][],
 
   sketchBuy: [narr('Vivi pegou um sketchbook de capa preta na papelaria.'), vivi('Folha grossa, boa pra lápis. A Ruiva vai gostar.', 'happy')],
@@ -470,6 +533,12 @@ export const DIALOGUES = {
     [alano('Tô sem um puto, mano véio. Só segunda pra cair o décimo.')],
     [alano('Bacupari no fim de semana, então? Entre amigos. Entre irmãos.', 'happy')],
     [alano('O Joel é tudo muito barato. Isso que é loucura. Não conta pra Alana.', 'surprised')],
+    // mais falas do grupo "Qual próxima resenha"
+    [alano('Cara, eu olhei AGORA a minha fatura. Volto pros carrinhos.', 'surprised')],
+    [alano('Mandei uma mensagem só de sacanagem e criei uma guerra sem querer.', 'surprised')],
+    [alano('Parem de falar no grupo por duas semanas, por favor.')],
+    [alano('Meu nome é Alano. Não estou entendendo.')],
+    [alano('Todos de acordo que a melhor parte do rolê foi a lagoa? Que foi só entre amigos.', 'happy')],
   ],
   evelynIntro: [
     evelyn('Oi! Você é a nova? Prazer, Evelyn. Fiscal de caixa.', 'happy'),
@@ -494,6 +563,41 @@ export const DIALOGUES = {
     [evelyn('Vocês sabiam que existe figurinha com som? Eu juro. Mandei uma no grupo da loja e a Anna surtou.', 'happy')],
     [evelyn('Dei shazam na música do alto-falante. Era o Gio cantando. Top, vei.', 'happy')],
     [evelyn('Não volto mais naquele mercado da esquina. Aqui pelo menos o troco bate.')],
+    // mais falas do grupo "Qual próxima resenha"
+    [evelyn('Gravataí é a capital dos malucos. Aliás, todas as cidades são capitais de alguma coisa.', 'happy')],
+    [evelyn('Meu herói favorito é o Flash Reverso. Ele fecha caixa mais rápido que eu.', 'happy')],
+    [evelyn('A gente não tem nada de interessante na cidade. Vamos INVENTAR algo levemente turístico.', 'surprised')],
+    [evelyn('Às vezes é só uma borrachinha que tá solta. No caixa e na vida.')],
+    [evelyn('Queria muito poder gastar dinheiro na Black. Mas eu sou a fiscal. Eu vejo os preços.', 'surprised')],
+  ],
+  brayanIntro: [
+    brayan('E aí! Você é nova aqui? Brayan, promotor da Nestlé.', 'happy'),
+    vivi('Promotor? Então você não trabalha no Atacadão?', 'surprised'),
+    brayan('Trabalho pra Nestlé, mas passo mais tempo aqui do que em casa. Cuido da gôndola da marca e faço degustação.'),
+    brayan('Se alguém bagunçar a fileira de chocolate, pode me chamar. É pessoal.', 'happy'),
+  ],
+  brayanHint: [
+    brayan('A lista da Anna é das prateleiras vazias. Repõe tudo certinho, com a frente do produto virada pro cliente. Dica de promotor.'),
+  ],
+  brayanCongrats: [
+    brayan('Prateleira cheia e bem alinhada no primeiro dia? Se quiser, te indico pra Nestlé.', 'love'),
+  ],
+  brayanIdle: [
+    [brayan('Alinhei a gôndola inteira de achocolatado. Aí veio um cliente e puxou a lata do fundo. Por quê?', 'surprised')],
+    [brayan('Degustação de chocolate às três da tarde. Não conta pra ninguém que eu te avisei antes.', 'happy')],
+    [brayan('Promotor tem dois chefes: a Nestlé e a Anna. Adivinha qual dá mais medo.', 'surprised')],
+    [brayan('Produto da concorrência na altura dos olhos? Não no meu corredor.')],
+    [brayan('Hoje eu montei uma pilha de leite condensado que tá mais firme que a minha vida.', 'happy')],
+    [brayan('Quando sobra amostra de degustação, a copa vira festa. O Thiago já sabe o horário.', 'happy')],
+    // falas inspiradas no grupo "Qual próxima resenha"
+    [brayan('Javas hoje? Mandei com @all no grupo e ninguém respondeu. Vocês são péssimos.', 'surprised')],
+    [brayan('Saio daqui e vou direto pra academia. Pra mim é hobby mesmo, gosto de passar tempo lá.', 'happy')],
+    [brayan('Até hoje não sei se no app de treino eu coloco o peso que aparece na polia ou o peso que eu tô puxando de verdade.', 'surprised')],
+    [brayan('Seria tri aparecer uma resenha numa casa. Do nada assim. Sem ninguém combinar.', 'happy')],
+    [brayan('No aniversário da Emi roubaram o salchipão do meu prato enquanto eu conversava com o Tito. Eu ainda penso nisso.', 'surprised')],
+    [brayan('O Fulber falou que vai me cadastrar no boxe. Mn, eu só quero fazer meu treino em paz.')],
+    [brayan('Vocês realmente usam aquele app que conta o volume do treino? Pensei que era só pra passar o tempo.', 'surprised')],
+    [brayan('Damn...', 'surprised')],
   ],
   luizIntro: [
     luiz('Opa. Cuidado, a paleteira não tem freio de mão. Quer dizer, tem. Mas não confio.', 'surprised'),
@@ -519,6 +623,12 @@ export const DIALOGUES = {
     [luiz('Fulber, o açougueiro de Gravataí Harbor. Ele odeia quando eu falo isso. Por isso eu falo.', 'happy')],
     [luiz('Amigo secreto às três da tarde? No meio do pico? Precisamos conversar como sociedade.', 'surprised')],
     [luiz('Se a paleteira falhar hoje, nunca vamos perdoar ela.')],
+    // mais falas do grupo "Qual próxima resenha"
+    [luiz('Até o cachorro tem buzina e o meu carro não.', 'surprised')],
+    [luiz('Vamos fazer também um TikTok pra rua do Javas.', 'happy')],
+    [luiz('Briga de quem fica mais tempo no mecânico. Eu tô ganhando.')],
+    [luiz('Açougueiro não sabe ler porque tá sempre ocupado pegando caixa. Fulber, não fica bravo.', 'happy')],
+    [luiz('Vocês perdendo todos os passeios nos museus. Eu fui. Sozinho. De paleteira, não.')],
   ],
   fantasiasIntro: [
     narr('Às cinco da tarde a porta da frente abre sozinha. Tem alguém parado no meio da loja, sorrindo demais.'),
@@ -613,6 +723,13 @@ export const DIALOGUES = {
     [thiago('Só queria mostrar que eu ainda tô aqui, tlg. Atrás do pão de queijo.')],
     [thiago('Kombi é quatro marcha, se não me engano. Sonhei que entregava pão de kombi.')],
     [thiago('Almoço e janta hoje vão ser salchipão. Da padaria. Feito por mim. Com amor.', 'love')],
+    // mais falas do grupo "Qual próxima resenha"
+    [thiago('Na próxima, cada um leva a comida de casa pronta. Já tô cansado de assar sozinho.')],
+    [thiago('Mandem a localização de vocês. Eu levo o pão.')],
+    [thiago('Enquete: casa de praia do Thiago em Pinhal. Pilho ou não pilho?', 'happy')],
+    [thiago('Vocês vão demorar no mínimo uma hora e meia ainda. Eu conheço vocês.', 'surprised')],
+    [thiago('Tô esperando o cara da oficina liberar o carro. Enquanto isso, pão de queijo.')],
+    [thiago('Hoje em dia eu não tenho mais carro. Quero ir de Virtus.', 'love')],
   ],
   luiIntro: [
     lui('Oi! Você é a nova? Vivi, né? A Anna falou de você.', 'happy'),
@@ -638,6 +755,13 @@ export const DIALOGUES = {
     [lui('Deixei minha dignidade em Pinhal. Mas abacate maduro eu sei escolher.', 'happy')],
     [lui('Se eu tenho quatro amigos nessa loja, é muito. Você conta como meio.', 'happy')],
     [lui('Comi uma manga madura agora. Eu podia ter morrido ali que ia feliz.', 'love')],
+    // mais falas do grupo "Qual próxima resenha"
+    [lui('Abençoado seja o protetor solar 50. Hortifrúti perto da janela queima.', 'love')],
+    [lui('Isso é literalmente melhor que Méqui. Tô falando da banana.', 'happy')],
+    [lui('Quem me tirou no amigo secreto: eu gosto de chaveiro, caneca e qualquer cacareco.', 'happy')],
+    [lui('Cama de solteiro com dois colchões tava bem ok. Resenha boa é assim.', 'happy')],
+    [lui('Todos desse grupo são homens de mentira. Menos o Calebe.', 'surprised')],
+    [lui('Eu caminho rapidão por meia hora todo dia. É o corredor do hortifrúti, ida e volta.')],
   ],
   fulberIntro: [
     fulber('E aí. Senha?'),
@@ -663,6 +787,13 @@ export const DIALOGUES = {
     [fulber('Acha que eu não vejo teus treinos no app? Carregar caixa de óleo também conta, viu.')],
     [fulber('Vamo subir um morro de madrugada depois do expediente? Sla, ideia minha.', 'surprised')],
     [fulber('Eu não tô com idade pra isso mais. Diz o cara que carrega meio boi por dia.')],
+    // mais falas do grupo "Qual próxima resenha"
+    [fulber('Tamo indo no Camisa 13 ver o jogo depois do expediente. Grêmio, claro.', 'happy')],
+    [fulber('Hoje vim de Gol pro trabalho. Se eu sumir, o carro me deixou na mão.')],
+    [fulber('Resenha no Fulber sábado. Tá bom, tá decidido. Ninguém me perguntou, mas tá decidido.', 'happy')],
+    [fulber('Ah, meu, eu queria uma árvore de Natal aqui no açougue. De espeto.', 'love')],
+    [fulber('Ficou parecendo um monte de besouro no espeto. Mas o gosto tá bom, juro.', 'surprised')],
+    [fulber('Por todos os anos vão lembrar do Gre-Nal que pediram arrego.', 'happy')],
   ],
   emiIntro: [
     emi('Oi! Cuidado, não encosta no balcão, acabei de limpar.', 'surprised'),
@@ -690,6 +821,13 @@ export const DIALOGUES = {
     [emi('Ss. Nn. Ss. Desculpa, tô respondendo o grupo e você ao mesmo tempo.', 'happy')],
     [emi('A geladeira do açougue segue a lei de Arrhenius: mais quente, tudo estraga mais rápido. Fecha a porta, gnt.')],
     [emi('Eu não sei quanto eu vou ganhar de décimo. Mas já gastei.', 'surprised')],
+    // mais falas do grupo "Qual próxima resenha"
+    [emi('Amigos, um lugar legal pra confraternização da empresa? Tipo um barzinho... Javas?', 'happy')],
+    [emi('Eu me acho bem reguladinha. Meu problema é quando fazem as coisas errado. Aí eu surto.', 'surprised')],
+    [emi('Eu gosto muito de drinks diferentes. Mas no açougue é só água mesmo.', 'happy')],
+    [emi('Guardei as conchas que a Lui me deu. Tão na minha gaveta.', 'love')],
+    [emi('Era pra chegar a tempo, mas três entregas atrasaram. Culpa do fornecedor.', 'surprised')],
+    [emi('O chefão final desse mercado pode ser os ratos do depósito.', 'surprised')],
   ],
   babiIntro: [
     babi('Oi, oi! Caixa 2 tá fechado, mas eu já tô aqui aquecendo os dedos.', 'happy'),
@@ -716,6 +854,10 @@ export const DIALOGUES = {
     [babi('Para de fazer isso com os coitados dos estagiários. Eles nem sabem onde fica o leite.')],
     [babi('Com esse barulho todo, acho que vai chover agora. Queria tomar banho de chuva.', 'love')],
     [babi('Ai, que delícia o ventilador do caixa 2. Capaz de eu nem ir pro almoço.', 'happy')],
+    // mais falas do grupo "Qual próxima resenha"
+    [babi('Não fala assim, eles têm pizza e sinuca. Tô falando do Javas.', 'happy')],
+    [babi('Capaz de ficar mais calor ainda depois do almoço.', 'surprised')],
+    [babi('Eu tava assim até ficar de cara no ventilador do caixa.', 'love')],
   ] as DialogueLine[][],
   mugBuy: [narr('Vivi pegou a caneca do Snoopy da prateleira.'), vivi('A Babi vai gritar. No bom sentido.', 'happy')],
   mugHas: [vivi('Já tô com uma caneca. Uma por vez, senão a Babi monta uma coleção nova.')],

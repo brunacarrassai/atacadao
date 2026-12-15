@@ -39,13 +39,14 @@ export const JAVAS_GUESTS: JavasGuest[] = [
   { id: 'tito', x: 1, y: 13, face: 'right' },
   { id: 'thiago', x: 7, y: 12, face: 'left' },
   { id: 'fantasias', x: 7, y: 16, face: 'up' },
-  { id: 'evelyn', x: 11, y: 14, face: 'right' },
+  { id: 'evelyn', x: 12, y: 14, face: 'left' },
   { id: 'alano', x: 15, y: 15, face: 'down' },
   { id: 'dorval', x: 19, y: 10, face: 'right' },
   { id: 'bruna', x: 20, y: 10, face: 'left' },
   { id: 'keila', x: 21, y: 5, face: 'right' },
   { id: 'ana', x: 26, y: 7, face: 'left' },
   { id: 'luiz', x: 24, y: 12, face: 'up' },
+  { id: 'brayan', x: 14, y: 13, face: 'left' },
 ];
 
 /** Onde o jogador aparece ao chegar (vindo da calçada). */
@@ -63,6 +64,8 @@ export const JAVAS_SOLIDS: [number, number, number, number][] = [
   // sinucas
   [22.1, 4.75, 3.85, 2.05],
   [22.1, 9.1, 3.85, 2.05],
+  // cantinho do karaokê (TV, caixa de som e microfone)
+  [9.05, 13.95, 2.45, 0.55],
   // suporte de tacos
   [26.1, 13.8, 0.8, 0.7],
   // vasos
@@ -104,9 +107,19 @@ export const JAVAS_LINES = {
     [V('Cadeira de praia sem praia. Mas o chope compensa.', 'happy')],
     [V('Só cinco minutinhos sentada... os pés agradecem.', 'love')],
   ] as DialogueLine[][],
-  poolWin: (who: string) => [V(`Encaçapei a preta! Toma, ${who}. Passa os cinco conto.`, 'happy')] as DialogueLine[],
-  poolLose: (who: string) => [V(`Matei a branca na última bola... ${who} levou meus cinco reais.`, 'surprised')] as DialogueLine[],
+  poolWin: (who: string) => [V(`Ganhei! Desculpa, ${who}. Mentira, não desculpa.`, 'happy')] as DialogueLine[],
+  poolLose: (who: string) => [V(`Perdi pra ${who}... Revanche na sexta que vem.`, 'surprised')] as DialogueLine[],
   poolFree: [V('Sem grana pra apostar. Vai valendo só a honra mesmo.', 'neutral')] as DialogueLine[],
+  karaokeIntro: [
+    { speaker: 'evelyn', text: 'Karaokê?! Bora! Eu canto as minhas partes, você canta as suas, e o refrão é junto.', expression: 'happy' },
+  ] as DialogueLine[],
+  karaokeQuit: [{ speaker: 'evelyn', text: 'Ué, parou no meio? Tudo bem, a gente ensaia mais.', expression: 'surprised' }] as DialogueLine[],
+  karaokeStar: [
+    { speaker: 'evelyn', text: 'SOCORRO, que dupla! O Javas inteiro tá aplaudindo!', expression: 'love' },
+    { speaker: 'narrador', text: 'Alguém do balcão grita "mais um!". A Evelyn faz uma reverência.' },
+  ] as DialogueLine[],
+  karaokeGood: [{ speaker: 'evelyn', text: 'Mandou bem! Mais uns ensaios e a gente faz turnê pelos bares de Gravataí.', expression: 'happy' }] as DialogueLine[],
+  karaokeBad: [{ speaker: 'evelyn', text: 'Desafinou bonito. Mas com confiança. É o que importa.', expression: 'happy' }] as DialogueLine[],
   poolDone: [V('Já joguei nessa mesa hoje. Deixa o povo jogar também.', 'neutral')] as DialogueLine[],
 };
 
@@ -149,8 +162,8 @@ export const JAVAS_TALK: Partial<Record<CharacterId, DialogueLine[][]>> = {
     [L('thiago', 'Sexta no Javas é sagrado. Igual o almoço.', 'happy')],
   ],
   evelyn: [
+    [L('evelyn', 'Escolhe a música aí que eu canto junto. O microfone tá do lado da TV.', 'happy')],
     [L('evelyn', 'Finalmente sentei. Meus pés estavam pedindo demissão.', 'happy')],
-    [L('evelyn', 'Escolhe a música aí que eu canto junto.', 'happy')],
   ],
   alano: [
     [L('alano', 'O chope daqui é bom, mas o balcão é melhor: ninguém me chama no rádio.', 'happy')],
@@ -159,6 +172,11 @@ export const JAVAS_TALK: Partial<Record<CharacterId, DialogueLine[][]>> = {
   luiz: [
     [L('luiz', 'Já dei aula de sinuca pra metade do Atacadão. A outra metade me deve dinheiro.', 'happy')],
     [L('luiz', 'Pede o próximo que eu escolho o taco.', 'happy')],
+  ],
+  brayan: [
+    [L('brayan', 'Fui eu que mandei "Javas hj?" com @all no grupo. Metade nem respondeu, mas veio todo mundo.', 'happy')],
+    [L('brayan', 'Que resenha, mn. Amanhã cedo tem academia... ou não.', 'happy')],
+    [L('brayan', 'Sexta eu não sou promotor. Hoje eu sou cliente. Mas se o balcão tiver bagunçado, eu arrumo.', 'happy')],
   ],
   fantasias: [
     [L('fantasias', '...eu também vim. Eu sempre venho.', 'happy')],

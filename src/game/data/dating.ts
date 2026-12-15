@@ -41,6 +41,12 @@ export const VIVI_NPC = {
     [VV('Eba! Chegou sorvete no freezer. Rumo a todo sorvete do mundo.', 'happy')],
     [VV('No fim, todos seremos eternas crianças repondo prateleira. Mds, que filosofia.', 'love')],
     [VV('Uou. Acabou tudo do corredor 2. Tudo. Bah.', 'surprised')],
+    // mais falas do grupo "Qual próxima resenha"
+    [VV('Fazia tempo que não tinha uma resenha em casa normal tão divertida.', 'love')],
+    [VV('Por que todo mundo quer correr agora? Eu corro, vocês jogam, e depois eu ganho.', 'surprised')],
+    [VV('Sei todas as músicas do alto-falante. Sempre.', 'happy')],
+    [VV('Que horas começa esse rolê? Ninguém responde o grupo.', 'surprised')],
+    [VV('Eu sou extremamente poser de PC. Mas abasteço prateleira como ninguém.', 'happy')],
   ] as DialogueLine[][],
 };
 

@@ -285,6 +285,13 @@ class Engine {
     src.stop(t + dur + 0.02);
   }
 
+  /** Nota avulsa (karaokê): frequência em Hz. Volume baixo; respeita o mudo. */
+  note(freq: number, dur: number, type: OscillatorType = 'triangle', vol = 0.12): void {
+    const ctx = this.ensure();
+    if (!ctx || ctx.state !== 'running' || this.muted) return;
+    this.tone(freq, dur, { type, vol, attack: 0.01 });
+  }
+
   // ------------------------------------------------------------- efeitos
 
   play(name: SfxName): void {
@@ -423,6 +430,15 @@ export const SoundEngine = new Engine();
 export function sfx(name: SfxName): void {
   try {
     SoundEngine.play(name);
+  } catch {
+    /* áudio indisponível */
+  }
+}
+
+/** Toca uma nota (karaokê). */
+export function playNote(freq: number, dur: number, type: OscillatorType = 'triangle', vol = 0.12): void {
+  try {
+    SoundEngine.note(freq, dur, type, vol);
   } catch {
     /* áudio indisponível */
   }

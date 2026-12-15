@@ -88,7 +88,11 @@ export class MenuScene extends Phaser.Scene {
     const kb = this.input.keyboard!;
     this.settings = new SettingsMenu(this, {
       title: 'OPÇÕES',
-      after: [{ label: 'Fechar', action: () => this.settings.close() }],
+      after: [
+        { label: 'Copiar código do save', action: () => void this.exportSave() },
+        { label: 'Colar código do save', action: () => this.importSave() },
+        { label: 'Fechar', action: () => this.settings.close() },
+      ],
       onClose: () => undefined,
     });
     this.picker = new CharacterSelect(
@@ -125,6 +129,38 @@ export class MenuScene extends Phaser.Scene {
     kb.on('keydown-N', () => SoundEngine.toggleMute());
 
     this.cameras.main.fadeIn(400, 29, 20, 16);
+  }
+
+  /** Copia o save como texto (o jogador guarda onde quiser). */
+  private async exportSave(): Promise<void> {
+    const code = SaveSystem.exportCode();
+    if (!code) {
+      window.alert('Ainda não tem save neste aparelho. Jogue um pouco primeiro!');
+      return;
+    }
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(code);
+      copied = true;
+    } catch {
+      /* sem permissão de área de transferência */
+    }
+    if (copied) window.alert('Código do save copiado! Guarde num lugar seguro (ex.: mande pra você mesmo no WhatsApp). Para voltar: Configurações > Colar código do save.');
+    else window.prompt('Copie este código e guarde num lugar seguro:', code);
+  }
+
+  /** Cola um código de save e volta pro menu com "Continuar" liberado. */
+  private importSave(): void {
+    const code = window.prompt('Cole aqui o código do save (começa com ATACADAO1:)');
+    if (!code) return;
+    if (SaveSystem.hasSave() && !window.confirm('Isso substitui o save deste aparelho. Continuar?')) return;
+    if (!SaveSystem.importCode(code)) {
+      window.alert('Esse código não parece um save do Atacadão. Confira se copiou inteiro.');
+      return;
+    }
+    window.alert('Save recuperado! Escolha "Continuar".');
+    this.input.keyboard?.removeAllListeners();
+    this.scene.restart();
   }
 
   private drawBackground(): void {

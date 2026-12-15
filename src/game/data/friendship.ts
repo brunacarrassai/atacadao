@@ -6,7 +6,7 @@ import { BRUNA_EVENTS_FOR_DORVAL, VIVI_FRIEND } from './dating';
 
 /** Personagens com quem dá pra fazer amizade (todos; o protagonista sai da lista). */
 export type FriendId = CharacterId;
-export const ALL_FRIENDS: FriendId[] = ['anna', 'vivi', 'dorval', 'ana', 'bruna', 'keila', 'gio', 'matheus', 'tito', 'calebe', 'alana', 'ruiva', 'babi', 'fulber', 'lui', 'thiago', 'emi', 'alano', 'evelyn', 'luiz', 'fantasias'];
+export const ALL_FRIENDS: FriendId[] = ['anna', 'vivi', 'dorval', 'ana', 'bruna', 'keila', 'gio', 'matheus', 'tito', 'calebe', 'alana', 'ruiva', 'babi', 'fulber', 'lui', 'thiago', 'emi', 'alano', 'evelyn', 'luiz', 'fantasias', 'brayan'];
 /** Colegas do protagonista atual (muda com a seleção de personagem). */
 export const FRIENDS: FriendId[] = ALL_FRIENDS.filter((id) => id !== 'vivi');
 
@@ -583,6 +583,35 @@ export const FRIEND_DEFS: Record<FriendId, FriendDef> = {
           L('evelyn', 'Pra mim é a melhor. Loja quieta, tudo batendo, ninguém gritando meu nome.', 'happy'),
           L('vivi', 'Quer ajuda pra contar?', 'happy'),
           L('evelyn', 'Quero companhia. Contar eu conto sozinha. Mas companhia é bom.', 'love'),
+        ],
+      },
+    ],
+  },
+  brayan: {
+    role: 'Promotor da Nestlé',
+    gift: [L('brayan', 'Café? Valeu! Promotor vive de café e de amostra grátis.', 'happy')],
+    giftRepeat: [L('brayan', 'Já tomei um hoje! Mais um e eu realinho a loja inteira, não só a minha gôndola.', 'happy')],
+    events: [
+      {
+        id: 'brayan_degustacao',
+        hearts: 2,
+        title: 'A última amostra',
+        lines: [
+          L('narrador', 'O Brayan está terminando a degustação. Sobrou um copinho na bandeja.'),
+          L('brayan', 'Guardei esse pra você. O último é sempre o melhor.', 'happy'),
+          L('vivi', 'Você não pode distribuir só pra quem você gosta!', 'surprised'),
+          L('brayan', 'Não tô distribuindo. Tô fazendo pesquisa de satisfação. Com você.', 'love'),
+        ],
+      },
+      {
+        id: 'brayan_gondola',
+        hearts: 4,
+        title: 'A gôndola perfeita',
+        lines: [
+          L('narrador', 'Antes de a loja abrir, o Brayan alinha a gôndola produto por produto.'),
+          L('brayan', 'Todo mundo passa reto por aqui. Ninguém repara que tá tudo alinhado.'),
+          L('vivi', 'Eu reparo. Tá bonito, sério.', 'happy'),
+          L('brayan', 'Pô... é a primeira vez que alguém fala isso. Vou mandar foto pro meu supervisor.', 'love'),
         ],
       },
     ],

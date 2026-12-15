@@ -105,6 +105,22 @@ rect(sx_, sy0, 2, sy1 - sy0, "#ffffff")        # borda clara do degrau
 for yy in range(sy0 + 2, sy1, 12):
     rect(sx_ - 3, yy, 3, 1, "#8e8e86")          # juntas do degrau
 
+# cantinho do karaokê (frente do bar, à esquerda): TV no pedestal, caixa de som e microfone
+kx, ky = tx(9) + 4, ty(13) + 2
+rect(kx + 10, ky + 20, 4, 14, "#2a2a30")            # pé da TV
+rect(kx + 2, ky + 32, 20, 3, "#1a1a20")
+box(kx - 2, ky, 28, 21, "#1a1a20")                  # TV
+rect(kx, ky + 2, 24, 17, "#2a4a8a")
+rect(kx + 3, ky + 6, 18, 2, "#ffd23a")              # letra na tela
+rect(kx + 5, ky + 11, 14, 2, "#ffffff")
+rect(kx + 1, ky + 3, 22, 1, "#4a7ad0")
+box(kx + 30, ky + 6, 13, 26, "#1a1a20")             # caixa de som
+d.ellipse([kx + 32, ky + 9, kx + 40, ky + 17], fill="#30303a", outline="#0a0a0c")
+d.ellipse([kx + 31, ky + 18, kx + 41, ky + 28], fill="#30303a", outline="#0a0a0c")
+rect(kx + 50, ky + 8, 2, 26, "#3a3a44")             # pedestal do microfone
+rect(kx + 46, ky + 33, 10, 2, "#2a2a30")
+d.ellipse([kx + 48, ky + 3, kx + 54, ky + 10], fill="#9a9aa8", outline="#2a2a30")
+
 # vasos com plantas nos cantos
 for (c, r) in [(0, 1), (26, 0), (8, 16), (18, 16)]:
     x, y = tx(c) + 4, ty(r) + 2

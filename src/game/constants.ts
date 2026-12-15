@@ -62,7 +62,8 @@ export const COFFEE_BOOST_MS = 3 * 60 * 1000;
 export const COFFEE_BOOST_SPEED = 1.3;
 
 /** Segundos reais por minuto do relógio do jogo. */
-export const SECONDS_PER_GAME_MINUTE = 1;
+/** Segundos reais por minuto do jogo (0,75 s: um dia de 9 h dura ~7 min). */
+export const SECONDS_PER_GAME_MINUTE = 0.75;
 
 export const SCENES = {
   boot: 'BootScene',

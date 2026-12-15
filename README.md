@@ -26,6 +26,7 @@
 - [Publicar o link jogável](#-publicar-o-link-jogável)
 - [Estrutura do código](#-estrutura-do-código)
 - [Artes e sprites](#-artes-e-sprites)
+- [Save](#-save)
 - [Dicas de teste](#-dicas-de-teste)
 
 ---
@@ -69,7 +70,7 @@ Abra o endereço que aparecer no terminal (normalmente **http://localhost:5173**
 
 ## 🕗 O dia de trabalho
 
-O expediente vai das **08:00 às 17:00**. Cada minuto do jogo dura 1 segundo.
+O expediente vai das **08:00 às 17:00**. Cada minuto do jogo dura 0,75 segundo (um dia inteiro leva uns 7 minutos). O relógio continua andando enquanto você joga pôquer na copa.
 
 **Dia 1: Primeiro dia de trabalho**
 Fale com a Anna, receba a lista, pegue as caixas no estoque (até 2 por vez), abasteça 3 prateleiras nos corredores, volte pra Anna e saia pela porta da frente.
@@ -92,6 +93,21 @@ São 6 tarefas por dia, divididas em três turnos. Os alvos de cada turno só ap
 **No fim do dia**
 Sair pela porta mostra o resumo do expediente: tarefas, dinheiro, conversas, quem subiu de coração e a **nota da Anna, de 1 a 5 estrelas**, com um comentário.
 
+### ⚽ Dia de Gre-Nal
+
+No **dia 3** (quarta da primeira semana) e depois **a cada 14 dias** tem Gre-Nal:
+
+- a **Vivi e o Dorval vêm de camisa do Grêmio** (sprites próprios do dia, gerados por `scripts/import_grenal.py`), e os retratos dos dois nos diálogos também (`scripts/import_grenal_portraits.py`);
+- todo mundo aparece com uma **bandeirinha do time** (azul, preto e branco ou vermelho e branco) e solta grito de torcida quando você passa perto;
+- a primeira conversa do dia com cada um é sobre o jogo: quem é do mesmo time da Vivi anima, quem é do outro **provoca**;
+- às **17:00** o placar sai no rádio, e a partir daí (e o dia seguinte inteiro) quem ganhou tira onda e quem perdeu não quer papo;
+- o mural de fofocas anuncia o jogo e depois o resultado.
+
+| Time | Quem |
+| --- | --- |
+| 🔵⚫⚪ Grêmio | Vivi, Dorval, Ana, Bruna, Gio, Alana, Ruiva, Babi, Fulber, Lui, Thiago, Alano, Evelyn, Luiz, Brayan |
+| 🔴⚪ Inter | Anna, Tito, Matheus, Emi, Keila |
+
 ### 🍺 Sexta é dia de Javas
 
 Toda **sexta-feira**, depois das **17:00**, a porta da frente vira **"Ir pro Javas"**: a galera atravessa a rua e a noite continua no barzinho (antes das 17:00 a porta avisa pra terminar o expediente primeiro).
@@ -102,9 +118,10 @@ Toda **sexta-feira**, depois das **17:00**, a porta da frente vira **"Ir pro Jav
 | --- | --- |
 | 🍺 Balcão (esquerda) | Pedir um **chope** (R$ 8,00, +12 energia). Do 4º em diante a Vivi fica alegrinha. |
 | 🍟 Balcão (direita) | Pedir **porção de fritas** (R$ 15,00, +25 energia). |
-| 🎱 Sinucas | Uma partida por mesa por noite, valendo R$ 5,00 contra a Keila ou o Luiz. Sem grana, vale só a honra. |
+| 🎱 Sinucas | **Minijogo de sinuca de verdade** contra a Keila ou o Luiz, valendo R$ 5,00 (sem grana, vale a honra). Mira com o mouse/dedo ou ← →, segura pra carregar a força e solta pra tacar. 7 bolas: encaçapou, ganha ponto e joga de novo; quem fizer mais ganha. |
+| 🎤 Karaokê | Cantinho do karaokê do lado da Evelyn. **Minijogo de ritmo** com 3 músicas originais (*Sexta no Javas*, *Balada do Caixa 2*, *Rock da Paleteira*): as notas descem e você aperta ← ↓ ↑ → (ou A S W D, ou toca nos botões) na hora certa. A Evelyn canta as partes dela, o refrão é junto. Cantar bem rende amizade com ela. |
 | 🏖️ Cadeiras de praia | Sentar um pouco (+8 energia). |
-| 💬 A galera | Fulber, Lui, Tito, Thiago, Evelyn, Alano, Dorval, Bruna, Keila, Ana, Luiz e o Matheus Fantasias (claro). A primeira conversa da noite com cada um rende **amizade extra**. |
+| 💬 A galera | Fulber, Lui, Tito, Thiago, Evelyn, Alano, Dorval, Bruna, Keila, Ana, Luiz, Brayan e o Matheus Fantasias (claro). A primeira conversa da noite com cada um rende **amizade extra**. |
 | 🚶 Calçada | **Ir pra casa** encerra a noite e mostra o resumo. Às **23:00** o Javas fecha sozinho. |
 
 A arte é gerada por `scripts/javas_art.py` (fundo, luz quente e varal de lâmpadas em `public/assets/tilesets/javas_*.png`; o logo vem de `reference/javas_logo_ref.png`). O código fica em `src/game/world/Javas.ts` e `src/game/data/javas.ts`.
@@ -136,6 +153,7 @@ Escolha jogar com a **Vivi** ou com o **Dorval**. Quem não for escolhido contin
 | **Alano** | Carrinheiro da entrada | Fila de carrinhos | — |
 | **Evelyn** | Fiscal de caixa | Entre os caixas 1 e 2 | — |
 | **Luiz** | Operador de paleteira | Estoque | — |
+| **Brayan** | Promotor da Nestlé | Corredor do meio (gôndola da marca) | — |
 | **Matheus Fantasias** 🎭 | Ninguém sabe | Aparece às 17:00 | — |
 
 ---
@@ -285,6 +303,19 @@ O **cenário e os objetos** são desenhados por código em `src/game/art/Texture
 
 ---
 
+## 💾 Save
+
+O jogo salva sozinho no navegador: quando algo muda, a cada 20 segundos e quando o celular troca de app ou fecha a aba. Atualizar o jogo no Netlify **não apaga o save**, desde que o link seja sempre o mesmo (**adovaleatacadao.netlify.app**).
+
+Situações em que o save some:
+- abrir por outro link (link de *deploy preview* do Netlify, o link do Claude, `localhost`): cada endereço tem o próprio save;
+- abrir pelo navegador interno do WhatsApp/Instagram, ou em aba anônima;
+- no iPhone, o Safari pode apagar dados de sites que ficam muitos dias sem ser abertos.
+
+Para não perder nada: **Configurações > Copiar código do save** e guardar o código (ex.: mandar pra si mesmo no WhatsApp). Para recuperar, ou passar o save pra outro aparelho: **Configurações > Colar código do save**.
+
+---
+
 ## 🧪 Dicas de teste
 
 Para pular o relógio, abra o console do navegador (**F12 → Console**) com o jogo aberto:
@@ -296,8 +327,8 @@ window.__game.scene.getScene('GameScene').ctx.time.minutes = 17 * 60
 // trocar o dia (muda a fantasia e as tarefas)
 window.__game.scene.getScene('GameScene').ctx.time.day = 3
 
-// virar sexta (dia 5, 12, 19...) pra testar o Javas
-window.__game.scene.getScene('GameScene').ctx.time.day = 5
+// testar o Javas: vira sexta 17:00 e marca o primeiro dia como concluído
+const g = window.__game.scene.getScene('GameScene'); g.ctx.quests.complete('primeiro_dia'); g.ctx.time.day = 5; g.ctx.time.minutes = 17 * 60
 ```
 
 <div align="center">

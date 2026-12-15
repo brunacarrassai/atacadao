@@ -1,3 +1,22 @@
+/* O "5" e o "2" da Pixelify Sans parecem S/Z: estas fontes trocam só eles
+   (scripts/fix_digits.py). Declaradas depois da fonte original, valem pra eles. */
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/pixelify-digits-400.woff2') format('woff2');
+  unicode-range: U+0032, U+0035;
+}
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url('../assets/fonts/pixelify-digits-700.woff2') format('woff2');
+  unicode-range: U+0032, U+0035;
+}
+
 :root {
   color-scheme: dark;
   --bg: #1d1410;

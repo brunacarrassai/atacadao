@@ -22,6 +22,8 @@ import {
   POOL_OPPONENT,
 } from '../data/javas';
 import { NPC } from '../entities/NPC';
+import type { PoolResult } from '../minigames/PoolScene';
+import type { KaraokeResult } from '../minigames/KaraokeScene';
 import { applyCostume } from '../data/costumes';
 import type { Player } from '../entities/Player';
 import { toast } from '../events';
@@ -44,6 +46,8 @@ export interface JavasDeps {
   originX: number;
   originY: number;
   onLeave: () => void;
+  /** Abre um minijogo por cima (pausa a loja). */
+  openMinigame: (key: string, data: object) => void;
   requestSave: () => void;
 }
 
@@ -234,6 +238,8 @@ export class Javas {
     for (const [row, i] of pools) {
       spot(`javas_sinuca_${i}`, tx(22.1), ty(row), 3.85 * T, 2.05 * T, () => 'Jogar sinuca', () => this.pool(i));
     }
+    // karaokê com a Evelyn
+    spot('javas_karaoke', tx(9), ty(14.5), 2.6 * T, 0.5 * T, () => 'Cantar karaokê com a Evelyn', () => this.karaoke(), tx(10.2), ty(13) - 4);
     // rodas de cadeiras de praia
     for (const row of [3.2, 10.2]) {
       spot(`javas_cadeira_${row}`, tx(2.3), ty(row), 3.4 * T, 2.9 * T, () => 'Sentar na cadeira de praia', () => this.sit());
@@ -277,36 +283,77 @@ export class Javas {
     await ctx.dialogue.play(JAVAS_LINES.chair[i % JAVAS_LINES.chair.length]);
   }
 
-  /** Uma partida por mesa, por noite: valendo R$ 5 contra quem estiver ali. */
+  /** Sinuca de verdade (PoolScene), valendo R$ 5 contra quem estiver na mesa. */
   private async pool(table: number): Promise<void> {
-    const { ctx, player, fx } = this.d;
-    const key = `javasPool${table}`;
-    if (ctx.world.flags[key] === ctx.time.day) {
-      await ctx.dialogue.play(JAVAS_LINES.poolDone);
-      return;
-    }
-    ctx.world.flags[key] = ctx.time.day;
+    const { ctx, player } = this.d;
     const oppId = POOL_OPPONENT[table];
     const opp = this.npcs.get(oppId);
-    const name = CHARACTERS[oppId].name;
     const canBet = ctx.stats.moneyCents >= POOL_BET;
     opp?.startTalk(player);
-    const intro: DialogueLine[] = opp
-      ? [{ speaker: oppId, text: canBet ? 'Valendo cinco conto? Arruma o triângulo aí.' : 'Sem aposta? Tá bom, vale a honra.', expression: 'happy' }]
-      : [];
+    const intro: DialogueLine[] = [
+      { speaker: oppId, text: canBet ? 'Valendo cinco conto? Arruma o triângulo aí.' : 'Sem aposta? Tá bom, vale a honra.', expression: 'happy' },
+    ];
     if (!canBet) intro.push(...JAVAS_LINES.poolFree);
     await ctx.dialogue.play(intro);
-    const won = Math.random() < 0.5;
-    if (canBet) {
-      if (won) ctx.stats.addMoney(POOL_BET);
-      else ctx.stats.trySpend(POOL_BET);
-      sfx('coin');
-      fx.floatText(player.x, player.y - 46, `${won ? '+' : '-'}${formatMoney(POOL_BET)}`, won ? '#c6f28a' : '#ff9a8a');
-    }
-    await ctx.dialogue.play(won ? JAVAS_LINES.poolWin(name) : JAVAS_LINES.poolLose(name));
     opp?.endTalk();
-    if (opp && FriendshipSystem.isFriend(oppId)) ctx.friendship.add(oppId, 6);
-    if (won) toast('Ganhou na sinuca!');
+    this.d.openMinigame('PoolScene', { opponent: oppId, bet: canBet ? POOL_BET : 0 });
+  }
+
+  private async karaoke(): Promise<void> {
+    const { ctx, player } = this.d;
+    const ev = this.npcs.get('evelyn');
+    ev?.startTalk(player);
+    await ctx.dialogue.play(JAVAS_LINES.karaokeIntro);
+    ev?.endTalk();
+    this.d.openMinigame('KaraokeScene', {});
+  }
+
+  /** Volta do karaokê: reação da Evelyn e amizade. */
+  async karaokeResult(res: KaraokeResult): Promise<void> {
+    const { ctx, player, fx } = this.d;
+    if (!res.rating) {
+      await ctx.dialogue.play(JAVAS_LINES.karaokeQuit);
+      return;
+    }
+    const lines = res.rating === 'estrela' ? JAVAS_LINES.karaokeStar : res.rating === 'bom' ? JAVAS_LINES.karaokeGood : JAVAS_LINES.karaokeBad;
+    await ctx.dialogue.play(lines);
+    // cantar junto rende amizade com a Evelyn (uma vez por noite; mais se foi bem)
+    const key = 'javasKaraoke';
+    if (ctx.world.flags[key] !== ctx.time.day) {
+      ctx.world.flags[key] = ctx.time.day;
+      const pts = res.rating === 'estrela' ? 16 : res.rating === 'bom' ? 10 : 6;
+      ctx.friendship.add('evelyn', pts);
+    }
+    if (res.rating === 'estrela') {
+      ctx.stats.changeEnergy(10);
+      fx.floatText(player.x, player.y - 46, '+10 energia', '#c6f28a');
+      toast('Estrela do Javas!');
+    }
+    this.d.requestSave();
+  }
+
+  /** Volta da sinuca: dinheiro, fala e amizade. */
+  async poolResult(res: PoolResult): Promise<void> {
+    const { ctx, player, fx } = this.d;
+    const name = CHARACTERS[res.opponent].name;
+    if (res.won === null) {
+      await ctx.dialogue.play([{ speaker: res.opponent, text: 'Vai fugir no meio do jogo? Tá bom, fica pra próxima.', expression: 'surprised' }]);
+      return;
+    }
+    if (res.bet > 0) {
+      if (res.won) ctx.stats.addMoney(res.bet);
+      else ctx.stats.trySpend(res.bet);
+      sfx('coin');
+      fx.floatText(player.x, player.y - 46, `${res.won ? '+' : '-'}${formatMoney(res.bet)}`, res.won ? '#c6f28a' : '#ff9a8a');
+    }
+    await ctx.dialogue.play(res.won ? JAVAS_LINES.poolWin(name) : JAVAS_LINES.poolLose(name));
+    // jogar sinuca junto rende amizade (uma vez por noite com cada um)
+    const key = `javasPoolFriend_${res.opponent}`;
+    if (FriendshipSystem.isFriend(res.opponent) && ctx.world.flags[key] !== ctx.time.day) {
+      ctx.world.flags[key] = ctx.time.day;
+      ctx.friendship.add(res.opponent, 8);
+    }
+    if (res.won) toast('Ganhou na sinuca!');
     this.d.requestSave();
   }
 

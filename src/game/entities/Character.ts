@@ -21,6 +21,10 @@ export class Character extends Phaser.Physics.Arcade.Sprite {
     this.syncDepth();
   }
 
+  get skinKey(): string {
+    return this.skin;
+  }
+
   /** Troca a folha de sprites (ex.: fantasia do dia). */
   setSkin(key: string): void {
     this.skin = key;

@@ -165,6 +165,18 @@ export const POKER_FRIENDS: PokerFriend[] = [
     },
   },
   {
+    id: 'brayan',
+    style: { tight: 0.5, aggro: 0.45, bluff: 0.3 },
+    lines: {
+      raise: ['Aumento. Patrocínio Nestlé.'],
+      call: ['Pago. Tá na promoção.'],
+      fold: ['Desisto. Essa mão não tá alinhada.'],
+      win: ['Pote alinhado na gôndola!'],
+      lose: ['Vocês são péssimos.'],
+      bust: ['Sem fichas. Volto pra degustação.'],
+    },
+  },
+  {
     id: 'luiz',
     style: { tight: 0.5, aggro: 0.55, bluff: 0.4 },
     lines: {

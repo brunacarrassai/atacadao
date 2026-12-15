@@ -1,3 +1,4 @@
+import { GRENAL_PORTRAITS, GRENAL_SKINS } from '../data/grenal';
 import Phaser from 'phaser';
 import { TextureFactory } from '../art/TextureFactory';
 import { GAME_HEIGHT, GAME_WIDTH, SCENES, WALK_CYCLE_SECONDS } from '../constants';
@@ -44,6 +45,9 @@ export class BootScene extends Phaser.Scene {
     for (const k of ['javas_bg', 'javas_glow', 'javas_lights']) this.load.image(k, `assets/tilesets/${k}.png`);
     // folhas de caminhada só do jogador
     this.load.spritesheet('dorval_player', 'assets/sprites/dorval_player_walk.png', { frameWidth: 24, frameHeight: 48 });
+    // Dia de Gre-Nal: Vivi e Dorval de camisa do Grêmio
+    for (const k of GRENAL_SKINS) this.load.spritesheet(k, `assets/sprites/${k}_walk.png`, { frameWidth: 24, frameHeight: 48 });
+    for (const k of Object.values(GRENAL_PORTRAITS)) this.load.spritesheet(k, `assets/sprites/${k}.png`, { frameWidth: 39, frameHeight: 42 });
   }
 
   create(): void {
@@ -73,6 +77,17 @@ export class BootScene extends Phaser.Scene {
         this.anims.create({
           key: `${c.key}-walk-${dir}`,
           frames: this.anims.generateFrameNumbers(c.key, { start, end: start + 3 }),
+          frameRate: 4 / WALK_CYCLE_SECONDS,
+          repeat: -1,
+        });
+      });
+    }
+    for (const k of GRENAL_SKINS) {
+      (Object.keys(DIRECTION_ROW) as Direction[]).forEach((dir) => {
+        const start = DIRECTION_ROW[dir] * 4;
+        this.anims.create({
+          key: `${k}-walk-${dir}`,
+          frames: this.anims.generateFrameNumbers(k, { start, end: start + 3 }),
           frameRate: 4 / WALK_CYCLE_SECONDS,
           repeat: -1,
         });

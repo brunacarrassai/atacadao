@@ -202,6 +202,14 @@ CHARACTERS = {
         "portrait_scale": 7.1,
         "full": (25, 10, 490, 1240),
     },
+    "brayan": {
+        "file": "brayan_ref.png",
+        "walk": [(515, 815, 668, 1185), (695, 815, 868, 1185), (890, 815, 1058, 1185), (1085, 815, 1230, 1185)],
+        "walk_scale": 7.0,
+        "portraits": [(562, 72, 880, 392), (895, 72, 1210, 392), (562, 405, 880, 728), (895, 405, 1210, 728)],
+        "portrait_scale": 7.2,
+        "full": (30, 10, 470, 1225),
+    },
     # Matheus Fantasias: uma fantasia por dia (src/game/data/costumes.ts)
     "fantasias_palhaco": {
         "file": "fantasias_palhaco_ref.png",

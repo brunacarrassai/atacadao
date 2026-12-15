@@ -6,7 +6,6 @@ import {
   CATCHPHRASE_BUBBLE_MAX_MS,
   CATCHPHRASE_BUBBLE_MIN_MS,
   CATCHPHRASE_RANGE,
-  CATCHPHRASES,
   randomCatchphrase,
 } from '../data/catchphrases';
 import { talkerTop } from './SocialTalk';
@@ -29,14 +28,14 @@ const BUBBLE_MS = 2800;
 /** Balões de fala com bordões quando a Vivi passa perto de alguém. */
 export class AmbientChatter {
   private slots: Slot[];
+  /** Fala especial do dia (ex.: grito de torcida no Gre-Nal); null = bordão normal. */
+  chant: ((id: CharacterId) => string | null) | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
     npcs: Speaker[],
   ) {
-    this.slots = npcs
-      .filter((n) => CATCHPHRASES[n.characterId]?.length)
-      .map((npc) => ({ npc, cooldown: Phaser.Math.Between(3000, 9000), bubble: null }));
+    this.slots = npcs.map((npc) => ({ npc, cooldown: Phaser.Math.Between(3000, 9000), bubble: null }));
   }
 
   update(delta: number, player: { x: number; y: number }, blocked: boolean): void {
@@ -53,8 +52,13 @@ export class AmbientChatter {
         slot.cooldown = 1500;
         continue;
       }
-      const phrase = randomCatchphrase(slot.npc.characterId);
-      if (phrase) this.show(slot, phrase.text);
+      const special = this.chant?.(slot.npc.characterId) ?? null;
+      const phrase = special ?? randomCatchphrase(slot.npc.characterId)?.text ?? null;
+      if (!phrase) {
+        slot.cooldown = 4000;
+        continue;
+      }
+      this.show(slot, phrase);
       slot.cooldown = Phaser.Math.Between(CATCHPHRASE_BUBBLE_MIN_MS, CATCHPHRASE_BUBBLE_MAX_MS);
     }
   }

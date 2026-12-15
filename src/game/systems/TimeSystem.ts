@@ -3,7 +3,7 @@ import { EventBus, GameEvents } from '../events';
 
 const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
-/** Relógio do expediente. Avança 1 minuto do jogo a cada SECONDS_PER_GAME_MINUTE. */
+/** Relógio do expediente. Avança 1 minuto do jogo a cada SECONDS_PER_GAME_MINUTE segundos. */
 export class TimeSystem {
   static readonly SHIFT_START = 8 * 60;
   static readonly SHIFT_END = 17 * 60;
