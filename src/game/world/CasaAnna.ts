@@ -1,3 +1,4 @@
+import { decodeMask, MASK_CELL, savedMask } from '../data/casaMask';
 import Phaser from 'phaser';
 import { CHARACTERS, type CharacterId } from '../data/characters';
 import type { DialogueLine } from '../data/dialogues';
@@ -63,16 +64,18 @@ export class CasaAnna {
     scene.add.image(ox, oy, 'casa_anna').setOrigin(0).setDepth(-1000);
     // grade de chão: o que não é chão (ou é móvel) vira parede
     const solids = scene.physics.add.staticGroup();
-    const C = 20; // px do desenho por célula
+    const C = MASK_CELL; // px do desenho por célula
     const inside = (rs: [number, number, number, number][], x: number, y: number) => rs.some(([a, b, c, e]) => x >= a && x < c && y >= b && y < e);
-    const cols = Math.ceil(1448 / C);
-    const rows = Math.ceil(1086 / C);
+    // hitbox: a editada no navegador > a padrão do jogo > os retângulos do código
+    const mask = savedMask() ?? decodeMask(scene.cache.text.get('casa_mask') as string | undefined);
+    const cols = mask?.cols ?? Math.ceil(1448 / C);
+    const rows = mask?.rows ?? Math.ceil(1086 / C);
+    const canWalk = (c: number, r: number) =>
+      mask ? mask.walk[r * cols + c] === 1 : inside(CASA_FLOORS, c * C + C / 2, r * C + C / 2) && !inside(CASA_BLOCKS, c * C + C / 2, r * C + C / 2);
     for (let r = 0; r < rows; r++) {
       let start = -1;
       for (let c = 0; c <= cols; c++) {
-        const cx = c * C + C / 2;
-        const cy = r * C + C / 2;
-        const walk = c < cols && inside(CASA_FLOORS, cx, cy) && !inside(CASA_BLOCKS, cx, cy);
+        const walk = c < cols && canWalk(c, r);
         if (!walk && c < cols) {
           if (start < 0) start = c;
           continue;

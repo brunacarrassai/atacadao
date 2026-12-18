@@ -46,6 +46,7 @@ export class BootScene extends Phaser.Scene {
     // Javas (bar da sexta): fundo, luz quente e varal de lâmpadas
     for (const k of ['javas_bg', 'javas_glow', 'javas_lights']) this.load.image(k, `assets/tilesets/${k}.png`);
     this.load.image('casa_anna', 'assets/tilesets/casa_anna.png');
+    this.load.text('casa_mask', 'assets/casa_mask.txt');
     // fotos dos carros da carona
     for (const c of CARS) if (c.photo) this.load.image(c.photo, `assets/cars/${c.photo}.png`);
     // folhas de caminhada só do jogador

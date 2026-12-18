@@ -91,6 +91,7 @@ export class MenuScene extends Phaser.Scene {
       after: [
         { label: 'Copiar código do save', action: () => void this.exportSave() },
         { label: 'Colar código do save', action: () => this.importSave() },
+        { label: 'Editar hitbox da casa da Anna', action: () => void window.open('editor-casa.html', '_blank') },
         { label: 'Fechar', action: () => this.settings.close() },
       ],
       onClose: () => undefined,

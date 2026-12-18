@@ -199,6 +199,10 @@ No **primeiro sábado (dia 6)** e depois **a cada 14 dias** tem festa na casa da
 
 Código: `src/game/data/festa.ts`, `src/game/world/CasaAnna.ts` e `src/game/ui/AwardsView.ts`.
 
+**Editor da hitbox da casa:** abra `editor-casa.html` (no site: `https://adovaleatacadao.netlify.app/editor-casa.html`, ou no menu do jogo em **Opções → Editar hitbox da casa da Anna**). A casa aparece com uma grade por cima: **verde** dá pra andar, **vermelho** bloqueia. Pinte com o pincel ou o retângulo (botão direito pinta o contrário, Ctrl+Z desfaz). Os pontinhos azuis são onde cada pessoa fica e as ★ são a chegada e o lugar da premiação: deixe-os no verde.
+- **Salvar e testar** guarda a hitbox só neste navegador; recarregue o jogo e vá pra festa pra testar.
+- **Copiar código** gera um código `CASA1:...`: pra deixar no jogo pra todo mundo, cole o código em `public/assets/casa_mask.txt` (ou mande no chat).
+
 ### 📋 Missões dos colegas
 
 A partir do dia 2 os colegas pedem favores. Quem tem missão pra dar fica com um **"!" amarelo** na cabeça; converse e escolha **Aceitar** ou **Agora não** (aí a pessoa só oferece de novo no dia seguinte). Uma missão por vez: ela aparece no painel de tarefas e quem você precisa procurar ganha um **"?" azul**. Pra desistir, fale de novo com quem pediu.

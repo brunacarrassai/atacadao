@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Editor da hitbox · casa da Anna</title>
+<style>
+  :root { --bg:#1d1410; --panel:#f3e3c2; --ink:#3a2418; --soft:#7a5a40; --wall:#e0483a; --floor:#3fbf6a; --accent:#a0602a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--panel); font: 15px/1.4 system-ui, sans-serif; }
+  header { padding:12px 18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; background:#2a1c15; border-bottom:2px solid #4a3020; }
+  h1 { font-size:18px; margin:0 12px 0 0; color:#f2c75c; }
+  .group { display:flex; gap:6px; align-items:center; background:#3a271c; padding:5px 8px; border-radius:8px; }
+  .group span { color:#d8c0a0; font-size:13px; margin-right:2px; }
+  button { font:inherit; font-size:14px; padding:6px 11px; border-radius:6px; border:2px solid #6a4a30; background:var(--panel); color:var(--ink); cursor:pointer; }
+  button:hover { background:#fff2d8; }
+  button.on { background:#f0c86a; border-color:var(--accent); font-weight:700; }
+  button.wall.on { background:#ffb0a6; border-color:var(--wall); }
+  button.floor.on { background:#b6f0c8; border-color:var(--floor); }
+  main { display:flex; gap:16px; padding:16px; align-items:flex-start; }
+  #wrap { position:relative; overflow:auto; max-height:calc(100vh - 110px); border:2px solid #4a3020; border-radius:8px; background:#120c0a; }
+  canvas { display:block; image-rendering:pixelated; cursor:crosshair; }
+  aside { width:300px; flex:none; background:var(--panel); color:var(--ink); border-radius:10px; padding:14px; }
+  aside h2 { font-size:15px; margin:0 0 8px; color:#8a2a1e; }
+  aside p, aside li { font-size:13px; margin:4px 0; }
+  aside ul { padding-left:18px; margin:6px 0 10px; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+  textarea { width:100%; height:110px; font: 11px/1.3 monospace; border-radius:6px; border:2px solid #c8a070; padding:6px; resize:vertical; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+  #msg { min-height:20px; font-size:13px; font-weight:700; color:#1e7a40; }
+  a { color:#f2c75c; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏠 Hitbox da casa da Anna</h1>
+  <div class="group"><span>Pintar:</span>
+    <button id="tWall" class="wall on">Parede (bloqueia)</button>
+    <button id="tFloor" class="floor">Chão (anda)</button>
+  </div>
+  <div class="group"><span>Ferramenta:</span>
+    <button id="mBrush" class="on">Pincel</button>
+    <button id="mRect">Retângulo</button>
+  </div>
+  <div class="group"><span>Pincel:</span>
+    <button class="sz on" data-s="1">1</button><button class="sz" data-s="2">2</button><button class="sz" data-s="3">3</button>
+  </div>
+  <div class="group"><span>Zoom:</span>
+    <button id="zOut">−</button><button id="zIn">+</button>
+  </div>
+  <div class="group">
+    <button id="undo">↶ Desfazer</button>
+    <button id="grid" class="on">Grade</button>
+  </div>
+</header>
+<main>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <aside>
+    <h2>Como usar</h2>
+    <ul>
+      <li><span class="sw" style="background:var(--floor)"></span>verde = dá pra andar · <span class="sw" style="background:var(--wall)"></span>vermelho = bloqueia</li>
+      <li>Clique e arraste pra pintar. <b>Botão direito</b> pinta o contrário.</li>
+      <li><b>Retângulo</b>: arraste pra pintar uma área inteira.</li>
+      <li>Os pontinhos são onde cada pessoa fica e onde você chega (★). Deixe eles no verde.</li>
+      <li><b>Ctrl+Z</b> desfaz.</li>
+    </ul>
+    <div class="row">
+      <button id="save" class="on">💾 Salvar e testar</button>
+      <a id="game" href="./index.html" target="_blank"><button>▶ Abrir o jogo</button></a>
+    </div>
+    <p>“Salvar e testar” guarda a hitbox <b>neste navegador</b>. Abra (ou recarregue) o jogo e vá pra festa da Anna pra testar.</p>
+    <div id="msg"></div>
+    <h2 style="margin-top:12px">Código da hitbox</h2>
+    <p>Pra deixar a hitbox no jogo pra todo mundo, copie o código e mande no chat.</p>
+    <textarea id="code" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="copy">Copiar código</button>
+      <button id="paste">Usar código colado</button>
+      <button id="reset">Voltar ao padrão</button>
+    </div>
+  </aside>
+</main>
+<script>
+(() => {
+  const KEY = 'atacadao-casa-mask';
+  const IMG = 'assets/tilesets/casa_anna.png';
+  const CELL = 12;            // px da célula na imagem do jogo (869x652)
+  const SCALE_ORIG = 0.6;     // desenho original → jogo
+  // onde cada um fica na festa (px do desenho original) — igual a src/game/data/festa.ts
+  const GUESTS = [['Anna',560,760],['Matheus',724,700],['Calebe',640,735],['Fulber',1010,690],['Thiago',930,720],['Keila',1100,660],['Babi',1060,740],['Emi',760,600],['Lui',930,590],['Luiz',160,790],['Ruiva',160,610],['Brayan',380,840],['Alano',480,840],['Alana',530,840],['Tito',735,990],['Evelyn',560,915],['Dorval',650,915],['Bruna',930,370],['Ana',460,410],['Gio',785,300],['Matheus F.',300,690]];
+  const ARRIVE = [752, 880];
+  const CEREMONY = [512, 742];
+
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const codeBox = document.getElementById('code'), msg = document.getElementById('msg');
+  let cols = 73, rows = 55, walk = new Uint8Array(cols * rows);
+  let zoom = 1.4, paint = 0, mode = 'brush', size = 1, showGrid = true;
+  const img = new Image();
+  const undo = [];
+
+  const encode = () => {
+    const by = new Uint8Array(Math.ceil(walk.length / 8));
+    walk.forEach((v, i) => { if (v) by[i >> 3] |= 1 << (7 - (i & 7)); });
+    let s = ''; by.forEach((b) => (s += String.fromCharCode(b)));
+    return `CASA1:${cols}x${rows}:${btoa(s)}`;
+  };
+  const decode = (code) => {
+    const m = /^CASA1:(\d+)x(\d+):([A-Za-z0-9+/=]+)$/.exec((code || '').trim());
+    if (!m) return false;
+    cols = +m[1]; rows = +m[2];
+    const bin = atob(m[3]);
+    walk = new Uint8Array(cols * rows);
+    for (let i = 0; i < walk.length; i++) walk[i] = (bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
+    return true;
+  };
+  const say = (t, ok = true) => { msg.textContent = t; msg.style.color = ok ? '#1e7a40' : '#a0302a'; };
+
+  function draw(preview) {
+    const z = CELL * zoom;
+    cv.width = Math.round(img.width * zoom); cv.height = Math.round(img.height * zoom);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      ctx.fillStyle = walk[r * cols + c] ? 'rgba(63,191,106,0.28)' : 'rgba(224,72,58,0.42)';
+      ctx.fillRect(c * z, r * z, z, z);
+    }
+    if (preview) {
+      const [c0, r0, c1, r1] = preview;
+      ctx.fillStyle = paint ? 'rgba(63,191,106,0.6)' : 'rgba(224,72,58,0.6)';
+      ctx.fillRect(Math.min(c0, c1) * z, Math.min(r0, r1) * z, (Math.abs(c1 - c0) + 1) * z, (Math.abs(r1 - r0) + 1) * z);
+    }
+    if (showGrid) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let c = 0; c <= cols; c++) { ctx.moveTo(c * z + 0.5, 0); ctx.lineTo(c * z + 0.5, rows * z); }
+      for (let r = 0; r <= rows; r++) { ctx.moveTo(0, r * z + 0.5); ctx.lineTo(cols * z, r * z + 0.5); }
+      ctx.stroke();
+    }
+    const dot = (x, y, label, color) => {
+      const px = x * SCALE_ORIG * zoom, py = y * SCALE_ORIG * zoom;
+      ctx.fillStyle = color; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = 'bold 11px system-ui'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+      ctx.strokeText(label, px + 7, py + 4); ctx.fillStyle = '#fff'; ctx.fillText(label, px + 7, py + 4);
+    };
+    GUESTS.forEach(([n, x, y]) => dot(x, y, n, '#7ad0ff'));
+    dot(ARRIVE[0], ARRIVE[1], '★ chegada', '#f2c75c');
+    dot(CEREMONY[0], CEREMONY[1], '★ premiação', '#f2c75c');
+    codeBox.value = encode();
+  }
+
+  const cellAt = (e) => {
+    const r = cv.getBoundingClientRect(), z = CELL * zoom;
+    return [Math.floor((e.clientX - r.left) / z), Math.floor((e.clientY - r.top) / z)];
+  };
+  const set = (c, r, v) => { if (c >= 0 && r >= 0 && c < cols && r < rows) walk[r * cols + c] = v; };
+  const brush = (c, r, v) => { const h = Math.floor((size - 1) / 2); for (let dy = -h; dy < size - h; dy++) for (let dx = -h; dx < size - h; dx++) set(c + dx, r + dy, v); };
+
+  let down = false, start = null, value = 0;
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+  cv.addEventListener('pointerdown', (e) => {
+    down = true; undo.push(walk.slice()); if (undo.length > 60) undo.shift();
+    value = e.button === 2 ? 1 - paint : paint;
+    const [c, r] = cellAt(e); start = [c, r];
+    if (mode === 'brush') { brush(c, r, value); draw(); }
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const [c, r] = cellAt(e);
+    if (mode === 'brush') { brush(c, r, value); draw(); }
+    else { const p = paint; paint = value; draw([start[0], start[1], c, r]); paint = p; }
+  });
+  cv.addEventListener('pointerup', (e) => {
+    if (!down) return; down = false;
+    if (mode === 'rect') {
+      const [c, r] = cellAt(e);
+      for (let y = Math.min(start[1], r); y <= Math.max(start[1], r); y++) for (let x = Math.min(start[0], c); x <= Math.max(start[0], c); x++) set(x, y, value);
+    }
+    draw();
+  });
+
+  const pick = (ids, active) => ids.forEach((id) => document.getElementById(id).classList.toggle('on', id === active));
+  document.getElementById('tWall').onclick = () => { paint = 0; pick(['tWall', 'tFloor'], 'tWall'); };
+  document.getElementById('tFloor').onclick = () => { paint = 1; pick(['tWall', 'tFloor'], 'tFloor'); };
+  document.getElementById('mBrush').onclick = () => { mode = 'brush'; pick(['mBrush', 'mRect'], 'mBrush'); };
+  document.getElementById('mRect').onclick = () => { mode = 'rect'; pick(['mBrush', 'mRect'], 'mRect'); };
+  document.querySelectorAll('.sz').forEach((b) => (b.onclick = () => { size = +b.dataset.s; document.querySelectorAll('.sz').forEach((x) => x.classList.toggle('on', x === b)); }));
+  document.getElementById('zIn').onclick = () => { zoom = Math.min(3, zoom + 0.2); draw(); };
+  document.getElementById('zOut').onclick = () => { zoom = Math.max(0.6, zoom - 0.2); draw(); };
+  document.getElementById('grid').onclick = (e) => { showGrid = !showGrid; e.currentTarget.classList.toggle('on', showGrid); draw(); };
+  const doUndo = () => { const u = undo.pop(); if (u) { walk = u; draw(); } };
+  document.getElementById('undo').onclick = doUndo;
+  window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); } });
+
+  document.getElementById('save').onclick = () => {
+    try { localStorage.setItem(KEY, encode()); say('Salvo! Recarregue o jogo e vá pra festa da Anna pra testar.'); }
+    catch { say('Não consegui salvar neste navegador.', false); }
+  };
+  document.getElementById('copy').onclick = async () => {
+    codeBox.select();
+    try { await navigator.clipboard.writeText(codeBox.value); say('Código copiado! Cole no chat.'); }
+    catch { document.execCommand('copy'); say('Código selecionado: Ctrl+C pra copiar.'); }
+  };
+  document.getElementById('paste').onclick = () => {
+    const before = walk.slice();
+    if (decode(codeBox.value)) { undo.push(before); draw(); say('Código carregado. Clique em “Salvar e testar” pra usar no jogo.'); }
+    else say('Esse código não parece uma hitbox (começa com CASA1:).', false);
+  };
+  document.getElementById('reset').onclick = async () => {
+    if (!confirm('Voltar pra hitbox padrão do jogo? A sua versão salva neste navegador será apagada.')) return;
+    try { localStorage.removeItem(KEY); } catch {}
+    undo.push(walk.slice());
+    await loadDefault(); draw(); say('Voltou pro padrão.');
+  };
+
+  async function loadDefault() {
+    try { const t = await (await fetch('assets/casa_mask.txt', { cache: 'no-store' })).text(); decode(t); } catch {}
+  }
+
+  img.onload = async () => {
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch {}
+    if (!(saved && decode(saved))) await loadDefault();
+    else say('Mostrando a sua hitbox salva neste navegador.');
+    draw();
+  };
+  img.src = IMG;
+})();
+</script>
+</body>
+</html>
