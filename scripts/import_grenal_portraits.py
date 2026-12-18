@@ -1,4 +1,4 @@
-"""Retratos da Vivi e do Dorval com camisa do Grêmio (Dia de Gre-Nal).
+"""Retratos com camisa do time (Dia de Gre-Nal).
 
 Lê reference/<id>_grenal_portraits_ref.png (4 retratos lado a lado sobre a
 faixa bege; as faixas brancas de cima e de baixo são ignoradas) e gera
@@ -8,7 +8,7 @@ normal, feliz, surpreso, apaixonado.
 import numpy as np
 from PIL import Image
 
-IDS = ["dorval", "vivi"]
+IDS = ["dorval", "vivi", "alana", "anna", "babi", "brayan", "bruna", "emi", "evelyn", "luiz", "matheus"]
 FW, FH = 39, 42
 
 
@@ -16,7 +16,11 @@ def strip_bounds(a: np.ndarray) -> tuple[int, int]:
     """Linhas da faixa bege (sem o branco de cima e de baixo)."""
     white = (a.min(axis=2) > 235).mean(axis=1) > 0.9
     rows = np.nonzero(~white)[0]
-    return int(rows.min()), int(rows.max()) + 1
+    y0, y1 = int(rows.min()), int(rows.max()) + 1
+    # algumas imagens têm uma linha escura (moldura) no topo da faixa: pula
+    while y0 < y1 and (a[y0].max(axis=1) < 150).mean() > 0.4:
+        y0 += 1
+    return y0, y1
 
 
 def shrink(block: np.ndarray, w: int, h: int) -> np.ndarray:

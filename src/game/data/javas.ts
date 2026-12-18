@@ -40,7 +40,8 @@ export const JAVAS_GUESTS: JavasGuest[] = [
   { id: 'thiago', x: 7, y: 12, face: 'left' },
   { id: 'fantasias', x: 7, y: 16, face: 'up' },
   { id: 'evelyn', x: 12, y: 14, face: 'left' },
-  { id: 'alano', x: 15, y: 15, face: 'down' },
+  { id: 'alano', x: 15, y: 15, face: 'right' },
+  { id: 'alana', x: 16, y: 15, face: 'left' },
   { id: 'dorval', x: 19, y: 10, face: 'right' },
   { id: 'bruna', x: 20, y: 10, face: 'left' },
   { id: 'keila', x: 21, y: 5, face: 'right' },
@@ -167,7 +168,11 @@ export const JAVAS_TALK: Partial<Record<CharacterId, DialogueLine[][]>> = {
   ],
   alano: [
     [L('alano', 'O chope daqui é bom, mas o balcão é melhor: ninguém me chama no rádio.', 'happy')],
-    [L('alano', 'Vem cá, conta uma fofoca do mural. Ninguém tá ouvindo.', 'neutral')],
+    [L('alano', 'Vim com a Alana. Ela escolheu a mesa, eu escolhi o chope. Divisão justa.', 'happy')],
+  ],
+  alana: [
+    [L('alana', 'Sexta no Javas com o Alano. Ele já pediu duas porções e disse que uma é minha.', 'love')],
+    [L('alana', 'Nem aqui eu paro: já ofereci o cartão da loja pro moço do balcão.', 'happy')],
   ],
   luiz: [
     [L('luiz', 'Já dei aula de sinuca pra metade do Atacadão. A outra metade me deve dinheiro.', 'happy')],

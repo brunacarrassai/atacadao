@@ -446,6 +446,10 @@ export const DIALOGUES = {
     [alana('Tem três carros, cada um volta quando quiser. Logística da Alana.')],
     [alana('Eu chamei o cara de "seu meca"... Ele tinha cara de mecânico, gente.', 'surprised')],
     [alana('Leva garrafa de cinco litros no carro. Confia.')],
+    // Alano e Alana: casal
+    [alana('O Alano passa com os carrinhos aqui na frente umas trinta vezes por dia. Vinte e nove são desculpa pra me ver.', 'love')],
+    [alana('Se o Alano te oferecer carrinho, aceita. É o jeito dele de ser gentil.', 'happy')],
+    [alana('A gente divide a marmita: eu levo a comida, ele leva a fome.', 'happy')],
   ] as DialogueLine[][],
 
   cardBoothFlavor: [
@@ -539,6 +543,10 @@ export const DIALOGUES = {
     [alano('Parem de falar no grupo por duas semanas, por favor.')],
     [alano('Meu nome é Alano. Não estou entendendo.')],
     [alano('Todos de acordo que a melhor parte do rolê foi a lagoa? Que foi só entre amigos.', 'happy')],
+    // Alano e Alana: casal
+    [alano('Toda volta com os carrinhos eu passo pela Alana. Caminho mais longo? Talvez.', 'love')],
+    [alano('A Alana me vendeu o cartão da loja. Eu já tenho três. Não consigo dizer não.', 'surprised')],
+    [alano('Não conta pra Alana, mas o carrinho 7 é o meu favorito. Depois dela, claro.', 'happy')],
   ],
   evelynIntro: [
     evelyn('Oi! Você é a nova? Prazer, Evelyn. Fiscal de caixa.', 'happy'),

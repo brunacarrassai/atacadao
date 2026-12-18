@@ -78,6 +78,7 @@ export class TextureFactory {
     this.questArrow();
     this.listIcon();
     this.coinIcon();
+    this.phoneIcon();
     this.boltIcon();
     this.sparkle();
   }
@@ -1331,6 +1332,17 @@ export class TextureFactory {
       this.cardboard(p, 1, 3, 14, 12);
       p.box(3, 7, 7, 6, '#f8f4e8', PAL.outline);
       p.rect(4, 8, 5, 2, PRODUCTS[product].color);
+    });
+  }
+
+  private phoneIcon(): void {
+    makeTexture(this.scene, 'icon_phone', 10, 14, (p) => {
+      p.rect(0, 0, 10, 14, PAL.outline);
+      p.rect(1, 1, 8, 12, '#2a2a30');
+      p.rect(2, 2, 6, 8, '#7ad08a');
+      p.rect(3, 3, 4, 1, '#f8f4e8');
+      p.rect(3, 5, 3, 1, '#f8f4e8');
+      p.rect(4, 11, 2, 1, '#8a8a92');
     });
   }
 

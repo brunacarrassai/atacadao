@@ -1,3 +1,4 @@
+import { onNumpadDigit } from '../ui/numpad';
 import Phaser from 'phaser';
 import { hexToNumber, PAL } from '../art/palette';
 import { makeTexture } from '../art/Painter';
@@ -587,14 +588,14 @@ export class CheckoutScene extends Phaser.Scene {
     kb.on('keydown-E', press);
     kb.on('keydown-ENTER', press);
     kb.on('keydown-SPACE', press);
-    ['ONE', 'TWO', 'THREE'].forEach((k, i) =>
-      kb.on(`keydown-${k}`, () => {
-        if (this.busy || i >= this.buttons.length) return;
-        this.focus = i;
-        this.drawButtons();
-        this.buttons[i].action();
-      }),
-    );
+    const pick = (i: number) => {
+      if (this.busy || i >= this.buttons.length) return;
+      this.focus = i;
+      this.drawButtons();
+      this.buttons[i].action();
+    };
+    ['ONE', 'TWO', 'THREE'].forEach((k, i) => kb.on(`keydown-${k}`, () => pick(i)));
+    onNumpadDigit(this, (n) => n <= 3 && pick(n - 1));
     // sair no meio: os clientes já atendidos contam
     kb.on('keydown-ESC', () => this.finish());
     kb.on('keydown-M', () => this.finish());

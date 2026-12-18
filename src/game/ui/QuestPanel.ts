@@ -1,3 +1,7 @@
+import { COLLEAGUES_TO_MEET } from '../data/quests';
+import { isPartyDay, SECRET_TARGETS } from '../data/festa';
+import { CHARACTERS } from '../data/characters';
+import { MISSIONS } from '../data/missoes';
 import Phaser from 'phaser';
 import { canFullscreen, toggleFullscreen } from '../../touch/TouchControls';
 import { clockLabel, SHIFTS } from '../data/dailyTasks';
@@ -17,6 +21,7 @@ const hintText = (collapsed: boolean) =>
 export interface QuestPanelButtons {
   /** Botões que aparecem embaixo do painel no celular. */
   onFriends: () => void;
+  onPhone: () => void;
   onMenu: () => void;
 }
 
@@ -35,6 +40,7 @@ export class QuestPanel {
     this.root = scene.add.container(0, 0);
     listen(GameEvents.QuestUpdated, () => this.render());
     listen(GameEvents.DailyUpdated, () => this.render());
+    listen(GameEvents.MissionUpdated, () => this.render());
     listen(GameEvents.TimeChanged, () => {
       const m = this.ctx.time.minutes;
       if (this.ctx.time.day !== this.renderedDay || SHIFTS.some((sh) => sh.from === m || sh.to === m)) this.render();
@@ -51,10 +57,12 @@ export class QuestPanel {
     this.root.removeAll(true);
     this.renderedDay = this.ctx.time.day;
     const quests = this.ctx.quests.activeQuests();
+    // "Conheça seus colegas" não esconde as tarefas do dia: aparece embaixo delas
+    const main = quests.filter((q) => q.id !== 'conhecer_colegas');
     const g = this.scene.add.graphics();
     this.root.add(g);
 
-    if (quests.length === 0 && this.ctx.daily.tasks.length > 0 && this.ctx.daily.day === this.ctx.time.day) {
+    if (main.length === 0 && this.ctx.daily.tasks.length > 0 && this.ctx.daily.day === this.ctx.time.day) {
       this.renderDaily(g);
       this.finish(g);
       return;
@@ -74,7 +82,7 @@ export class QuestPanel {
       return;
     }
 
-    const quest = quests[0];
+    const quest = main[0] ?? quests[0];
     let y = Y + 14;
     const header = uiText(this.scene, X + 16, y, 'TAREFAS', { size: 12, color: PAL.ui.inkSoft, bold: true });
     const hint = uiText(this.scene, X + W - 16, y, hintText(this.collapsed), {
@@ -113,6 +121,7 @@ export class QuestPanel {
       }
     }
 
+    y = this.missionBlock(items, y, true);
     drawPanel(g, X, Y, W, y - Y + 12);
     this.bottom = y + 12;
     this.root.add(items);
@@ -147,8 +156,9 @@ export class QuestPanel {
       this.root.add([bg, t, z]);
     };
     pill(X, 'Colegas', this.buttons.onFriends);
-    pill(X + 112, 'Menu', this.buttons.onMenu);
-    if (canFullscreen()) pill(X + 224, 'Tela cheia', () => toggleFullscreen());
+    pill(X + 112, 'Zap', this.buttons.onPhone);
+    pill(X + 224, 'Menu', this.buttons.onMenu);
+    if (canFullscreen()) pill(X + 336, 'Tela cheia', () => toggleFullscreen());
   }
 
   /** Lista das tarefas sorteadas do dia. */
@@ -230,10 +240,54 @@ export class QuestPanel {
         }
       }
     }
+    y = this.missionBlock(items, y);
     drawPanel(g, X, Y, W, y - Y + 12);
     this.bottom = y + 12;
     this.root.add(items);
     this.finish(g);
+  }
+
+  /** Missão de colega em andamento (embaixo das tarefas). */
+  private missionBlock(items: Phaser.GameObjects.GameObject[], y: number, inQuest = false): number {
+    // conhecer os colegas (quando o painel mostra as tarefas do dia)
+    const qs = this.ctx.quests;
+    if (!inQuest && qs.status('conhecer_colegas') === 'active' && !this.collapsed) {
+      const n = qs.progressOf('conhecer_colegas', 'conhecer');
+      const head = uiText(this.scene, X + 18, y, 'MISSÃO', { size: 12, bold: true, color: '#2a6a9a' });
+      const txt = uiText(this.scene, X + 18, y + head.height + 4, `Conheça seus colegas (${n}/${COLLEAGUES_TO_MEET})`, { size: 15, wrap: W - 36 });
+      items.push(head, txt);
+      y += head.height + txt.height + 10;
+    }
+    if (inQuest && this.ctx.time.day === 1 && qs.status('primeiro_dia') === 'completed' && !this.collapsed) {
+      const t = uiText(this.scene, X + 18, y, 'Quando quiser, saia pela porta da frente pra encerrar o dia.', { size: 13, color: PAL.ui.inkSoft, wrap: W - 36 });
+      items.push(t);
+      y += t.height + 6;
+    }
+    // amigo secreto (dia da festa na casa da Anna)
+    const f = this.ctx.world.flags;
+    const day = this.ctx.time.day;
+    if (isPartyDay(day) && f.amigoDia === day && f.festaFeita !== day && !this.collapsed) {
+      const t = SECRET_TARGETS[Number(f.amigoAlvo) - 1];
+      if (t) {
+        const head = uiText(this.scene, X + 18, y, 'AMIGO SECRETO · FESTA 17:00', { size: 12, bold: true, color: '#a0306a' });
+        const txt = uiText(this.scene, X + 18, y + head.height + 4, `Presente pra ${CHARACTERS[t.id].name} (${t.hint})`, { size: 15, wrap: W - 36 });
+        items.push(head, txt);
+        y += head.height + txt.height + 10;
+      }
+    }
+    const mi = Number(this.ctx.world.flags.missao ?? 0);
+    const mission = mi > 0 ? MISSIONS[mi - 1] : null;
+    if (mission && !this.collapsed) {
+      const back = Number(this.ctx.world.flags.missaoEtapa ?? 0) === 1 && mission.objective.kind !== 'bring';
+      const head = uiText(this.scene, X + 18, y, `MISSÃO · ${CHARACTERS[mission.giver].name.toUpperCase()}`, { size: 12, bold: true, color: '#2a6a9a' });
+      const txt = uiText(this.scene, X + 18, y + head.height + 4, back ? `Volte e fale com ${CHARACTERS[mission.giver].name}` : mission.goal, {
+        size: 15,
+        wrap: W - 36,
+      });
+      items.push(head, txt);
+      y += head.height + txt.height + 10;
+    }
+    return y;
   }
 
   setVisible(v: boolean): void {

@@ -27,6 +27,9 @@ export class Wanderer extends Character {
   private stuckMs = 0;
   private lastPos = new Phaser.Math.Vector2();
   private talking = false;
+  /** Fugindo (Calebe solto): de quem foge e a que velocidade. */
+  escape: { from: { x: number; y: number }; speed: number; lure: boolean } | null = null;
+  private retargetMs = 0;
 
   constructor(
     scene: Phaser.Scene,
@@ -64,6 +67,8 @@ export class Wanderer extends Character {
       return;
     }
 
+    if (this.escape) this.updateEscape(delta);
+
     if (!this.target) {
       this.waitMs -= delta;
       if (this.waitMs <= 0) this.pickTarget();
@@ -78,7 +83,7 @@ export class Wanderer extends Character {
       return;
     }
 
-    const v = new Phaser.Math.Vector2(dx, dy).normalize().scale(this.wander.speed);
+    const v = new Phaser.Math.Vector2(dx, dy).normalize().scale(this.escape ? this.escape.speed : this.wander.speed);
     this.body.setVelocity(v.x, v.y);
     const dir: Direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
     this.playWalk(dir);
@@ -88,6 +93,43 @@ export class Wanderer extends Character {
     this.stuckMs = moved < 0.3 ? this.stuckMs + delta : 0;
     this.lastPos.set(this.x, this.y);
     if (this.stuckMs > 450) this.arrive();
+  }
+
+  /** Fugindo: corre pra longe de quem chega perto; com ossinho, vem até a pessoa. */
+  private updateEscape(delta: number): void {
+    const e = this.escape!;
+    const b = this.wander.bounds;
+    const dx = this.x - e.from.x;
+    const dy = this.y - e.from.y;
+    const dist = Math.hypot(dx, dy);
+    this.retargetMs -= delta;
+    if (e.lure) {
+      // ossinho: vem abanando o rabo
+      if (dist > 20) this.target = new Phaser.Math.Vector2(e.from.x, e.from.y + 6);
+      else this.arrive();
+      return;
+    }
+    if (dist < 110 && this.retargetMs <= 0) {
+      this.retargetMs = 380;
+      // tenta algumas direções "pra longe" e fica com a que tem mais espaço
+      const base = Math.atan2(dy, dx);
+      let best: Phaser.Math.Vector2 | null = null;
+      let bestScore = -Infinity;
+      for (const off of [0, 0.6, -0.6, 1.2, -1.2, Math.PI / 2, -Math.PI / 2]) {
+        const a = base + off;
+        const tx = Phaser.Math.Clamp(this.x + Math.cos(a) * 120, b.left, b.right);
+        const ty = Phaser.Math.Clamp(this.y + Math.sin(a) * 120, b.top, b.bottom);
+        const score = Math.hypot(tx - e.from.x, ty - e.from.y) - Math.abs(off) * 20 + (this.stuckMs > 0 && off === 0 ? -200 : 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = new Phaser.Math.Vector2(tx, ty);
+        }
+      }
+      this.target = best;
+      this.stuckMs = 0;
+    } else if (!this.target) {
+      this.waitMs = Math.min(this.waitMs, 250);
+    }
   }
 
   private pickTarget(): void {

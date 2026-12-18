@@ -1,3 +1,10 @@
+import { COLLEAGUES_TO_MEET, QUESTS, type QuestId } from '../data/quests';
+import { ALL_FRIENDS } from '../data/friendship';
+import { CasaAnna } from '../world/CasaAnna';
+import { isPartyDay, PARTY_LINES, partyEdition } from '../data/festa';
+import { FriendshipSystem } from '../systems/FriendshipSystem';
+import { CARS, RIDE_ARRIVE, RIDE_POINTS, rideTalk } from '../data/carona';
+import type { RidePick } from '../ui/RidePanel';
 import Phaser from 'phaser';
 import type { CheckoutResult } from '../minigames/CheckoutScene';
 import { COFFEE_BOOST_SPEED } from '../constants';
@@ -45,6 +52,16 @@ import { Javas } from '../world/Javas';
 import type { PoolResult } from '../minigames/PoolScene';
 import type { KaraokeResult } from '../minigames/KaraokeScene';
 import { GrenalDay } from '../world/GrenalDay';
+import { Briga } from '../world/Briga';
+import { Bolao } from '../world/Bolao';
+import { TitoRomance } from '../world/TitoRomance';
+import { CalebeSolto } from '../world/CalebeSolto';
+import { Missoes } from '../world/Missoes';
+import { ZapWatcher } from '../world/Zap';
+import { socialHooks } from '../world/SocialTalk';
+import { ACCESSORIES, accessorySkin } from '../art/VisualSkins';
+import { CHARACTERS } from '../data/characters';
+import { fightForDay, fightIntro } from '../data/briga';
 import { GRENAL_LINES, isGrenalDay } from '../data/grenal';
 import { isFriday, JAVAS_LINES } from '../data/javas';
 
@@ -110,7 +127,14 @@ export class GameScene extends Phaser.Scene {
   private luiz!: NPC;
   private interactions!: InteractionSystem;
   private javas!: Javas;
+  private casa!: CasaAnna;
   private grenal!: GrenalDay;
+  private briga!: Briga;
+  private bolao!: Bolao;
+  private bolaoTick = 0;
+  private calebeSolto!: CalebeSolto;
+  private missoes!: Missoes;
+  private zap!: ZapWatcher;
   private quest!: FirstDayController;
   private keys!: Keys;
   private loadSave = false;
@@ -278,7 +302,9 @@ export class GameScene extends Phaser.Scene {
       onEndDay: () => this.endDay(),
       gifts: this.gifts,
       onPoker: () => void this.openPoker(),
-      onJavas: () => this.enterJavas(),
+      onJavas: () => void this.goRide('javas'),
+      onParty: () => void this.goRide('anna'),
+      onLocker: () => this.openLocker(),
     });
     // Javas: o bar da sexta, no mesmo mundo, à direita da loja (fora da câmera)
     this.javas = new Javas({
@@ -293,7 +319,24 @@ export class GameScene extends Phaser.Scene {
       openMinigame: (key, data) => this.openMinigame(key, data),
       requestSave: () => (this.dirty = true),
     });
-    this.physics.world.setBounds(0, 0, this.world.widthPx + TILE * 10 + this.javas.widthPx, Math.max(this.world.heightPx, this.javas.heightPx));
+    // casa da Anna: à direita do Javas
+    this.casa = new CasaAnna({
+      scene: this,
+      ctx: this.ctx,
+      player: this.player,
+      interactions: this.interactions,
+      fx,
+      originX: this.world.widthPx + TILE * 20 + this.javas.widthPx,
+      originY: 0,
+      onLeave: () => this.endDay(),
+      requestSave: () => (this.dirty = true),
+    });
+    this.physics.world.setBounds(
+      0,
+      0,
+      this.world.widthPx + TILE * 20 + this.javas.widthPx + this.casa.widthPx,
+      Math.max(this.world.heightPx, this.javas.heightPx, this.casa.heightPx),
+    );
 
     // a história "Oferta do dia" (Dorval e Bruna) só existe quando o Dorval é NPC
     this.romance =
@@ -335,11 +378,28 @@ export class GameScene extends Phaser.Scene {
 
     this.chatter = new AmbientChatter(this, [...this.npcs.values()]);
     // Gre-Nal: bandeirinhas, provocações e placar às 17h
-    this.grenal = new GrenalDay(this, this.ctx, () => [...this.npcs.values(), this.player]);
-    this.chatter.chant = (id) => this.grenal.chant(id);
+    this.grenal = new GrenalDay(this, this.ctx, () => [...this.npcs.values(), this.player], (p, g) =>
+      p === this.player && protagonist() === 'vivi' ? this.lookKey(g) : null,
+    );
+    if (protagonist() === 'vivi') this.player.setSkin(this.lookKey(false));
+    this.briga = new Briga(this.ctx);
+    this.bolao = new Bolao(this, this.ctx, this.interactions);
+    this.chatter.chant = (id) => this.grenal.chant(id) ?? this.briga.chant(id);
     talkHooks.override = (id) => this.grenal.talkOverride(id);
+    const tito = new TitoRomance(this.ctx, () => {
+      const n = this.npcs.get('tito');
+      if (n) this.fx.heart(n.x, talkerTop(n) - 2, true);
+      this.fx.heart(this.player.x, talkerTop(this.player) - 2, true);
+    });
+    this.calebeSolto = new CalebeSolto(this.ctx, this.calebe, this.player);
+    this.missoes = new Missoes(this, this.ctx, () => [...this.npcs.values()]);
+    this.zap = new ZapWatcher(this.ctx);
+    socialHooks.before = [(id) => this.calebeSolto.talk(id), (id) => this.briga.talk(id), (id) => this.missoes.talk(id)];
+    this.unsubscribers.push(() => (socialHooks.before = []));
+    talkHooks.handlers = [(id) => this.calebeSolto.talk(id), (id) => this.briga.talk(id), (id) => tito.talk(id)];
     this.unsubscribers.push(() => {
       talkHooks.override = null;
+      talkHooks.handlers = [];
       this.grenal.destroy();
     });
     this.setupInput();
@@ -348,6 +408,8 @@ export class GameScene extends Phaser.Scene {
 
     this.ctx.quests.start('primeiro_dia');
     this.scene.launch(SCENES.ui);
+    // saves antigos: quem já terminou o primeiro dia também ganha a missão nova
+    if (this.ctx.quests.status('primeiro_dia') === 'completed') this.startMeetQuest(false);
 
     cam.fadeIn(500, 29, 20, 16);
     if (!save) {
@@ -426,16 +488,25 @@ export class GameScene extends Phaser.Scene {
     });
     on(GameEvents.FriendshipChanged, (c: FriendshipChange) => this.report.onFriendship(c));
     on(GameEvents.WorkdayOver, () => this.grenal.announce());
-    on(GameEvents.WorkdayOver, () => toast(isFriday(this.ctx.time.day) ? '17:00 - Sextou! Saia pela porta da frente pro Javas.' : '17:00 - Fim do expediente!'));
+    on(GameEvents.WorkdayOver, () =>
+      toast(
+        isFriday(this.ctx.time.day)
+          ? '17:00 - Sextou! Saia pela porta da frente pro Javas.'
+          : isPartyDay(this.ctx.time.day)
+            ? '17:00 - Festa na casa da Anna! Saia pela porta da frente.'
+            : '17:00 - Fim do expediente!',
+      ),
+    );
     on(GameEvents.QuestUpdated, () => (this.dirty = true));
     on(GameEvents.InventoryChanged, () => {
       this.dirty = true;
       this.refreshCarry();
     });
-    on(GameEvents.QuestCompleted, () => {
-      toast('Missão concluída: Primeiro dia de trabalho!');
+    on(GameEvents.QuestCompleted, (id: QuestId) => {
+      toast(`Missão concluída: ${QUESTS[id].title}!`);
       sfx('fanfare');
       this.cameras.main.flash(250, 255, 240, 200);
+      if (id === 'primeiro_dia') this.startMeetQuest(true);
     });
     on(GameEvents.StatsChanged, () => {
       const tired = this.ctx.stats.isTired;
@@ -452,7 +523,7 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     const ctx = this.ctx;
-    const blocked = ctx.dialogue.isOpen || ctx.paused || ctx.ended || ctx.friendsOpen || ctx.cutscene || ctx.boardOpen;
+    const blocked = ctx.dialogue.isOpen || ctx.paused || ctx.ended || ctx.friendsOpen || ctx.phoneOpen || ctx.cutscene || ctx.boardOpen;
 
     if (blocked) {
       ctx.time.pause('ui');
@@ -490,16 +561,32 @@ export class GameScene extends Phaser.Scene {
 
     this.quest.update(delta);
     this.daily.update(delta);
+    this.calebeSolto.update(delta, blocked || this.away);
     this.calebe.updateWander(delta, blocked);
     this.customers.update(delta, blocked);
     this.light.update(ctx.time.minutes);
     this.titoNap.update(delta, blocked);
     this.high.update(delta);
-    this.fantasias.update(delta, blocked || this.javas.isActive);
+    this.fantasias.update(delta, blocked || this.away);
     this.javas.update(blocked);
+    this.casa.update(blocked);
     this.romance?.update(delta, blocked);
     this.chatter.update(delta, this.player, blocked);
     this.grenal.update();
+    this.missoes.update(this.away || this.ctx.ended);
+    this.zap.update(delta);
+    this.meetTimer -= delta;
+    if (this.meetTimer <= 0) {
+      this.meetTimer = 500;
+      this.updateMeetQuest();
+      // dia de festa: o sorteio do amigo secreto já fica pronto (mesmo sem a abertura)
+      if (isPartyDay(this.ctx.time.day) && this.ctx.world.flags.amigoDia !== this.ctx.time.day) this.casa.ensureDraw();
+    }
+    this.bolaoTick += delta;
+    if (this.bolaoTick > 1000 && !blocked) {
+      this.bolaoTick = 0;
+      this.bolao.settle();
+    }
     this.gifts.refresh();
 
     this.saveTimer += delta;
@@ -527,7 +614,138 @@ export class GameScene extends Phaser.Scene {
     this.dirty = true;
   }
 
+  /** Folha da Vivi com o acessório escolhido (normal ou do Gre-Nal). */
+  private lookKey(grenal: boolean): string {
+    const acc = ACCESSORIES[Number(this.ctx.world.flags.viviVisual ?? 0)] ?? ACCESSORIES[0];
+    return accessorySkin(this, grenal ? 'vivi_grenal' : 'vivi', acc.id);
+  }
+
+  /** Armário: escolher o acessório da Vivi. */
+  private async openLocker(): Promise<boolean> {
+    if (protagonist() !== 'vivi') return false;
+    const cur = Number(this.ctx.world.flags.viviVisual ?? 0);
+    const pick = await this.ctx.dialogue.choose({
+      speaker: 'vivi',
+      prompt: 'Meu armário. Vou mudar o visual hoje?',
+      options: ['Trocar o acessório', 'Só dar uma olhada'],
+      cancel: 1,
+    });
+    if (pick !== 0) return false;
+    const i = await this.ctx.dialogue.choose({
+      speaker: 'vivi',
+      prompt: 'Qual vai ser?',
+      options: [...ACCESSORIES.map((a, k) => (k === cur ? `${a.name} (usando)` : a.name))].slice(0, 7),
+      cancel: cur,
+    });
+    if (i === cur || !ACCESSORIES[i]) return true;
+    this.ctx.world.flags.viviVisual = i;
+    this.player.setSkin(this.lookKey(isGrenalDay(this.ctx.time.day)));
+    sfx('pickup');
+    this.dirty = true;
+    await this.ctx.dialogue.play([
+      { speaker: 'vivi', text: i === 0 ? 'Visual clássico. Nunca erra.' : `${ACCESSORIES[i].name}. Tô linda, admite.`, expression: 'happy' },
+    ]);
+    return true;
+  }
+
   /** Sexta depois das 17h: a porta da frente leva pro Javas. */
+  /** Sexta: escolher a carona (motorista + carro) ou ir a pé. */
+  private async goRide(dest: 'javas' | 'anna'): Promise<void> {
+    const ctx = this.ctx;
+    ctx.cutscene = true;
+    this.player.halt();
+    const pick = await new Promise<RidePick>((resolve) => {
+      EventBus.once(GameEvents.RidePicked, resolve);
+      EventBus.emit(GameEvents.RidePick, dest);
+    });
+    if (pick === null) {
+      ctx.cutscene = false;
+      return;
+    }
+    if (pick < 0) {
+      ctx.cutscene = false;
+      if (dest === 'anna') this.enterCasa();
+      else this.enterJavas();
+      return;
+    }
+    const car = CARS[pick];
+    const cam = this.cameras.main;
+    cam.fadeOut(300, 10, 8, 16);
+    await new Promise<void>((r) => cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => r()));
+    EventBus.emit(GameEvents.RideShow, pick);
+    sfx('door');
+    await new Promise<void>((r) => this.time.delayedCall(700, () => r()));
+    const talk = rideTalk(car, !!ctx.world.flags.titoDating);
+    await ctx.dialogue.play(
+      dest === 'anna' ? talk.map((l) => ({ ...l, text: l.text.replace(/\bo Javas\b/g, 'a casa da Anna').replace(/\bJavas\b/g, 'casa da Anna') })) : talk,
+    );
+    // carona rende amizade (uma vez por sexta)
+    if (ctx.world.flags.caronaDia !== ctx.time.day) {
+      ctx.world.flags.caronaDia = ctx.time.day;
+      ctx.world.flags.caronas = Number(ctx.world.flags.caronas ?? 0) + 1;
+      for (const id of [car.driver, ...car.passengers]) {
+        if (id === protagonist() || !FriendshipSystem.isFriend(id)) continue;
+        ctx.friendship.add(id, id === car.driver ? RIDE_POINTS : Math.ceil(RIDE_POINTS / 2));
+      }
+    }
+    EventBus.emit(GameEvents.RideHide);
+    if (dest === 'anna') this.casa.enter();
+    else this.javas.enter();
+    ctx.cutscene = false;
+    cam.fadeIn(500, 10, 8, 16);
+    this.time.delayedCall(550, () => void ctx.dialogue.play(dest === 'anna' ? PARTY_LINES.arrive : RIDE_ARRIVE));
+    this.dirty = true;
+  }
+
+  private meetTimer = 0;
+
+  /** Missão "Conheça seus colegas" (depois do primeiro dia). */
+  private startMeetQuest(announce: boolean): void {
+    const q = this.ctx.quests;
+    if (q.status('conhecer_colegas') !== 'inactive') return;
+    // a Anna já foi conhecida no primeiro dia
+    this.ctx.world.flags.conheceu_anna = true;
+    q.start('conhecer_colegas');
+    this.updateMeetQuest();
+    if (announce) this.time.delayedCall(1600, () => toast(`Nova missão: Conheça seus colegas (0/${COLLEAGUES_TO_MEET})`));
+  }
+
+  private updateMeetQuest(): void {
+    const q = this.ctx.quests;
+    if (q.status('conhecer_colegas') !== 'active') return;
+    const me = protagonist();
+    const f = this.ctx.world.flags;
+    const met = ALL_FRIENDS.filter((id) => id !== me && f[`conheceu_${id}`]).length;
+    const now = q.progressOf('conhecer_colegas', 'conhecer');
+    if (met > now) q.progress('conhecer_colegas', 'conhecer', met - now);
+    if (q.allObjectivesDone('conhecer_colegas')) {
+      q.complete('conhecer_colegas');
+      this.ctx.stats.addMoney(QUESTS.conhecer_colegas.reward.money * 100);
+      this.fx.floatText(this.player.x, this.player.y - 46, '+R$ 30,00', '#c6f28a');
+      this.dirty = true;
+    }
+  }
+
+  /** Festa na casa da Anna (a pé). */
+  private enterCasa(): void {
+    const cam = this.cameras.main;
+    this.ctx.cutscene = true;
+    this.player.halt();
+    cam.fadeOut(400, 10, 8, 16);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.casa.enter();
+      this.ctx.cutscene = false;
+      cam.fadeIn(500, 10, 8, 16);
+      this.time.delayedCall(550, () => void this.ctx.dialogue.play(PARTY_LINES.arrive));
+      this.dirty = true;
+    });
+  }
+
+  /** Fora da loja (Javas ou casa da Anna). */
+  private get away(): boolean {
+    return this.javas.isActive || this.casa.isActive;
+  }
+
   private enterJavas(): void {
     const cam = this.cameras.main;
     this.ctx.cutscene = true;
@@ -647,7 +865,7 @@ export class GameScene extends Phaser.Scene {
       friendship: c.friendship.serialize(),
       daily: c.daily.serialize(),
       world: structuredClone(c.world),
-      player: this.javas?.isActive ? this.spawnPoint() : { x: Math.round(this.player.x), y: Math.round(this.player.y), facing: this.player.facing },
+      player: this.javas?.isActive || this.casa?.isActive ? this.spawnPoint() : { x: Math.round(this.player.x), y: Math.round(this.player.y), facing: this.player.facing },
     };
   }
 
@@ -659,6 +877,8 @@ export class GameScene extends Phaser.Scene {
 
   private endDay(): void {
     const c = this.ctx;
+    this.bolao.settle(true);
+    this.calebeSolto.reset();
     c.ended = true;
     EventBus.emit(GameEvents.EndOfDay, this.report.build());
     // o save já fica pronto para o próximo dia (se o jogador voltar ao menu)
@@ -682,11 +902,14 @@ export class GameScene extends Phaser.Scene {
       c.time.minutes = TimeSystem.SHIFT_START;
       c.stats.changeEnergy(MAX_ENERGY);
       c.world.flags.tiredWarned = false;
+      // a abertura do dia (sexta, festa, Gre-Nal, briga...) tem que tocar de novo
+      c.world.flags.dayIntroShown = false;
       this.daily.ensureToday();
       this.customers.reset();
       this.report.ensureDay();
-      if (this.javas.isActive) {
+      if (this.away) {
         this.javas.leave();
+        this.casa.leave();
         cam.setBounds(0, 0, this.world.widthPx, this.world.heightPx);
       }
       const sp = this.spawnPoint();
@@ -718,7 +941,10 @@ export class GameScene extends Phaser.Scene {
     const intro = this.daily.introLines();
     if (intro) await c.dialogue.play(intro);
     if (isFriday(c.time.day)) await c.dialogue.play(JAVAS_LINES.fridayIntro);
+    if (isPartyDay(c.time.day)) await c.dialogue.play([...PARTY_LINES.intro(partyEdition(c.time.day)), ...this.casa.drawLines()]);
     if (isGrenalDay(c.time.day)) await c.dialogue.play(GRENAL_LINES.intro(c.time.day));
+    const fight = fightForDay(c.time.day);
+    if (fight) await c.dialogue.play(fightIntro(fight, CHARACTERS[fight.a].name, CHARACTERS[fight.b].name));
   }
 
   /** Coração flutuante sobre o colega quando a amizade sobe. */
@@ -727,7 +953,7 @@ export class GameScene extends Phaser.Scene {
     if (c.gained <= 0) return;
     if (c.id === 'bruna') maybeHintBouquet(this.ctx);
     if (c.heartUp) this.playerQuip();
-    const npc = this.javas.isActive ? this.javas.npc(c.id) : this.npcs.get(c.id);
+    const npc = this.javas.isActive ? this.javas.npc(c.id) : this.casa.isActive ? this.casa.npc(c.id) : this.npcs.get(c.id);
     if (!npc) return;
     this.fx.heart(npc.x, talkerTop(npc) - 2, c.heartUp);
     sfx(c.heartUp ? 'heartUp' : 'heart');

@@ -77,7 +77,7 @@ export class MenuScene extends Phaser.Scene {
     }
     uiText(this, GAME_WIDTH / 2, 442, document.body.classList.contains('touch')
       ? 'Direcional: andar    E: interagir e avançar    F: usar item\nToque na barra de itens para escolher    Menu: pausar e configurações'
-      : 'WASD / setas: andar    E: interagir    1-6 / rodinha: item\nF: usar item    Tab: tarefas    C: colegas    N: som    Esc: menu', {
+      : 'WASD / setas: andar    E: interagir    1-6 / rodinha: item\nF: usar item    Tab: tarefas    C: colegas    Z: zap    N: som    Esc: menu', {
       size: 16,
       color: '#e9cf98',
       align: 'center',

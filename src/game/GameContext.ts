@@ -40,6 +40,8 @@ export class GameContext {
   }
   /** Painel de colegas aberto. */
   friendsOpen = false;
+  /** Celular (grupo do zap) aberto. */
+  phoneOpen = false;
   /** Cena entre colegas rodando (a Vivi não anda). */
   cutscene = false;
   /** Dia encerrado (tela de resumo). */

@@ -1,3 +1,4 @@
+import { isPartyDay } from '../data/festa';
 import { isFriday, JAVAS_LINES } from '../data/javas';
 import { gossipFor } from '../data/gossip';
 import { makeTexture } from '../art/Painter';
@@ -68,8 +69,11 @@ export interface WorldInteractionDeps {
   interactions: InteractionSystem;
   fx: WorldFx;
   onEndDay: () => void;
+  /** Armário: trocar o visual da Vivi (só quando ela é a protagonista). */
+  onLocker?: () => Promise<boolean>;
   /** Sexta depois das 17h: vai pro Javas em vez de ir pra casa. */
   onJavas?: () => void;
+  onParty?: () => void;
   gifts: GiftEffects;
   /** Sentar na mesa de pôquer da sala de descanso. */
   onPoker: () => void;
@@ -232,6 +236,12 @@ export function registerWorldInteractions(d: WorldInteractionDeps): void {
             void d.ctx.dialogue.play(BREAK_LINES.water);
             return;
           }
+          if (def.type === 'lockers' && d.onLocker) {
+            void d.onLocker().then((used) => {
+              if (!used) void d.ctx.dialogue.play(BREAK_LINES.lockers[n++ % BREAK_LINES.lockers.length]);
+            });
+            return;
+          }
           const pool = def.type === 'lockers' ? BREAK_LINES.lockers : BREAK_LINES.plant;
           void d.ctx.dialogue.play(pool[n++ % pool.length]);
         },
@@ -355,6 +365,8 @@ export function registerWorldInteractions(d: WorldInteractionDeps): void {
             ? 'Porta de entrada'
             : isFriday(d.ctx.time.day) && d.ctx.time.minutes >= 17 * 60
               ? 'Ir pro Javas'
+              : isPartyDay(d.ctx.time.day) && d.ctx.time.minutes >= 17 * 60
+                ? 'Ir pra festa na casa da Anna'
               : 'Ir para casa',
         anchor: () => ({ x: obj.area.centerX, y: obj.area.top - 26 }),
         onInteract: () => void useEntrance(d),
@@ -521,6 +533,11 @@ async function useEntrance(d: WorldInteractionDeps): Promise<void> {
   const { ctx } = d;
   if (ctx.quests.status('primeiro_dia') !== 'completed') {
     await ctx.dialogue.play(DIALOGUES.entranceEarly);
+    return;
+  }
+  if (isPartyDay(ctx.time.day) && d.onParty && ctx.time.minutes >= 17 * 60) {
+    sfx('door');
+    d.onParty();
     return;
   }
   if (isFriday(ctx.time.day) && d.onJavas) {

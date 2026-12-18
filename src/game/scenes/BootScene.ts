@@ -1,3 +1,5 @@
+import { CARS } from '../data/carona';
+import { HAND_DRAWN_SKINS } from '../art/VisualSkins';
 import { GRENAL_PORTRAITS, GRENAL_SKINS } from '../data/grenal';
 import Phaser from 'phaser';
 import { TextureFactory } from '../art/TextureFactory';
@@ -43,10 +45,13 @@ export class BootScene extends Phaser.Scene {
     }
     // Javas (bar da sexta): fundo, luz quente e varal de lâmpadas
     for (const k of ['javas_bg', 'javas_glow', 'javas_lights']) this.load.image(k, `assets/tilesets/${k}.png`);
+    this.load.image('casa_anna', 'assets/tilesets/casa_anna.png');
+    // fotos dos carros da carona
+    for (const c of CARS) if (c.photo) this.load.image(c.photo, `assets/cars/${c.photo}.png`);
     // folhas de caminhada só do jogador
     this.load.spritesheet('dorval_player', 'assets/sprites/dorval_player_walk.png', { frameWidth: 24, frameHeight: 48 });
     // Dia de Gre-Nal: Vivi e Dorval de camisa do Grêmio
-    for (const k of GRENAL_SKINS) this.load.spritesheet(k, `assets/sprites/${k}_walk.png`, { frameWidth: 24, frameHeight: 48 });
+    for (const k of [...GRENAL_SKINS, ...HAND_DRAWN_SKINS]) this.load.spritesheet(k, `assets/sprites/${k}_walk.png`, { frameWidth: 24, frameHeight: 48 });
     for (const k of Object.values(GRENAL_PORTRAITS)) this.load.spritesheet(k, `assets/sprites/${k}.png`, { frameWidth: 39, frameHeight: 42 });
   }
 
@@ -82,7 +87,7 @@ export class BootScene extends Phaser.Scene {
         });
       });
     }
-    for (const k of GRENAL_SKINS) {
+    for (const k of [...GRENAL_SKINS, ...HAND_DRAWN_SKINS]) {
       (Object.keys(DIRECTION_ROW) as Direction[]).forEach((dir) => {
         const start = DIRECTION_ROW[dir] * 4;
         this.anims.create({

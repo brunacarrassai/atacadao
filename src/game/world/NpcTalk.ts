@@ -27,7 +27,11 @@ export interface NpcTalkDeps {
 
 /** Registra a conversa de um NPC secundário (Dorval, Ana, Bruna...). */
 /** Falas especiais do dia (ex.: Gre-Nal) passam na frente das normais. */
-export const talkHooks: { override: ((id: CharacterId) => DialogueLine[] | null) | null } = { override: null };
+export const talkHooks: {
+  override: ((id: CharacterId) => DialogueLine[] | null) | null;
+  /** Conversas que tomam conta de tudo (ex.: briga da firma). true = já conversou. */
+  handlers: ((id: CharacterId) => Promise<boolean>)[];
+} = { override: null, handlers: [] };
 
 export function registerTalkingNpc(d: NpcTalkDeps): void {
   const name = CHARACTERS[d.npc.characterId].name;
@@ -46,6 +50,7 @@ export function registerTalkingNpc(d: NpcTalkDeps): void {
 async function talk(d: NpcTalkDeps): Promise<void> {
   if (d.npc.characterId === 'calebe') sfx('bark');
   await socialTalk(d, async () => {
+    for (const h of talkHooks.handlers) if (await h(d.npc.characterId)) return;
     const special = talkHooks.override?.(d.npc.characterId) ?? null;
     await d.ctx.dialogue.play(special ?? withCatchphrase(d.npc.characterId, d.pickLines(d.ctx)));
   });

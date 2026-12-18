@@ -39,6 +39,11 @@ interface Ball {
 export interface PoolSceneData {
   opponent: CharacterId;
   bet: number;
+  /** Erro de mira da máquina (padrão 0.06). */
+  noise?: number;
+  /** Título no topo (campeonato). */
+  title?: string;
+  tournament?: boolean;
 }
 
 export interface PoolResult {
@@ -48,6 +53,7 @@ export interface PoolResult {
   me: number;
   them: number;
   bet: number;
+  tournament?: boolean;
 }
 
 const POCKETS = [
@@ -76,6 +82,8 @@ export class PoolScene extends Phaser.Scene {
   private ended = false;
   private opp!: CharacterId;
   private bet = 0;
+  private noise = 0.06;
+  private tournament = false;
   private status!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
   private keys!: { left: Phaser.Input.Keyboard.Key; right: Phaser.Input.Keyboard.Key; a: Phaser.Input.Keyboard.Key; d: Phaser.Input.Keyboard.Key };
@@ -87,6 +95,8 @@ export class PoolScene extends Phaser.Scene {
   create(data: PoolSceneData): void {
     this.opp = data.opponent;
     this.bet = data.bet;
+    this.noise = data.noise ?? 0.06;
+    this.tournament = !!data.tournament;
     this.balls = [];
     this.score = [0, 0];
     this.turn = 0;
@@ -129,7 +139,8 @@ export class PoolScene extends Phaser.Scene {
       'Mire com o mouse/dedo (ou ← →) · segure pra carregar a força · solte pra tacar · Esc: sair',
       { size: 12, color: '#d8c49a', stroke: true },
     ).setOrigin(0.5, 0);
-    if (this.bet > 0) uiText(this, GAME_WIDTH / 2, 30, `Valendo R$ ${(this.bet / 100).toFixed(2).replace('.', ',')}`, { size: 12, color: '#d8c49a', stroke: true }).setOrigin(0.5, 0);
+    if (data.title) uiText(this, GAME_WIDTH / 2, 30, data.title, { size: 12, bold: true, color: '#f0c43a', stroke: true }).setOrigin(0.5, 0);
+    else if (this.bet > 0) uiText(this, GAME_WIDTH / 2, 30, `Valendo R$ ${(this.bet / 100).toFixed(2).replace('.', ',')}`, { size: 12, color: '#d8c49a', stroke: true }).setOrigin(0.5, 0);
 
     const exit = uiText(this, GAME_WIDTH - 20, 14, '[ Sair ]', { size: 14, bold: true, color: '#fff2cf', stroke: true }).setOrigin(1, 0);
     exit.setInteractive({ useHandCursor: true }).on('pointerup', () => this.finish());
@@ -384,7 +395,7 @@ export class PoolScene extends Phaser.Scene {
       }
     }
     const angle = best ? best.angle : Math.atan2(targets[0].y - this.cue.y, targets[0].x - this.cue.x);
-    const noise = (Math.random() - 0.5) * 0.06;
+    const noise = (Math.random() - 0.5) * this.noise;
     const power = Phaser.Math.Clamp((best?.dist ?? 400) / 900 + 0.25 + Math.random() * 0.1, 0.3, 0.9);
     this.aim = angle + noise;
     this.shoot(this.aim, power);
@@ -400,7 +411,7 @@ export class PoolScene extends Phaser.Scene {
     drawPanel(g, -200, -70, 400, 140);
     c.add(g);
     c.add(uiText(this, 0, -46, won ? 'Você ganhou!' : `${them} ganhou!`, { size: 24, bold: true, color: won ? '#2a7a3a' : '#a0302a' }).setOrigin(0.5, 0));
-    const money = this.bet > 0 ? (won ? `+R$ ${(this.bet / 100).toFixed(2)}` : `-R$ ${(this.bet / 100).toFixed(2)}`).replace('.', ',') : 'Valendo só a honra';
+    const money = this.bet > 0 ? (won ? `+R$ ${(this.bet / 100).toFixed(2)}` : `-R$ ${(this.bet / 100).toFixed(2)}`).replace('.', ',') : this.tournament ? (won ? 'Vitória no campeonato!' : 'Fim do campeonato') : 'Valendo só a honra';
     c.add(uiText(this, 0, -8, `${this.score[0]} x ${this.score[1]} · ${money}`, { size: 16 }).setOrigin(0.5, 0));
     c.add(uiText(this, 0, 28, 'E / clique pra voltar pro Javas', { size: 13, color: '#6a5040' }).setOrigin(0.5, 0));
     this.time.delayedCall(400, () => this.input.once('pointerup', () => this.finish()));
@@ -415,6 +426,7 @@ export class PoolScene extends Phaser.Scene {
       me: this.score[0],
       them: this.score[1],
       bet: this.bet,
+      tournament: this.tournament,
     };
     this.input.keyboard?.removeAllListeners();
     this.input.removeAllListeners();

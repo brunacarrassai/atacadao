@@ -1,3 +1,4 @@
+import { TITO_LINES } from '../data/titoRomance';
 import { sfx } from '../audio/AudioEngine';
 import { CHARACTERS, type CharacterId } from '../data/characters';
 import { DATING } from '../data/dating';
@@ -52,6 +53,10 @@ export async function giveBouquet(ctx: GameContext, to: CharacterId): Promise<vo
   }
   if (brunaTaken(ctx)) {
     await ctx.dialogue.play(DATING.bouquetTaken);
+    return;
+  }
+  if (ctx.world.flags.titoDating && protagonist() === 'vivi') {
+    await ctx.dialogue.play(TITO_LINES.bouquetBlocked);
     return;
   }
   if (ctx.friendship.hearts('bruna') < MAX_HEARTS) {

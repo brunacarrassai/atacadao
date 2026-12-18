@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { hexToNumber, PAL } from '../art/palette';
 import { GAME_HEIGHT, GAME_WIDTH } from '../constants';
-import { GameEvents, type InteractionFocusPayload } from '../events';
+import { EventBus, GameEvents, type InteractionFocusPayload } from '../events';
+import { zapLog, zapRead } from '../data/zap';
 import type { GameContext } from '../GameContext';
 import { LOW_ENERGY, MAX_ENERGY } from '../systems/StatsSystem';
 import type { Listen } from './types';
@@ -72,13 +73,40 @@ export class HUD {
     this.promptText = uiText(scene, 0, 0, '', { size: 18, bold: true }).setOrigin(0, 0.5);
     this.prompt = scene.add.container(0, 0, [this.promptBg, this.promptKey, this.promptText]).setVisible(false);
 
-    this.root.add([g, this.dayText, this.clockText, this.shiftBar, label, mg, coin, this.moneyText, this.energyFrame, this.prompt]);
+    // ---- celular (grupo do zap), à esquerda do dinheiro
+    const pg = scene.add.graphics();
+    drawPanel(pg, cx, M + 88, 50, 40, { thin: true });
+    const phone = scene.add.image(cx + 25, M + 108, 'icon_phone').setScale(2);
+    this.badge = scene.add.container(cx + 44, M + 90).setVisible(false);
+    const bg = scene.add.graphics();
+    bg.fillStyle(hexToNumber('#1f9a55'), 1).fillCircle(0, 0, 10);
+    bg.lineStyle(2, hexToNumber(PAL.ui.frameDark), 1).strokeCircle(0, 0, 10);
+    this.badgeText = uiText(scene, 0, -1, '', { size: 12, bold: true, color: '#ffffff' }).setOrigin(0.5);
+    this.badge.add([bg, this.badgeText]);
+    const hit = scene.add.zone(cx, M + 88, 50, 40).setOrigin(0).setInteractive({ useHandCursor: true });
+    hit.on('pointerdown', () => EventBus.emit(GameEvents.TogglePhone));
+
+    this.root.add([g, this.dayText, this.clockText, this.shiftBar, label, mg, coin, this.moneyText, pg, phone, hit, this.badge, this.energyFrame, this.prompt]);
+    listen(GameEvents.ZapUpdated, () => this.refreshZap());
+    this.refreshZap();
 
     listen(GameEvents.TimeChanged, () => this.refreshClock());
     listen(GameEvents.StatsChanged, () => this.refreshStats());
     listen(GameEvents.InteractionFocus, (p: InteractionFocusPayload) => this.setPrompt(p.label));
     this.refreshClock();
     this.refreshStats();
+  }
+
+  private badge: Phaser.GameObjects.Container;
+  private badgeText: Phaser.GameObjects.Text;
+
+  /** Bolinha verde com quantas mensagens não lidas. */
+  private refreshZap(): void {
+    const { day, minutes } = this.ctx.time;
+    const f = this.ctx.world.flags;
+    const unread = this.ctx.phoneOpen ? 0 : Math.max(0, zapLog(f, day, minutes).length - zapRead(f, day));
+    this.badge.setVisible(unread > 0);
+    this.badgeText.setText(unread > 9 ? '9+' : String(unread));
   }
 
   private refreshClock(): void {

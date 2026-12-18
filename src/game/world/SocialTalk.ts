@@ -54,10 +54,15 @@ export interface SocialDeps {
  * conversa do dia. `priority` = a conversa tem algo de missão que não
  * pode ser atrasado (nesse caso presente e história ficam para depois).
  */
+export const socialHooks: { before: ((id: CharacterId) => Promise<boolean>)[] } = { before: [] };
+
 export async function socialTalk(d: SocialDeps, normal: () => Promise<void>, priority = false): Promise<void> {
   const { ctx, npc, player } = d;
   const id = npc.characterId;
+  // missão "Conheça seus colegas"
+  ctx.world.flags[`conheceu_${id}`] = true;
   if (!FriendshipSystem.isFriend(id)) {
+    for (const h of socialHooks.before) if (await h(id)) return;
     await normal();
     return;
   }
@@ -68,6 +73,15 @@ export async function socialTalk(d: SocialDeps, normal: () => Promise<void>, pri
   player.faceTowards(npc.x, npc.y);
 
   try {
+    // missões dos colegas passam na frente de presentes e histórias
+    if (!priority) {
+      for (const h of socialHooks.before) {
+        if (await h(id)) {
+          fr.registerDailyTalk(id, day, FRIENDSHIP_GAIN.dailyTalk);
+          return;
+        }
+      }
+    }
     // o presente é o item SELECIONADO na barra (teclas 1-6 / rodinha do mouse)
     const sel = ctx.inventory.selectedItem;
     const fav = def.favorite;

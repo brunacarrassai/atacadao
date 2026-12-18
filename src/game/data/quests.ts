@@ -1,4 +1,9 @@
-export type QuestId = 'primeiro_dia';
+import { ALL_FRIENDS } from './friendship';
+
+export type QuestId = 'primeiro_dia' | 'conhecer_colegas';
+
+/** Quantos colegas dá pra conhecer (todo mundo menos quem você joga). */
+export const COLLEAGUES_TO_MEET = ALL_FRIENDS.length - 1;
 
 export interface ObjectiveDef {
   id: string;
@@ -35,5 +40,12 @@ export const QUESTS: Record<QuestId, QuestDef> = {
       },
     ],
     reward: { money: 50 },
+  },
+  conhecer_colegas: {
+    id: 'conhecer_colegas',
+    title: 'Conheça seus colegas',
+    description: 'Depois do primeiro expediente, a Anna sugeriu dar um oi pra todo mundo da loja.',
+    objectives: [{ id: 'conhecer', text: 'Conheça seus colegas', required: COLLEAGUES_TO_MEET }],
+    reward: { money: 30 },
   },
 };

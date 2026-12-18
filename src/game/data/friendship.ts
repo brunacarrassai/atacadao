@@ -440,7 +440,7 @@ export const FRIEND_DEFS: Record<FriendId, FriendDef> = {
     ],
   },
   alana: {
-    role: 'Promotora do cartão da loja',
+    role: 'Promotora do cartão da loja · namorada do Alano',
     gift: [
       L('alana', 'Café? Pra mim? Vivi, você acabou de salvar a minha voz. Microfone o dia inteiro resseca tudo.', 'love'),
       L('alana', 'Em agradecimento: já pensou em ter o cartão da loja?', 'happy'),
@@ -686,7 +686,7 @@ export const FRIEND_DEFS: Record<FriendId, FriendDef> = {
     ],
   },
   alano: {
-    role: 'Carrinheiro da entrada',
+    role: 'Carrinheiro da entrada · namorado da Alana',
     gift: [L('alano', 'Café? Valeu. Vou tomar encostado no carrinho 7. A gente se entende.', 'happy')],
     giftRepeat: [L('alano', 'Já tomei o seu hoje! Mais um e eu começo a empurrar fila de vinte carrinhos de uma vez.', 'happy')],
     events: [

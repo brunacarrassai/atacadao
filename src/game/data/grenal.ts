@@ -32,10 +32,14 @@ export const TEAMS: Partial<Record<CharacterId, Team>> = {
 };
 
 /** Folhas de caminhada com camisa do Grêmio, usadas só no dia do jogo. */
-export const GRENAL_SKIN: Partial<Record<CharacterId, string>> = { vivi: 'vivi_grenal', dorval: 'dorval_grenal' };
+export const GRENAL_SKIN: Partial<Record<CharacterId, string>> = Object.fromEntries(
+  (['vivi', 'dorval', 'alana', 'anna', 'babi', 'brayan', 'bruna', 'emi', 'evelyn', 'luiz', 'matheus', 'tito'] as CharacterId[]).map((id) => [id, `${id}_grenal`]),
+);
 export const GRENAL_SKINS = Object.values(GRENAL_SKIN) as string[];
 /** Retratos com camisa do Grêmio no dia do jogo. */
-export const GRENAL_PORTRAITS: Partial<Record<CharacterId, string>> = { dorval: 'dorval_grenal_portraits', vivi: 'vivi_grenal_portraits' };
+export const GRENAL_PORTRAITS: Partial<Record<CharacterId, string>> = Object.fromEntries(
+  (['dorval', 'vivi', 'alana', 'anna', 'babi', 'brayan', 'bruna', 'emi', 'evelyn', 'luiz', 'matheus'] as CharacterId[]).map((id) => [id, `${id}_grenal_portraits`]),
+);
 
 export const TEAM_NAME: Record<Team, string> = { gremio: 'Grêmio', inter: 'Inter' };
 

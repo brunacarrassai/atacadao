@@ -52,7 +52,7 @@ export class FriendshipSystem {
   add(id: FriendId, amount: number): void {
     const st = this.state[id];
     const before = this.hearts(id);
-    st.points = Math.min(MAX_POINTS, st.points + amount);
+    st.points = Math.max(0, Math.min(MAX_POINTS, st.points + amount));
     const change: FriendshipChange = {
       id,
       gained: amount,

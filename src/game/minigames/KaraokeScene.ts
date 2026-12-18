@@ -1,3 +1,4 @@
+import { onNumpadDigit } from '../ui/numpad';
 import Phaser from 'phaser';
 import { playNote, SoundEngine, sfx } from '../audio/AudioEngine';
 import { BASE_WIDTH, GAME_HEIGHT, GAME_WIDTH } from '../constants';
@@ -160,6 +161,7 @@ export class KaraokeScene extends Phaser.Scene {
     kb.on('keydown-ONE', () => this.pick(0));
     kb.on('keydown-TWO', () => this.pick(1));
     kb.on('keydown-THREE', () => this.pick(2));
+    onNumpadDigit(this, (n) => n <= 3 && this.pick(n - 1));
     kb.on('keydown-E', () => (this.ended ? this.finish() : undefined));
     kb.on('keydown-ENTER', () => (this.ended ? this.finish() : this.song ? undefined : this.pick(0)));
 

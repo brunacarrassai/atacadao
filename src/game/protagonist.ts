@@ -91,6 +91,12 @@ const ABOUT_PLAYER: [RegExp, string][] = [
   [/\bNovata\b/g, 'Novato'],
   [/\bNOVATA\b/g, 'NOVATO'],
   [/\bcontratada\b/g, 'contratado'],
+  [/\bUMA CAMPEÃ/g, 'UM CAMPEÃO'],
+  [/\buma campeã/g, 'um campeão'],
+  [/\bBem-vinda,/g, 'Bem-vindo,'],
+  [/^Heroína$/g, 'Herói'],
+  [/\bA campeã/g, 'O campeão'],
+  [/\bVice-campeã/g, 'Vice-campeão'],
   [/\bBem-vinda\b/g, 'Bem-vindo'],
   [/\bbem-vinda\b/g, 'bem-vindo'],
   [/\ba nova\b/g, 'o novo'],
@@ -103,6 +109,7 @@ const ABOUT_PLAYER: [RegExp, string][] = [
 /** Palavras na boca da protagonista (primeira pessoa). */
 const SPOKEN_BY_PLAYER: [RegExp, string][] = [
   [/\bObrigada\b/g, 'Obrigado'],
+  [/\bCampeã/g, 'Campeão'],
   [/\bobrigada\b/g, 'obrigado'],
   [/\bsozinha\b/g, 'sozinho'],
   [/\bocupada\b/g, 'ocupado'],

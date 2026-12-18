@@ -1,4 +1,5 @@
-import { adaptLine } from '../protagonist';
+import { adaptLine, adaptText } from '../protagonist';
+import type { ChoicePayload } from '../ui/ChoicePanel';
 import type { DialogueLine } from '../data/dialogues';
 import { EventBus, GameEvents, type DialogOpenPayload } from '../events';
 
@@ -30,5 +31,23 @@ export class DialogueSystem {
       });
     this.queue = this.queue.then(run);
     return this.queue;
+  }
+
+  /** Pergunta com opções (menu). Resolve com o índice escolhido. */
+  choose(p: ChoicePayload): Promise<number> {
+    let picked = -1;
+    const run = () =>
+      new Promise<void>((resolve) => {
+        this.open = true;
+        EventBus.once(GameEvents.ChoiceClosed, (i: number) => {
+          this.open = false;
+          this.lockedUntil = performance.now() + 220;
+          picked = i;
+          resolve();
+        });
+        EventBus.emit(GameEvents.ChoiceOpen, { ...p, prompt: adaptText(p.prompt), options: p.options.map(adaptText) });
+      });
+    this.queue = this.queue.then(run);
+    return this.queue.then(() => picked);
   }
 }

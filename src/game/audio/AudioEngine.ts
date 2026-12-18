@@ -26,7 +26,8 @@ export type SfxName =
   | 'slurp'
   | 'munch'
   | 'step'
-  | 'error';
+  | 'error'
+  | 'zap';
 
 const STORAGE_KEY = 'atacadao-audio';
 const VOLUME_KEY = 'atacadao-volume';
@@ -351,6 +352,10 @@ class Engine {
       case 'door': // campainha da entrada
         this.tone(1319, 0.4, { type: 'sine', vol: 0.2 });
         this.tone(988, 0.7, { type: 'sine', vol: 0.2, at: t + 0.22 });
+        break;
+      case 'zap': // mensagem no grupo
+        this.tone(1568, 0.07, { type: 'sine', vol: 0.16 });
+        this.tone(2093, 0.12, { type: 'sine', vol: 0.14, at: t + 0.09 });
         break;
       case 'bark': // Calebe
         for (let i = 0; i < 2; i++) {

@@ -1,3 +1,6 @@
+import { uiText } from '../ui/uiKit';
+import { GAME_WIDTH } from '../constants';
+import { ChoicePanel, type ChoicePayload } from '../ui/ChoicePanel';
 import Phaser from 'phaser';
 import type { Gossip } from '../data/gossip';
 import { NoticePanel } from '../ui/NoticePanel';
@@ -10,7 +13,11 @@ import { InventoryBar } from '../ui/InventoryBar';
 import { QuestPanel } from '../ui/QuestPanel';
 import { Toasts } from '../ui/Toasts';
 import { FriendsPanel } from '../ui/FriendsPanel';
-import { CHARACTERS } from '../data/characters';
+import { PhonePanel } from '../ui/PhonePanel';
+import { onNumpadDigit } from '../ui/numpad';
+import { RidePicker, RideView, type RidePick } from '../ui/RidePanel';
+import { AwardsView, PhotoView, type AwardsReveal } from '../ui/AwardsView';
+import { CHARACTERS, type CharacterId } from '../data/characters';
 import type { FriendshipChange } from '../systems/FriendshipSystem';
 import { toast } from '../events';
 import type { Listen } from '../ui/types';
@@ -28,7 +35,13 @@ export class UIScene extends Phaser.Scene {
   private questPanel!: QuestPanel;
   private inventory!: InventoryBar;
   private dialog!: DialogBox;
+  private choice!: ChoicePanel;
   private friends!: FriendsPanel;
+  private phone!: PhonePanel;
+  private ridePicker!: RidePicker;
+  private ride!: RideView;
+  private awards!: AwardsView;
+  private photo!: PhotoView;
   private notice!: NoticePanel;
   private menu!: SettingsMenu;
   private endPanel!: EndOfDayPanel;
@@ -51,6 +64,7 @@ export class UIScene extends Phaser.Scene {
     this.hud = new HUD(this, this.ctx, listen);
     this.questPanel = new QuestPanel(this, this.ctx, listen, {
       onFriends: () => !this.menu.isOpen && this.toggleFriends(),
+      onPhone: () => !this.menu.isOpen && this.togglePhone(),
       onMenu: () => {
         if (this.friends.isOpen) this.toggleFriends();
         this.togglePause();
@@ -59,7 +73,31 @@ export class UIScene extends Phaser.Scene {
     this.inventory = new InventoryBar(this, this.ctx, listen);
     new Toasts(this, listen);
     this.dialog = new DialogBox(this);
+    this.choice = new ChoicePanel(this);
     this.friends = new FriendsPanel(this, this.ctx);
+    this.phone = new PhonePanel(this, this.ctx, () => this.togglePhone());
+    listen(GameEvents.TogglePhone, () => !this.menu.isOpen && this.togglePhone());
+    listen(GameEvents.ZapUpdated, () => this.phone.refresh());
+    this.ridePicker = new RidePicker(this);
+    this.ride = new RideView(this);
+    this.awards = new AwardsView(this);
+    this.photo = new PhotoView(this);
+    listen(GameEvents.AwardsShow, (p: { cat: number; edition: number; title: string }) => this.awards.show(p.cat, p.edition, p.title));
+    listen(GameEvents.AwardsReveal, (r: AwardsReveal) => this.awards.showWinners(r));
+    listen(GameEvents.AwardsHide, () => this.awards.hide());
+    listen(GameEvents.PhotoShow, (ids: CharacterId[]) => this.photo.show(ids, this.ctx.time.day));
+    listen(GameEvents.PhotoHide, () => this.photo.hide());
+    listen(GameEvents.RidePick, (dest?: 'javas' | 'anna') => {
+      this.hud.setPrompt(null);
+      this.inventory.setVisible(false);
+      this.ridePicker.open((i: RidePick) => {
+        this.inventory.setVisible(true);
+        this.ctx.dialogue.lockedUntil = performance.now() + 250;
+        EventBus.emit(GameEvents.RidePicked, i);
+      }, dest);
+    });
+    listen(GameEvents.RideShow, (i: number) => this.ride.open(i));
+    listen(GameEvents.RideHide, () => this.ride.close());
     this.notice = new NoticePanel(this);
     this.endPanel = new EndOfDayPanel(this);
     this.menu = new SettingsMenu(this, {
@@ -71,6 +109,18 @@ export class UIScene extends Phaser.Scene {
     });
 
     listen(GameEvents.DialogOpen, (p: DialogOpenPayload) => this.openDialog(p));
+    // faixa de aviso no topo (ex.: "Pega o Calebe! 0:45")
+    const banner = uiText(this, GAME_WIDTH / 2, 64, '', { size: 18, bold: true, color: '#fff2cf', stroke: true }).setOrigin(0.5, 0).setDepth(400).setVisible(false);
+    listen(GameEvents.Banner, (text: string | null) => {
+      banner.setVisible(!!text).setText(text ?? '');
+    });
+    listen(GameEvents.ChoiceOpen, (p: ChoicePayload) => {
+      this.setHudForDialog(true);
+      this.choice.open(p, (i) => {
+        this.setHudForDialog(false);
+        EventBus.emit(GameEvents.ChoiceClosed, i);
+      });
+    });
     listen(GameEvents.OpenNotice, (p: { notes: Gossip[]; day: number }) => {
       this.notice.open(p.notes, p.day);
       this.ctx.boardOpen = true;
@@ -79,7 +129,18 @@ export class UIScene extends Phaser.Scene {
     listen(GameEvents.FriendshipChanged, (c: FriendshipChange) => this.onFriendship(c));
 
     const kb = this.input.keyboard!;
-    const routed = (key: MenuKey) => this.menu.isOpen && this.menu.handle(key);
+    const routed = (key: MenuKey) => {
+      if (this.ridePicker.isOpen) return this.ridePicker.handle(key);
+      if (this.choice.isOpen) {
+        const map = { up: 'up', down: 'down', confirm: 'confirm', back: 'back', left: 'up', right: 'down' } as const;
+        return this.choice.handle(map[key as keyof typeof map] ?? 'confirm');
+      }
+      if (this.phone.isOpen && (key === 'up' || key === 'down')) {
+        this.phone.scrollBy(key === 'up' ? -40 : 40);
+        return true;
+      }
+      return this.menu.isOpen && this.menu.handle(key);
+    };
     const closeNotice = () => {
       if (!this.notice.isOpen || this.notice.justOpened) return false;
       this.notice.close();
@@ -105,7 +166,7 @@ export class UIScene extends Phaser.Scene {
     kb.on('keydown-SPACE', advance);
     kb.on('keydown-ENTER', advance);
     this.input.on('pointerdown', () => {
-      if (this.menu.isOpen) return;
+      if (this.menu.isOpen || this.choice.isOpen) return;
       if (this.notice.isOpen) return void closeNotice();
       // celular: tocar em qualquer lugar fecha o painel de colegas
       if (this.friends.isOpen && document.body.classList.contains('touch') && performance.now() - this.friendsOpenedAt > 250) {
@@ -130,14 +191,20 @@ export class UIScene extends Phaser.Scene {
       if (routed('back')) return;
       if (this.notice.isOpen) return void closeNotice();
       if (this.overlayMode === 'end') return void EventBus.emit(GameEvents.BackToMenu);
+      if (this.phone.isOpen) return void this.togglePhone();
       if (this.friends.isOpen) this.toggleFriends();
       else this.togglePause();
     });
-    kb.on('keydown-C', () => !this.menu.isOpen && !this.notice.isOpen && this.toggleFriends());
+    kb.on('keydown-C', () => !this.menu.isOpen && !this.notice.isOpen && !this.phone.isOpen && this.toggleFriends());
+    kb.on('keydown-Z', () => !this.menu.isOpen && !this.notice.isOpen && this.togglePhone());
     kb.on('keydown-N', () => toast(SoundEngine.toggleMute() ? 'Som desligado (N)' : 'Som ligado (N)'));
     // seleção de item: 1-6 e rodinha do mouse
-    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'].forEach((k, i) => kb.on(`keydown-${k}`, () => !this.menu.isOpen && this.ctx.inventory.select(i)));
+    // números de cima do teclado e do teclado numérico
+    const digit = (i: number) => (this.ridePicker.isOpen ? this.ridePicker.handle(i) : this.choice.isOpen ? this.choice.handle(i) : !this.menu.isOpen && this.ctx.inventory.select(i));
+    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'].forEach((k, i) => kb.on(`keydown-${k}`, () => digit(i)));
+    onNumpadDigit(this, (n) => n <= 6 && digit(n - 1));
     this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
+      if (this.phone.isOpen) return void this.phone.scrollBy(dy > 0 ? 40 : -40);
       if (this.dialog.isOpen || this.overlayMode || this.friends.isOpen || this.menu.isOpen) return;
       this.ctx.inventory.select(this.ctx.inventory.selected + (dy > 0 ? 1 : -1));
     });
@@ -153,6 +220,8 @@ export class UIScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     this.dialog.update(delta);
+    this.ride.update(delta);
+    this.awards.update(delta);
   }
 
   private openDialog(p: DialogOpenPayload): void {
@@ -187,6 +256,24 @@ export class UIScene extends Phaser.Scene {
     }
     this.ctx.friendsOpen = true;
     this.friendsOpenedAt = performance.now();
+  }
+
+  /** Celular com o grupo do zap. O tempo continua passando. */
+  private togglePhone(): void {
+    if (this.phone.isOpen) {
+      this.phone.close();
+      this.ctx.phoneOpen = false;
+      this.inventory.setVisible(true);
+      this.ctx.dialogue.lockedUntil = performance.now() + 250;
+      EventBus.emit(GameEvents.ZapUpdated);
+      return;
+    }
+    if (this.overlayMode || this.dialog.isOpen || this.choice.isOpen || this.friends.isOpen || this.ridePicker.isOpen || this.ride.isOpen) return;
+    this.ctx.phoneOpen = true;
+    this.phone.open();
+    this.inventory.setVisible(false);
+    this.hud.setPrompt(null);
+    EventBus.emit(GameEvents.ZapUpdated);
   }
 
   private onFriendship(c: FriendshipChange): void {

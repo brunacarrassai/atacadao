@@ -1,3 +1,4 @@
+import { fightForDay } from './briga';
 import { grenalWinner, isGrenalDay, scoreLabel } from './grenal';
 import type { GameContext } from '../GameContext';
 
@@ -20,6 +21,21 @@ interface Conditional extends Gossip {
 
 /** Bilhetes que só aparecem depois de certas coisas acontecerem. */
 const CONDITIONAL: Conditional[] = [
+  {
+    when: (f) => Number(f.titoStep ?? 0) >= 2 && !f.titoDating && !f.brunaDating,
+    text: 'Alguém mais reparou que o Tito acorda RAPIDINHO quando a Vivi passa pelo estoque?',
+    by: 'Fofoca anônima',
+  },
+  {
+    when: (f) => !!f.titoDating,
+    text: 'CONFIRMADO: Tito e Vivi! Ele jura que tá "conferindo caixa" perto dela. Sei.',
+    by: 'Matheus',
+  },
+  {
+    when: (_f, day) => !!fightForDay(day),
+    text: 'BRIGA NA FIRMA! Fontes dizem que é por causa ASSUNTO. Escolham um lado (ou não).',
+    by: 'Fofoca anônima',
+  },
   {
     when: (_f, day) => isGrenalDay(day),
     text: 'HOJE TEM GRE-NAL. Apostas no caixa 1 (não oficial). Quem perder paga o café da copa.',
@@ -84,6 +100,7 @@ const CONDITIONAL: Conditional[] = [
 
 /** Bilhetes do dia a dia (sorteados por dia). */
 const EVERYDAY: Gossip[] = [
+  { text: 'Alano e Alana dividiram a marmita de novo. A comida é dela, a fome é dele.', by: 'Fofoca anônima' },
   { text: 'O Civic da Ana: atualizações. Ela já escolheu a cor. A Keila já escolheu não pagar.', by: 'Fofoca anônima' },
   { text: 'Quem deixou um carrinho com UM miojo dentro no corredor 2: a gente sabe quem você é.', by: 'Alano' },
   { text: 'Achados e perdidos: 1 guarda-chuva, 3 crachás e 1 dignidade. Procurar o Tito.', by: 'Tito' },
@@ -110,7 +127,7 @@ export function gossipFor(ctx: GameContext): Gossip[] {
   const f = ctx.world.flags as Flags;
   const day = ctx.time.day;
   const special = CONDITIONAL.filter((g) => g.when(f, day)).slice(0, 2);
-  const out: Gossip[] = special.map(({ text, by }) => ({ text: text.replace('PLACAR', scoreLabel(day - 1)), by }));
+  const out: Gossip[] = special.map(({ text, by }) => ({ text: text.replace('PLACAR', scoreLabel(day - 1)).replace('ASSUNTO', fightForDay(day)?.topic ?? ''), by }));
   // sorteio fixo por dia: sempre os mesmos bilhetes no mesmo dia
   let seed = Math.imul(day + 7, 0x9e3779b1);
   const rnd = () => {

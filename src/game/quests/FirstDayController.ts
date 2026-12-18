@@ -89,6 +89,9 @@ export class FirstDayController {
       ctx.stats.addMoney(REWARD_CENTS);
       fx.sparkles(player.x, player.y - 30, 12);
       fx.floatText(player.x, player.y - 46, '+R$ 50,00');
+      await ctx.dialogue.play([
+        { speaker: 'anna', text: 'Ah, e aproveita pra dar um oi pro pessoal. Tem um monte de gente aqui que você nem conheceu ainda.', expression: 'happy' },
+      ]);
     } else if (q.status(QUEST) === 'active') {
       await ctx.dialogue.play(this.annaHint());
     } else {

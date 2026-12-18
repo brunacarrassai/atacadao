@@ -57,14 +57,15 @@ Abra o endereço que aparecer no terminal (normalmente **http://localhost:5173**
 | **WASD** / setas | Andar |
 | **E** | Interagir / avançar diálogo |
 | **F** | Usar o item selecionado (café para viagem, maconha) |
-| **1–6** / rodinha do mouse | Escolher item da barra |
+| **1–6** (em cima das letras ou no teclado numérico, com Num Lock ligado ou desligado) / rodinha do mouse | Escolher item da barra e opções dos menus |
 | **Tab** | Abrir/fechar a lista de tarefas |
 | **C** | Painel de colegas (amizade) |
+| **Z** | Celular: grupo do zap |
 | **N** | Liga/desliga o som |
 | **Esc** | Menu: retomar, volume, comandos, voltar ao menu |
 | Espaço / Enter / clique | Avançar diálogo |
 
-> 📱 **No celular:** o jogo se ajusta ao formato da tela deitada e ocupa a largura toda (no computador continua 16:9). Direcional na esquerda (encoste em qualquer lugar do canto de baixo à esquerda e ele aparece embaixo do dedo) e botões **E** e **F** na direita, todos quase transparentes e um pouco mais visíveis enquanto você toca; barra de energia embaixo do dinheiro e os botões Colegas, Menu e Tela cheia embaixo do painel de tarefas. Tocar na tela avança os diálogos, e a barra de itens funciona com toque. No iPhone o Safari não deixa usar tela cheia, então o jogo mostra a dica de "Compartilhar → Adicionar à Tela de Início", que abre o jogo sem as barras do navegador.
+> 📱 **No celular:** o jogo se ajusta ao formato da tela deitada e ocupa a largura toda (no computador continua 16:9). Direcional na esquerda (encoste em qualquer lugar do canto de baixo à esquerda e ele aparece embaixo do dedo) e botões **E** e **F** na direita, todos quase transparentes e um pouco mais visíveis enquanto você toca; barra de energia embaixo do dinheiro e os botões Colegas, Zap, Menu e Tela cheia embaixo do painel de tarefas. Tocar na tela avança os diálogos, e a barra de itens funciona com toque. No iPhone o Safari não deixa usar tela cheia, então o jogo mostra a dica de "Compartilhar → Adicionar à Tela de Início", que abre o jogo sem as barras do navegador.
 
 ---
 
@@ -97,8 +98,8 @@ Sair pela porta mostra o resumo do expediente: tarefas, dinheiro, conversas, que
 
 No **dia 3** (quarta da primeira semana) e depois **a cada 14 dias** tem Gre-Nal:
 
-- a **Vivi e o Dorval vêm de camisa do Grêmio** (sprites próprios do dia, gerados por `scripts/import_grenal.py`), e os retratos dos dois nos diálogos também (`scripts/import_grenal_portraits.py`);
-- todo mundo aparece com uma **bandeirinha do time** (azul, preto e branco ou vermelho e branco) e solta grito de torcida quando você passa perto;
+- **Vivi, Dorval, Alana, Anna, Babi, Brayan, Bruna, Emi, Evelyn, Luiz, Matheus e Tito vêm de camisa do time** (sprites próprios do dia, gerados por `scripts/import_grenal.py`), e nos diálogos os retratos da Vivi, Dorval, Alana, Anna, Babi, Brayan, Bruna, Emi, Evelyn, Luiz e Matheus também (`scripts/import_grenal_portraits.py`);
+- o resto da galera aparece com uma **bandeirinha do time** (azul, preto e branco ou vermelho e branco) e solta grito de torcida quando você passa perto;
 - a primeira conversa do dia com cada um é sobre o jogo: quem é do mesmo time da Vivi anima, quem é do outro **provoca**;
 - às **17:00** o placar sai no rádio, e a partir daí (e o dia seguinte inteiro) quem ganhou tira onda e quem perdeu não quer papo;
 - o mural de fofocas anuncia o jogo e depois o resultado.
@@ -108,20 +109,131 @@ No **dia 3** (quarta da primeira semana) e depois **a cada 14 dias** tem Gre-Nal
 | 🔵⚫⚪ Grêmio | Vivi, Dorval, Ana, Bruna, Gio, Alana, Ruiva, Babi, Fulber, Lui, Thiago, Alano, Evelyn, Luiz, Brayan |
 | 🔴⚪ Inter | Anna, Tito, Matheus, Emi, Keila |
 
+### 💘 Cochilo do coração (Tito e Vivi)
+
+O Tito gosta da Vivi. Ele é tímido, mas nem tanto: dá umas indiretas e foge quando fica sem graça. Conversando com ele (uma cena por dia, a partir do dia 2), conforme a amizade sobe:
+
+| Corações | Cena |
+| --- | --- |
+| 1 | **Conferindo as caixas por dentro**: flagrado cochilando, "se for você chegando, eu acordo rapidinho" |
+| 2 | **Café do jeito certo**: ele traz o café exatamente como a Vivi gosta (+15 energia) |
+| 3 | **Hipoteticamente**: "uma gremista assistiria um Gre-Nal do lado de um colorado?" (você escolhe a resposta) |
+| 4 | **Ensaiado no cochilo**: depois das 15:00 ele se declara. Aceitar ou pedir um tempo (ele pergunta de novo outro dia) |
+| 4 | **Território neutro**: no dia seguinte, sorvete na praça no almoço e o primeiro beijo |
+
+Namorando, o Tito ganha falas de casal, fala diferente no Javas e no Gre-Nal, o cargo dele muda na lista de colegas e o mural fica sabendo. Só acontece jogando com a Vivi, e não dá pra namorar o Tito e a Bruna ao mesmo tempo.
+
+### 🐕 Calebe solto
+
+Em alguns dias (mais ou menos 1 a cada 3, a partir do dia 3), entre 9:30 e 14:30, o Calebe escapa da coleira e sai correndo pela loja. Aparece um cronômetro de **90 segundos** no topo da tela: chegue perto e aperte **E** pra pegar ele antes que a Anna veja. Ele foge quando você chega perto, mas um **ossinho do açougue** no inventário faz ele vir até você abanando o rabo. Pegar o Calebe rende amizade com ele; se o tempo acabar, a Anna encontra ele lambendo o presunto do corredor de frios.
+
+### 😤 Briga da firma
+
+No **dia 4** e depois **a cada 9 dias**, dois colegas amanhecem brigados por alguma bobagem (em rodízio):
+
+| Quem | Por quê |
+| --- | --- |
+| Thiago x Fulber | o último pão de queijo da copa |
+| Keila x Matheus | a planilha de etiquetas |
+| Ana x Alano | o banco da frente na carona |
+
+Converse com cada um pra ouvir o lado dele. Depois dá pra **dar razão a um** (ele gosta mais de você, o outro fica chateado), **fazer as pazes** (só depois de ouvir os dois; os dois gostam mais de você) ou **não se meter**. Enquanto a briga não acaba, os dois soltam um "Hmpf." quando você passa.
+
+### 🎰 Bolão da firma
+
+A **planilha do bolão** fica na parede, ao lado do mural (quem cuida é o Gio). Apostas de R$ 5 ou R$ 10:
+
+| Bolão | Quando | Paga |
+| --- | --- | --- |
+| ⚽ Gre-Nal (Grêmio / empate / Inter) | no dia do jogo, até 17:00; sai às 17:00 | 2x (empate 3x) |
+| 🎱 Sinuca no Javas: Keila x Luiz | toda sexta; sai no fim da noite | 2x |
+| 🃏 Pôquer do almoço: quem leva o pote (Thiago, Brayan, Luiz ou Alano) | todo dia até 12:00; sai às 14:00 | 3x |
+
+### 👒 Visual da Vivi
+
+No **armário** da copa dá pra trocar o acessório da Vivi: boné vermelho, boné azul, gorro de lã, laço rosa, bandana ou tiara de flores. O acessório aparece andando pela loja (inclusive com a camisa do Grêmio no Gre-Nal) e fica salvo. A **tiara de flores** usa sprite desenhado à mão (`reference/vivi_acc_flores_ref.png`); os outros são desenhados pelo próprio jogo (`src/game/art/VisualSkins.ts`) até chegarem os sprites deles (no Gre-Nal, a tiara também é gerada pelo jogo, por cima da camisa).
+
+### 📱 Grupo do zap
+
+A Vivi está no grupo **"Qual proxima resneja"** com a galera. Durante o expediente chegam mensagens: um aviso aparece na tela, com um som de notificação, e o botão do **celular** (ao lado do dinheiro) mostra quantas mensagens ainda não foram lidas. Aperte **Z** (ou toque no celular / no botão **Zap** no celular) pra abrir a conversa; role com ↑ ↓, a rodinha ou arrastando o dedo. O tempo continua passando enquanto você lê.
+
+- Todo dia o grupo tem **3 conversas** sorteadas (manhã, almoço e tarde), sem repetir até acabar a lista.
+- Dias especiais têm conversa própria: o primeiro dia (a Vivi entra no grupo), o **Gre-Nal** (provocação de manhã e o placar às 17:00), a **briga da firma** e a convocação pro **Javas** na sexta.
+- O grupo também comenta o que acontece no jogo: Calebe solto (fugiu, foi pego ou sumiu), campeã do campeonato de sinuca, estrela do karaokê, bolão ganho e missão concluída.
+
+As falas são novas, no clima do grupo de verdade (nenhuma conversa privada foi copiada). Código: `src/game/data/zap.ts`, `src/game/world/Zap.ts` e `src/game/ui/PhonePanel.ts`.
+
+### 🤝 Conheça seus colegas
+
+Assim que você termina o primeiro dia (volta até a Anna com as prateleiras abastecidas), a Anna sugere dar um oi pra todo mundo e começa a missão **Conheça seus colegas (0/21)**: conversar pelo menos uma vez com cada colega da loja (todo mundo menos quem você está jogando, contando o Calebe e o Matheus Fantasias). Conversas no Javas e na casa da Anna também contam, e a missão continua nos dias seguintes (aparece embaixo das tarefas do dia). Terminou: **+R$ 30,00**.
+
+### 🎉 Festa na casa da Anna: amigo secreto + Resenha Awards
+
+No **primeiro sábado (dia 6)** e depois **a cada 14 dias** tem festa na casa da Anna depois do expediente. O mapa da casa é o desenho que a Bruna mandou (`reference/casa_anna_ref.png` → `public/assets/tilesets/casa_anna.png`): quartos, corredor, banheiro, sala, cozinha, deck e piscina, com a galera espalhada.
+
+- **De manhã** a Anna faz o sorteio do amigo secreto: o painel de tarefas mostra quem você tirou e uma dica do que a pessoa gosta. Dá tempo de comprar o presente durante o expediente.
+- **17:00**: a porta da frente vira **"Ir pra festa na casa da Anna"** e abre a tela da carona (ou vá a pé).
+- **Na casa**: beliscar os salgadinhos, pegar refri na geladeira, molhar os pés na piscina, sentar no sofá e conversar com todo mundo (a primeira conversa da noite rende amizade).
+- **Fale com a Anna** pra começar (ou às 21:00 começa sozinho):
+  1. **Amigo secreto**: você escolhe qual item do inventário vai dar. O presente favorito da pessoa rende muita amizade; esquecer o presente, não. Alguém te tirou e te dá R$ 20.
+  2. **Resenha Awards**, apresentado pelo Matheus: 12 categorias, cada uma com cartão próprio (troféu, foto e frase de quem ganhou) e as reações da galera.
+  3. **Foto coletiva** de todo mundo, que vai pro grupo do zap.
+- Depois é só sair pelos degraus da frente pra encerrar a noite.
+
+| Categoria | Pra quem |
+| --- | --- |
+| Fofoqueiro(a) do Ano | Quem sabe de tudo antes de todo mundo |
+| Funcionário(a) Enrolado(a) | Quem menos trabalha |
+| Rei / Rainha do Expediente | Quem mais trabalha |
+| Casal do Ano | Dois sorteados |
+| Maior Pé Frio | Quem tem mais azar |
+| Inimigo(a) do RH | Quem mais causa problemas |
+| Sumido(a) do Ano | Quem desaparece durante o expediente |
+| Resenha do Ano | Quem mais anima o pessoal |
+| Patrão / Patroa do Caos | Quem mais causa confusão |
+| NPC do Ano | Quem parece viver em outro mundo |
+| Craque do Gre-Nal | Melhor torcedor ou jogador |
+| Maior Flertador(a) | Quem mais dá em cima dos outros |
+
+**Regras do sorteio:** cada categoria tem uma lista de quem combina com ela (ninguém ganha algo que não tem nada a ver); cada pessoa ganha no máximo uma categoria por cerimônia; o Casal do Ano sorteia duas pessoas diferentes; o Matheus apresenta e não concorre; e **você sempre ganha uma categoria**. O título muda pro feminino quando quem ganha é mulher.
+
+Código: `src/game/data/festa.ts`, `src/game/world/CasaAnna.ts` e `src/game/ui/AwardsView.ts`.
+
+### 📋 Missões dos colegas
+
+A partir do dia 2 os colegas pedem favores. Quem tem missão pra dar fica com um **"!" amarelo** na cabeça; converse e escolha **Aceitar** ou **Agora não** (aí a pessoa só oferece de novo no dia seguinte). Uma missão por vez: ela aparece no painel de tarefas e quem você precisa procurar ganha um **"?" azul**. Pra desistir, fale de novo com quem pediu.
+
+| Quem pede | Missão | Recompensa |
+| --- | --- | --- |
+| Keila | Perguntar pro Matheus se ele mexeu na planilha dela | R$ 10 + amizade |
+| Fulber | Levar um café da copa pro açougue | R$ 5 + amizade |
+| Brayan | Avisar o Thiago da degustação das três | R$ 5 + amizade |
+| Lui | Perguntar pra Emi se ela ainda tem as conchas (dia 3+) | amizade |
+| Alana | Comprar uma caneca do Snoopy e entregar pro Alano (dia 3+) | R$ 25 + amizade |
+| Thiago | Levar um ossinho do açougue pro Calebe (dia 3+) | R$ 5 + amizade |
+| Luiz | Ganhar uma partida de sinuca no Javas | R$ 15 + amizade |
+| Evelyn | Mandar bem no karaokê do Javas | amizade |
+| Gio | Ganhar um bolão da firma | R$ 10 + amizade |
+
+Entregas funcionam mesmo com o item selecionado (a missão vem antes do presente). Código: `src/game/data/missoes.ts` e `src/game/world/Missoes.ts`.
+
 ### 🍺 Sexta é dia de Javas
 
 Toda **sexta-feira**, depois das **17:00**, a porta da frente vira **"Ir pro Javas"**: a galera atravessa a rua e a noite continua no barzinho (antes das 17:00 a porta avisa pra terminar o expediente primeiro).
 
 <p align="center"><img src="docs/javas.png" alt="O Javas" width="720"></p>
 
+**🚗 Carona pro Javas:** na porta da frente abre a tela da carona, com a foto de cada carro e o motorista. Dá pra ir com o **Tito** (VW Virtus TSI preto 2018), o **Alano** (Chevrolet Onix Sedan 1.0 cinza 2020), a **Ana** (Chevrolet Classic branco 2012), o **Thiago** (Fiat Uno 4 portas cinza) ou o **Dorval** (Chevrolet Astra 4 portas preto 2007), ou **ir a pé**. Cada carro tem passageiros e uma conversa diferente no caminho, com o carro andando pela cidade à noite. A carona rende amizade com o motorista e com quem foi junto (uma vez por sexta). Se a Vivi namora o Tito, ele guarda o banco da frente pra ela. Todos os cartões usam os desenhos dos carros que a Bruna mandou (`reference/*_ref.png` → `public/assets/cars/`); na viagem o carro aparece de lado, desenhado pelo jogo. Código: `src/game/data/carona.ts` e `src/game/ui/RidePanel.ts`.
+
 | Onde | O que fazer |
 | --- | --- |
 | 🍺 Balcão (esquerda) | Pedir um **chope** (R$ 8,00, +12 energia). Do 4º em diante a Vivi fica alegrinha. |
 | 🍟 Balcão (direita) | Pedir **porção de fritas** (R$ 15,00, +25 energia). |
 | 🎱 Sinucas | **Minijogo de sinuca de verdade** contra a Keila ou o Luiz, valendo R$ 5,00 (sem grana, vale a honra). Mira com o mouse/dedo ou ← →, segura pra carregar a força e solta pra tacar. 7 bolas: encaçapou, ganha ponto e joga de novo; quem fizer mais ganha. |
+| 🏆 Suporte de tacos | **Campeonato de sinuca**: inscrição R$ 5,00, chave de 8 no mata-mata (você + Luiz, Keila, Thiago, Brayan, Alano, Matheus e Fulber, sorteados toda sexta). Você joga quartas, semi e final; os outros jogos são simulados. A máquina mira melhor a cada rodada. Campeã leva **R$ 30,00**, vice leva R$ 10,00. Sair no meio da partida é W.O. |
 | 🎤 Karaokê | Cantinho do karaokê do lado da Evelyn. **Minijogo de ritmo** com 3 músicas originais (*Sexta no Javas*, *Balada do Caixa 2*, *Rock da Paleteira*): as notas descem e você aperta ← ↓ ↑ → (ou A S W D, ou toca nos botões) na hora certa. A Evelyn canta as partes dela, o refrão é junto. Cantar bem rende amizade com ela. |
 | 🏖️ Cadeiras de praia | Sentar um pouco (+8 energia). |
-| 💬 A galera | Fulber, Lui, Tito, Thiago, Evelyn, Alano, Dorval, Bruna, Keila, Ana, Luiz, Brayan e o Matheus Fantasias (claro). A primeira conversa da noite com cada um rende **amizade extra**. |
+| 💬 A galera | Fulber, Lui, Tito, Thiago, Evelyn, Alano e Alana (o casal), Dorval, Bruna, Keila, Ana, Luiz, Brayan e o Matheus Fantasias (claro). A primeira conversa da noite com cada um rende **amizade extra**. |
 | 🚶 Calçada | **Ir pra casa** encerra a noite e mostra o resumo. Às **23:00** o Javas fecha sozinho. |
 
 A arte é gerada por `scripts/javas_art.py` (fundo, luz quente e varal de lâmpadas em `public/assets/tilesets/javas_*.png`; o logo vem de `reference/javas_logo_ref.png`). O código fica em `src/game/world/Javas.ts` e `src/game/data/javas.ts`.
@@ -143,14 +255,14 @@ Escolha jogar com a **Vivi** ou com o **Dorval**. Quem não for escolhido contin
 | **Matheus** | Fiscal de prevenção de perdas | Perto da pirâmide de milho | — |
 | **Tito** | Conferente de mercadoria | Estoque | — |
 | **Calebe** 🐶 | Mascote do Atacadão | Anda pela loja | Ossinho |
-| **Alana** | Promotora do cartão da loja | Estande do cartão | — |
+| **Alana** | Promotora do cartão da loja · namorada do Alano 💕 | Estande do cartão | — |
 | **Ruiva** | Cartazista gerente | Banner de ofertas | Sketchbook |
 | **Babi** | Operadora do caixa 2 | Caixa 2 | Caneca do Snoopy |
 | **Fulber** | Açougueiro | Açougue | — |
 | **Emi** | Açougueira | Atrás do balcão do açougue | — |
 | **Lui** | Repositora do hortifrúti | Banca de frutas | — |
 | **Thiago** | Padeiro | Padaria | — |
-| **Alano** | Carrinheiro da entrada | Fila de carrinhos | — |
+| **Alano** | Carrinheiro da entrada · namorado da Alana 💕 | Fila de carrinhos | — |
 | **Evelyn** | Fiscal de caixa | Entre os caixas 1 e 2 | — |
 | **Luiz** | Operador de paleteira | Estoque | — |
 | **Brayan** | Promotor da Nestlé | Corredor do meio (gôndola da marca) | — |
@@ -329,6 +441,12 @@ window.__game.scene.getScene('GameScene').ctx.time.day = 3
 
 // testar o Javas: vira sexta 17:00 e marca o primeiro dia como concluído
 const g = window.__game.scene.getScene('GameScene'); g.ctx.quests.complete('primeiro_dia'); g.ctx.time.day = 5; g.ctx.time.minutes = 17 * 60
+
+// cancelar a missão atual (pra testar outra)
+g.ctx.world.flags.missao = 0
+
+// testar a festa da Anna: sábado (dia 6) 17:00
+g.ctx.time.day = 6; g.ctx.time.minutes = 17 * 60
 ```
 
 <div align="center">

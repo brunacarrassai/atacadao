@@ -33,6 +33,8 @@ export class GrenalDay {
     private readonly scene: Phaser.Scene,
     private readonly ctx: GameContext,
     private readonly people: () => Body[],
+    /** Folha especial para alguém (ex.: a Vivi com acessório); null = padrão. */
+    private readonly skinFor?: (p: Body, grenal: boolean) => string | null,
   ) {
     makeFlagTextures(scene);
   }
@@ -113,7 +115,7 @@ export class GrenalDay {
         this.flags.clear();
       }
       // fim do Gre-Nal: volta a roupa normal
-      this.dressed.forEach((normal, p) => p.setSkin?.(normal));
+      this.dressed.forEach((normal, p) => p.setSkin?.(this.skinFor?.(p, false) ?? normal));
       this.dressed.clear();
       setPortraits(false);
       return;
@@ -124,7 +126,7 @@ export class GrenalDay {
       const skin = GRENAL_SKIN[p.characterId];
       if (skin && p.setSkin && !this.dressed.has(p) && p.skinKey !== skin) {
         this.dressed.set(p, p.skinKey ?? p.characterId);
-        p.setSkin(skin);
+        p.setSkin(this.skinFor?.(p, true) ?? skin);
       }
       const team = TEAMS[p.characterId];
       // quem já está de camisa não precisa de bandeirinha
